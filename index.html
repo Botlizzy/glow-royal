@@ -5,9 +5,11 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./src/style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head><body><main id="game">
-<div id="loading"><div class="logo">GLOW <span>ROYALE</span></div><p>Preparing the arena…</p></div>
+<div id="loading"><div class="logo">GLOW <span>ROYALE</span></div><p>Preparing the arena…</p><div class="loading-track"><i></i></div><small>INITIALIZING BATTLE SYSTEMS</small></div>
+<div id="rotate-screen" class="rotate-screen hidden"><div class="rotate-icon">↻</div><h2>ROTATE YOUR DEVICE</h2><p>Glow Royale is designed for landscape play.</p></div>
+<section id="identity-screen" class="overlay hidden"><div class="panel identity-panel"><div class="eyebrow">NEW PLAYER REGISTRATION</div><h1>WELCOME TO <span>GLOW ROYALE</span></h1><p class="intro">Choose your player name. We'll generate your unique player ID automatically.</p><form id="identity-form" class="identity-form"><label for="identity-name">PLAYER NAME</label><input id="identity-name" name="playerName" minlength="3" maxlength="16" pattern="[A-Za-z0-9_ ]{3,16}" autocomplete="nickname" placeholder="Enter a name (3–16 characters)" required><button class="primary" type="submit">CREATE PLAYER ID →</button></form><p class="hint">Your ID is saved on this device in this prototype. Online account sync will be added with the backend.</p></div></section>
 <div id="hud" class="hidden">
-<header class="topbar"><div class="brand">GLOW <b>ROYALE</b></div><div class="match-info"><span id="alive">ALIVE 06</span><span id="zone-label">ZONE 01</span></div><button id="pause-btn" class="small-btn">Ⅱ</button></header>
+<header class="topbar"><div class="brand">GLOW <b>ROYALE</b></div><div class="player-id-hud" id="hud-player-id">PLAYER ID —</div><div class="match-info"><span id="alive">ALIVE 06</span><span id="zone-label">ZONE 01</span></div><button id="pause-btn" class="small-btn">Ⅱ</button></header>
 <section class="status"><div class="stat"><span>HP</span><div class="bar"><i id="hp-bar"></i></div><b id="hp-text">100</b></div><div class="stat"><span>SHIELD</span><div class="bar shield"><i id="shield-bar"></i></div><b id="shield-text">0</b></div></section>
 <div id="crosshair">+</div><div class="bottom-left"><div id="weapon-name">PULSE RIFLE</div><div class="ammo"><b id="ammo">30</b><span>/ 120</span></div><button id="reload-btn" class="action-btn">RELOAD</button></div>
 <div class="bottom-right"><button id="skill-btn" class="action-btn skill">DASH <small>Q</small></button><button id="shoot-btn" class="shoot-btn">FIRE</button></div>
@@ -20,7 +22,7 @@
 <button class="menu-card" id="mode-open">⚔ MODES <small>Solo · Squad · 4v4</small></button>
 <button class="menu-card" id="admin-open">⌘ ADMIN <small>Game management</small></button>
 </div>
-<div class="profile-strip"><span id="player-name">PLAYER</span><span>COINS <b id="coins-value">250</b></span><span>DIAMONDS <b id="diamonds-value">25</b></span><span>TOKENS <b id="tokens-value">0</b></span></div></div></section>
+<div class="profile-strip"><span id="player-name">PLAYER</span><span id="player-uid">ID —</span><button id="copy-player-uid" class="copy-uid" type="button">COPY ID</button><span>COINS <b id="coins-value">250</b></span><span>DIAMONDS <b id="diamonds-value">25</b></span><span>TOKENS <b id="tokens-value">0</b></span></div></div></section>
 <section id="end-screen" class="overlay hidden"><div class="panel"><div class="eyebrow">MATCH COMPLETE</div><h1 id="end-title">VICTORY</h1><p id="end-copy">You survived the arena.</p><button id="again-btn" class="primary">PLAY AGAIN <b>↻</b></button></div></section>
 <section id="pause-screen" class="overlay hidden"><div class="panel"><div class="eyebrow">MATCH PAUSED</div><h1>TAKE A BREATHER</h1><button id="resume-btn" class="primary">RESUME <b>→</b></button><button id="quit-btn" class="secondary">RETURN TO TITLE</button></div></section>
 
