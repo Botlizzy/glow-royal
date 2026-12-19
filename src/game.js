@@ -160,6 +160,22 @@ function addBattleBuilding(x,z,w=9,d=8,h=4.2){
  g.position.set(x,0,z);g.rotation.y=Math.random()*.12;g.userData.cameraCollider=true;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);
  solidWalls.push({x,z:z-d/2,hw:w/2,hd:.28},{x:x-w/2,z,hw:.28,hd:d/2},{x:x+w/2,z,hw:.28,hd:d/2},{x:x-w/2+sideWidth/2-doorWidth/4,z:z+d/2,hw:sideWidth/2,hd:.28},{x:x+w/2-sideWidth/2+doorWidth/4,z:z+d/2,hw:sideWidth/2,hd:.28});
 }
+function makeGrassClumpGeometry(){
+ const positions=[],indices=[];
+ for(let blade=0;blade<3;blade++){
+  const a=blade*Math.PI/3,dx=Math.cos(a),dz=Math.sin(a),width=.055;
+  const base=positions.length/3;
+  const points=[
+   [-dx*width,0,-dz*width],[dx*width,0,dz*width],
+   [dx*.035,.31,dz*.035],[dx*.018,.66,dz*.018]
+  ];
+  for(const p of points)positions.push(...p);
+  indices.push(base,base+1,base+2,base+1,base+3,base+2);
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geometry.setIndex(indices);geometry.computeVertexNormals();return geometry;
+}
 function buildNaturalBattlefield(lowPower){
  scene.background=new THREE.Color(0x9db3a0);scene.fog=new THREE.FogExp2(0x829b91,.0095);
  const groundMat=new THREE.MeshStandardMaterial({map:makeGrassTexture(),normalMap:makeMicroNormalTexture(),normalScale:new THREE.Vector2(.32,.32),color:0xffffff,roughness:.98,metalness:0});
@@ -175,6 +191,16 @@ function buildNaturalBattlefield(lowPower){
  const bladeGeo=new THREE.ConeGeometry(.045,.48,3),bladeMat=foliageMaterial(0x6d8b48,.065),count=lowPower?480:1100,grass=new THREE.InstancedMesh(bladeGeo,bladeMat,count),dummy=new THREE.Object3D();
  for(let i=0;i<count;i++){dummy.position.set((Math.random()-.5)*120,.18,(Math.random()-.5)*120);dummy.rotation.set((Math.random()-.5)*.18,Math.random()*6.28,(Math.random()-.5)*.18);dummy.scale.setScalar(.35+Math.random()*.8);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);}
  grass.instanceMatrix.needsUpdate=true;scene.add(grass);
+ const clumpCount=lowPower?260:620,clumps=new THREE.InstancedMesh(makeGrassClumpGeometry(),foliageMaterial(0x668b45,.085),clumpCount),bladeDummy=new THREE.Object3D();
+ const grassTints=[new THREE.Color(0x78964c),new THREE.Color(0x526f37),new THREE.Color(0x91a85b),new THREE.Color(0x405d32)];
+ for(let i=0;i<clumpCount;i++){
+  bladeDummy.position.set((Math.random()-.5)*120,.015,(Math.random()-.5)*120);
+  bladeDummy.rotation.set(0,Math.random()*Math.PI*2,0);
+  const scale=.62+Math.random()*.78;bladeDummy.scale.setScalar(scale);bladeDummy.updateMatrix();
+  clumps.setMatrixAt(i,bladeDummy.matrix);clumps.setColorAt(i,grassTints[i%grassTints.length]);
+ }
+ clumps.instanceMatrix.needsUpdate=true;if(clumps.instanceColor)clumps.instanceColor.needsUpdate=true;
+ scene.add(clumps);
 }
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x829b91);scene.fog=new THREE.FogExp2(0x829b91,.0095);
