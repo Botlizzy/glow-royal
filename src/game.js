@@ -74,7 +74,7 @@ async function syncPendingPlayer(){
   const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single());
   if(walletError)throw walletError;
   playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
-  saveProfile();toast('GLOW ROYALE ACCOUNT SYNCED');
+  saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('GLOW ROYALE ACCOUNT SYNCED');
  }catch(error){console.warn('Player sync pending:',error);setIdentityStatus('Still waiting for a connection. Your guest profile is safe on this device.',true);}
 }
 async function bootstrapPlayer(){
