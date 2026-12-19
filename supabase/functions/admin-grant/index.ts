@@ -1,0 +1,72 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
+const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
+const enc=new TextEncoder();
+const b64url=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+const unb64url=(value:string)=>{const raw=atob(value.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-value.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));};
+const equalText=(a:string,b:string)=>{const aa=enc.encode(a),bb=enc.encode(b);let diff=aa.length^bb.length;for(let i=0;i<Math.max(aa.length,bb.length);i++)diff|=(aa[i]||0)^(bb[i]||0);return diff===0;};
+async function hashPassword(password:string,salt?:Uint8Array){const actualSalt=salt||crypto.getRandomValues(new Uint8Array(16));const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:actualSalt,iterations:210000,hash:"SHA-256"},material,256);return{salt:b64url(actualSalt),hash:b64url(new Uint8Array(bits))};}
+async function passwordMatches(password:string,record:{password_salt:string;password_hash:string}){const result=await hashPassword(password,unb64url(record.password_salt));return equalText(result.hash,record.password_hash);}
+async function issueSession(serviceKey:string,userId:string,updatedAt:string){const payload=b64url(enc.encode(JSON.stringify({sub:userId,exp:Date.now()+30*24*60*60*1000,cv:updatedAt})));const key=await crypto.subtle.importKey("raw",enc.encode(serviceKey),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const signature=await crypto.subtle.sign("HMAC",key,enc.encode(payload));return payload+"."+b64url(new Uint8Array(signature));}
+async function readAdminSession(token:string,serviceKey:string,userId:string){try{const [payload,signature]=token.split(".");if(!payload||!signature)return null;const key=await crypto.subtle.importKey("raw",enc.encode(serviceKey),{name:"HMAC",hash:"SHA-256"},false,["verify"]);if(!await crypto.subtle.verify("HMAC",key,unb64url(signature),enc.encode(payload)))return null;const data=JSON.parse(new TextDecoder().decode(unb64url(payload)));if(data.sub!==userId||!Number.isFinite(data.exp)||data.exp<Date.now())return null;return data;}catch{return null;}}
+Deno.serve(async(req:Request)=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method!=="POST")return reply({error:"Method not allowed"},405);
+ try{
+  const authHeader=req.headers.get("Authorization")||"";
+  const accessToken=authHeader.match(/^Bearer\s+(.+)$/i)?.[1]||"";
+  if(!accessToken)return reply({error:"Player session required. Register or reconnect your player first."},401);
+  const url=Deno.env.get("SUPABASE_URL")||"";
+  const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default||"";
+  if(!url||!serviceKey)return reply({error:"Server database credentials are unavailable."},503);
+  const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:authData,error:authError}=await admin.auth.getUser(accessToken);
+  if(authError||!authData.user)return reply({error:"Player session is invalid. Reconnect and try again."},401);
+  const userId=authData.user.id,body=await req.json(),action=String(body.action||"grant");
+  const bootstrapPassword=Deno.env.get("GLOW_ADMIN_PASSWORD")||"";
+  const {data:saved,error:readError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).maybeSingle();
+  if(readError)return reply({error:"Could not read admin credentials."},500);
+  if(action==="status")return reply({ok:true,configured:!!saved||bootstrapPassword.length>=10,adminUsername:"elizzy"});
+  if(action==="login"){
+   if(String(body.username||"").trim()!=="elizzy")return reply({error:"Admin login failed."},403);
+   const password=String(body.password||"");
+   if(password.length<10||password.length>128)return reply({error:"Admin login failed."},403);
+   let record=saved;
+   if(!record){
+    if(bootstrapPassword.length<10)return reply({error:"Admin password has not been configured. Add GLOW_ADMIN_PASSWORD in Supabase Edge Function Secrets first."},503);
+    if(!equalText(password,bootstrapPassword))return reply({error:"Admin login failed."},403);
+    const initial=await hashPassword(password);
+    const {error:insertError}=await admin.from("glow_admin_credentials").upsert({id:true,password_salt:initial.salt,password_hash:initial.hash,updated_at:new Date().toISOString()},{onConflict:"id",ignoreDuplicates:true});
+    if(insertError)return reply({error:"Could not initialize admin credentials."},500);
+    const {data:fresh,error:freshError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).single();
+    if(freshError||!fresh)return reply({error:"Could not initialize admin credentials."},500);
+    record=fresh;
+   }
+   if(!await passwordMatches(password,record))return reply({error:"Admin login failed."},403);
+   return reply({ok:true,adminSession:await issueSession(serviceKey,userId,record.updated_at),expiresInDays:30});
+  }
+  const adminSession=String(body.adminSession||"");
+  const session=await readAdminSession(adminSession,serviceKey,userId);
+  if(!session)return reply({error:"Admin session expired. Sign in again."},401);
+  if(!saved||session.cv!==saved.updated_at)return reply({error:"Admin session was revoked. Sign in again."},401);
+  if(action==="verify")return reply({ok:true,expiresInDays:30});
+  if(action==="change-password"){
+   const currentPassword=String(body.currentPassword||""),newPassword=String(body.newPassword||""),confirmPassword=String(body.confirmPassword||"");
+   if(newPassword.length<10||newPassword.length>128)return reply({error:"New password must be at least 10 characters."},400);
+   if(!equalText(newPassword,confirmPassword))return reply({error:"New passwords do not match."},400);
+   if(!await passwordMatches(currentPassword,saved))return reply({error:"Current password is incorrect."},403);
+   const next=await hashPassword(newPassword),updatedAt=new Date().toISOString();
+   const {error:updateError}=await admin.from("glow_admin_credentials").update({password_salt:next.salt,password_hash:next.hash,updated_at:updatedAt}).eq("id",true);
+   if(updateError)return reply({error:"Password change failed. Try again."},500);
+   return reply({ok:true,adminSession:await issueSession(serviceKey,userId,updatedAt),message:"Admin password updated."});
+  }
+  if(action!=="grant")return reply({error:"Unknown admin action."},400);
+  const player=String(body.player||"").trim(),currency=String(body.currency||""),amount=Number(body.amount);
+  if(!player||player.length>64||!Number.isSafeInteger(amount)||amount<1||amount>100000||!["coins","diamonds","tokens"].includes(currency))return reply({error:"Enter a valid player UID/name, currency, and amount (1–100000)."},400);
+  const {data,error}=await admin.rpc("glow_admin_grant_currency",{p_player:player,p_currency:currency,p_amount:amount,p_reason:"Admin panel grant"});
+  if(error){const status=error.message.toLowerCase().includes("not found")?404:400;return reply({error:error.message},status);}
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result||!result.player_uid)return reply({error:"Database did not return the updated wallet."},500);
+  return reply({ok:true,player:result,transactionRecorded:true});
+ }catch(error){console.error("admin-grant error",error);return reply({error:"Admin request could not be completed. Try again."},500);}
+});
