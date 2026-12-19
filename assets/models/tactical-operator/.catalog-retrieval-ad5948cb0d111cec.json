@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "archiveSha256": "03907083cd12a588f2f73be2ca4ad008d582b0e97fd74db303e9cbf4dee89c8b",
+  "archiveSizeBytes": 5741281,
+  "members": [
+    {
+      "member": "tactical-shooter-hill-town-assault-trooper-running-fe5f7050.glb",
+      "sha256": "6e108448451f49874ef3bb8210ad06732d735b7f499aff21a259739c7481075e",
+      "sizeBytes": 151492
+    },
+    {
+      "member": "tactical-shooter-hill-town-assault-trooper-standing-ai-4aabf3cb.glb",
+      "sha256": "305b42558bc4d7b7d01f542e5a18b00799708b465ebabf9dcf4f014e8b0a1b09",
+      "sizeBytes": 150904
+    },
+    {
+      "member": "tactical-shooter-hill-town-attacker-assault-rifle-b84190ac.glb",
+      "sha256": "dc6c86c0e44195f260ebf7a4858b1cbff4076e7fc12382cab6946773cac54649",
+      "sizeBytes": 91560
+    },
+    {
+      "member": "tactical-shooter-hill-town-defender-carbine-897b5bd0.glb",
+      "sha256": "b92d329c899d7eefdef5a0e38c57734e93536c421a1b0762ee64dba98b293769",
+      "sizeBytes": 89844
+    },
+    {
+      "member": "tactical-shooter-hill-town-full-smg-627e8565.glb",
+      "sha256": "2037dff69e0b75408a0e6f5ead97770f7a6d0794f951777e7047a21f31852c93",
+      "sizeBytes": 91564
+    }
+  ],
+  "dependencyCoverage": "glb-gltf-obj-mtl-textureatlas-bmfont-tiled",
+  "limitations": [],
+  "modelRequirements": [
+    {
+      "member": "tactical-shooter-hill-town-assault-trooper-running-fe5f7050.glb",
+      "requiredExtensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "member": "tactical-shooter-hill-town-assault-trooper-standing-ai-4aabf3cb.glb",
+      "requiredExtensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "member": "tactical-shooter-hill-town-attacker-assault-rifle-b84190ac.glb",
+      "requiredExtensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "member": "tactical-shooter-hill-town-defender-carbine-897b5bd0.glb",
+      "requiredExtensions": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    {
+      "member": "tactical-shooter-hill-town-full-smg-627e8565.glb",
+      "requiredExtensions": [
+        "KHR_mesh_quantization"
+      ]
+    }
+  ],
+  "catalogSources": [
+    {
+      "snapshotId": "catalog-20260924-japan-characters-scene-removal-v1",
+      "catalogPath": "3d-models/cross-category/3dassets-tactical-shooter-hill-town/assets.zip"
+    }
+  ],
+  "catalogMetadata": [
+    {
+      "snapshotId": "catalog-20260924-japan-characters-scene-removal-v1",
+      "catalogPath": "3d-models/cross-category/3dassets-tactical-shooter-hill-town/assets.zip",
+      "metadataPath": "3d-models/cross-category/3dassets-tactical-shooter-hill-town/metadata.json",
+      "metadataSha256": "627de9884cf6af97615760def9ec416165e33e80a7457e25ace5637fac4ebf5a",
+      "archiveSha256": "03907083cd12a588f2f73be2ca4ad008d582b0e97fd74db303e9cbf4dee89c8b",
+      "source": {
+        "packId": "3dassets:tactical-shooter-hill-town",
+        "name": "Tactical Shooter Hill Town",
+        "url": "https://3dassets.dev/packs/tactical-shooter-hill-town",
+        "metadataPath": "3d-models/cross-category/3dassets-tactical-shooter-hill-town/metadata.json",
+        "metadataSha256": "sha256:627de9884cf6af97615760def9ec416165e33e80a7457e25ace5637fac4ebf5a"
+      },
+      "license": {
+        "id": "CC0-1.0",
+        "attributionRequired": false,
+        "copyrightNoticeRequired": false,
+        "licenseNoticeRequired": false,
+        "modificationNoticeRequired": false,
+        "commercialUseAllowed": true,
+        "editableProjectDistributionAllowed": true,
+        "reusableTemplateDistributionAllowed": true
+      }
+    }
+  ]
+}
