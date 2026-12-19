@@ -1,0 +1,175 @@
+export function createFriendsSystem({ supabase, userId, playerUid, playerName, onDuelReady, onStartMatch, onGameMessage }) {
+  const $ = id => document.getElementById(id);
+  let userChannel = null;
+  let duelChannel = null;
+  let duelRoomKey = '';
+  let isHost = false;
+  let acceptedFriend = null;
+  let friends = [];
+
+  const status = message => { const el = $('friends-status'); if (el) el.textContent = message; };
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const call = async (name, args = {}) => {
+    const { data, error } = await supabase.rpc(name, args);
+    if (error) throw error;
+    return data;
+  };
+  const broadcastUser = async (targetId, event, payload) => {
+    const channel = supabase.channel('glow-user:' + targetId, { config: { broadcast: { self: false } } });
+    await new Promise((resolve, reject) => {
+      channel.subscribe(state => {
+        if (state === 'SUBSCRIBED') resolve();
+        if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') reject(new Error('Could not notify that player. Try again.'));
+      });
+    });
+    await channel.send({ type: 'broadcast', event, payload });
+    await supabase.removeChannel(channel);
+  };
+  const setDuel = async (roomKey, host, friend) => {
+    if (duelChannel) await supabase.removeChannel(duelChannel);
+    duelRoomKey = roomKey;
+    isHost = host;
+    acceptedFriend = friend || acceptedFriend;
+    duelChannel = supabase.channel('glow-duel:' + roomKey, {
+      config: { broadcast: { self: false }, presence: { key: userId } }
+    });
+    duelChannel
+      .on('broadcast', { event: 'accepted' }, ({ payload }) => {
+        acceptedFriend = payload?.friend || acceptedFriend;
+        $('friends-duel-start')?.classList.remove('hidden');
+        status((acceptedFriend?.player_name || 'Your friend') + ' joined. Start the 1v1 when ready.');
+      })
+      .on('broadcast', { event: 'start' }, ({ payload }) => {
+        status('1v1 match starting…');
+        onStartMatch?.({ roomKey, friend: acceptedFriend, payload });
+      })
+      .on('broadcast', { event: 'game' }, ({ payload }) => onGameMessage?.(payload))
+      .on('presence', { event: 'sync' }, () => {
+        const count = Object.keys(duelChannel.presenceState()).length;
+        const label = $('friends-duel-status');
+        if (label) label.textContent = 'PLAYERS CONNECTED: ' + count + '/2';
+        if (count >= 2 && isHost) $('friends-duel-start')?.classList.remove('hidden');
+      });
+    await new Promise((resolve, reject) => {
+      duelChannel.subscribe(async state => {
+        if (state === 'SUBSCRIBED') {
+          await duelChannel.track({ uid: playerUid, name: playerName, joined_at: new Date().toISOString() });
+          resolve();
+        } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') reject(new Error('Could not connect to the duel lobby.'));
+      });
+    });
+    onDuelReady?.({ channel: duelChannel, roomKey, isHost, friend: acceptedFriend });
+    $('friends-duel-room')?.classList.remove('hidden');
+    $('friends-duel-start')?.classList.toggle('hidden', !host);
+    const code = $('friends-duel-code'); if (code) code.textContent = roomKey.slice(0, 8).toUpperCase();
+    const label = $('friends-duel-status'); if (label) label.textContent = 'Waiting for your friend…';
+  };
+  const refresh = async () => {
+    try {
+      const [friendRows, requests, invites] = await Promise.all([
+        call('glow_list_friends'), call('glow_list_pending_friend_requests'), call('glow_list_pending_lobby_invites')
+      ]);
+      friends = friendRows || [];
+      const friendRoot = $('friends-list');
+      friendRoot.replaceChildren();
+      if (!friends.length) friendRoot.innerHTML = '<p class="friends-empty">No friends yet. Search a player UID above.</p>';
+      for (const f of friends) {
+        const row = document.createElement('div'); row.className = 'friends-row';
+        const info = document.createElement('div'); info.className = 'friends-person';
+        info.innerHTML = '<b>' + safe(f.player_name) + '</b><small>UID ' + safe(f.player_uid) + '</small>';
+        const invite = document.createElement('button'); invite.className = 'secondary'; invite.textContent = 'INVITE 1V1';
+        invite.onclick = async () => {
+          invite.disabled = true;
+          try {
+            const roomKey = crypto.randomUUID();
+            await setDuel(roomKey, true, f);
+            await call('glow_send_lobby_invite', { p_receiver_user_id: f.friend_user_id, p_room_key: roomKey });
+            await broadcastUser(f.friend_user_id, 'lobby_invite', { roomKey, playerName, playerUid });
+            status('1v1 invitation sent to ' + f.player_name + '. Waiting for acceptance…');
+          } catch (error) { status(error.message || 'Could not send invite.'); invite.disabled = false; }
+        };
+        row.append(info, invite); friendRoot.append(row);
+      }
+
+      const requestRoot = $('friends-requests'); requestRoot.replaceChildren();
+      if (!requests?.length) requestRoot.innerHTML = '<p class="friends-empty">No incoming friend requests.</p>';
+      for (const request of requests || []) {
+        const row = document.createElement('div'); row.className = 'friends-row';
+        const info = document.createElement('div'); info.className = 'friends-person';
+        info.innerHTML = '<b>' + safe(request.player_name) + '</b><small>UID ' + safe(request.player_uid) + '</small>';
+        const actions = document.createElement('div'); actions.className = 'friends-actions';
+        for (const [label, accept] of [['ACCEPT', true], ['DECLINE', false]]) {
+          const button = document.createElement('button'); button.className = accept ? 'primary' : 'secondary'; button.textContent = label;
+          button.onclick = async () => { button.disabled = true; try { await call('glow_respond_friend_request', { p_request_id: request.request_id, p_accept: accept }); await broadcastUser(request.sender_user_id, 'friend_request_update', { accepted: accept, playerUid }); await refresh(); status(accept ? 'Friend added.' : 'Request declined.'); } catch (error) { status(error.message); button.disabled = false; } };
+          actions.append(button);
+        }
+        row.append(info, actions); requestRoot.append(row);
+      }
+
+      const inviteRoot = $('friends-invites'); inviteRoot.replaceChildren();
+      if (!invites?.length) inviteRoot.innerHTML = '<p class="friends-empty">No lobby invitations.</p>';
+      for (const invite of invites || []) {
+        const row = document.createElement('div'); row.className = 'friends-row';
+        const info = document.createElement('div'); info.className = 'friends-person';
+        info.innerHTML = '<b>' + safe(invite.player_name) + ' invited you to 1v1</b><small>UID ' + safe(invite.player_uid) + '</small>';
+        const actions = document.createElement('div'); actions.className = 'friends-actions';
+        const accept = document.createElement('button'); accept.className = 'primary'; accept.textContent = 'JOIN';
+        accept.onclick = async () => { accept.disabled = true; try { const result = await call('glow_respond_lobby_invite', { p_invite_id: invite.invite_id, p_accept: true }); await setDuel(result[0].room_key, false, { player_name: invite.player_name, player_uid: invite.player_uid, friend_user_id: invite.sender_user_id }); await duelChannel.send({ type: 'broadcast', event: 'accepted', payload: { friend: { player_name: playerName, player_uid: playerUid } } }); status('Joined ' + invite.player_name + '’s duel lobby.'); await refresh(); } catch (error) { status(error.message || 'Could not join lobby.'); accept.disabled = false; } };
+        const decline = document.createElement('button'); decline.className = 'secondary'; decline.textContent = 'DECLINE';
+        decline.onclick = async () => { try { await call('glow_respond_lobby_invite', { p_invite_id: invite.invite_id, p_accept: false }); await refresh(); } catch (error) { status(error.message); } };
+        actions.append(accept, decline); row.append(info, actions); inviteRoot.append(row);
+      }
+    } catch (error) { status(error.message || 'Could not load friends.'); }
+  };
+
+  userChannel = supabase.channel('glow-user:' + userId, { config: { broadcast: { self: false } } })
+    .on('broadcast', { event: 'friend_request' }, async () => { status('New friend request received.'); await refresh(); })
+    .on('broadcast', { event: 'friend_request_update' }, async ({ payload }) => { status(payload?.accepted ? 'Your friend request was accepted.' : 'Your friend request was declined.'); await refresh(); })
+    .on('broadcast', { event: 'lobby_invite' }, async ({ payload }) => { status((payload?.playerName || 'A friend') + ' invited you to a 1v1 lobby.'); await refresh(); $('friends-modal')?.classList.remove('hidden'); })
+    .subscribe();
+
+  $('friends-search-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const uid = $('friends-search-uid').value.trim();
+    const result = $('friends-search-result'); result.textContent = 'Searching…';
+    try {
+      const rows = await call('glow_find_player_by_uid', { p_uid: uid });
+      if (!rows?.length) { result.textContent = 'No player found with that UID.'; return; }
+      const player = rows[0]; result.replaceChildren();
+      const label = document.createElement('span'); label.textContent = player.player_name + ' · UID ' + player.player_uid;
+      const add = document.createElement('button'); add.className = 'primary'; add.textContent = 'SEND FRIEND REQUEST';
+      add.onclick = async () => {
+        add.disabled = true;
+        try { await call('glow_send_friend_request', { p_receiver_uid: player.player_uid }); const target = await supabase.from('glow_profiles').select('id').eq('player_uid', player.player_uid).maybeSingle(); if (!target.error && target.data?.id) await broadcastUser(target.data.id, 'friend_request', { playerUid }); result.textContent = 'Friend request sent to ' + player.player_name + '.'; }
+        catch (error) { result.textContent = error.message || 'Could not send request.'; add.disabled = false; }
+      };
+      result.append(label, add);
+    } catch (error) { result.textContent = error.message || 'Search failed.'; }
+  });
+
+  $('friends-refresh').onclick = refresh;
+  $('friends-duel-start').onclick = async () => {
+    if (!duelChannel || !isHost) return;
+    const count = Object.keys(duelChannel.presenceState()).length;
+    if (count < 2) { status('Your friend has not joined yet.'); return; }
+    await duelChannel.send({ type: 'broadcast', event: 'start', payload: { roomKey: duelRoomKey } });
+    onStartMatch?.({ roomKey: duelRoomKey, friend: acceptedFriend, host: true });
+  };
+  $('friends-duel-leave').onclick = async () => {
+    if (duelChannel) await supabase.removeChannel(duelChannel);
+    duelChannel = null; duelRoomKey = ''; $('friends-duel-room').classList.add('hidden');
+  };
+  $('friends-open').onclick = () => { $('friends-modal').classList.remove('hidden'); refresh(); };
+  $('friends-close').onclick = () => $('friends-modal').classList.add('hidden');
+  $('friends-modal-back').onclick = () => $('friends-modal').classList.add('hidden');
+  $('friends-open').disabled = false;
+  refresh();
+
+  return {
+    refresh,
+    getDuelChannel: () => duelChannel,
+    sendGame: payload => duelChannel?.send({ type: 'broadcast', event: 'game', payload: { ...payload, id: userId, name: playerName } }),
+    setGameHandler: handler => { onGameMessage = handler; },
+    close: async () => { if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
+  };
+}
