@@ -26,8 +26,8 @@ function foliageMaterial(color,amplitude=.12){
  const mat=new THREE.MeshStandardMaterial({color,roughness:.94,metalness:0,side:THREE.DoubleSide});
  mat.onBeforeCompile=shader=>{
   shader.uniforms.uFoliageTime={value:0};
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nuniform float uFoliageTime;');
-  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\ntransformed.x += sin((modelMatrix[3].x + modelMatrix[3].z + position.x * 2.0) * 0.11 + uFoliageTime * 1.35) * '+amplitude.toFixed(3)+' * max(position.y * 2.0, 0.0);');
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uFoliageTime;');
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x += sin((modelMatrix[3].x + modelMatrix[3].z + position.x * 2.0) * 0.11 + uFoliageTime * 1.35) * '+amplitude.toFixed(3)+' * max(position.y * 2.0, 0.0);');
   mat.userData.windUniform=shader.uniforms.uFoliageTime;
  };
  foliageWindMaterials.push(mat);foliageMaterialCache.set(key,mat);return mat;
