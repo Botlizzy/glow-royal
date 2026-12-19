@@ -24,7 +24,7 @@ const sensitivityDefaults={general:100,'red-dot':90,'2x':80,'4x':70,sniper:50,'f
 let savedSettings={};try{savedSettings=JSON.parse(localStorage.getItem('glowRoyaleSettingsV1')||'{}')}catch{}
 const settings={scope:'general',sensitivities:{...sensitivityDefaults,...(savedSettings.sensitivities||{})}};
 let touchLookId=null,touchLookX=0,touchLookY=0;let cameraYaw=0,cameraPitch=.18,touchTargetYaw=0,touchTargetPitch=.18;
-let running=false,paused=false,ended=false,fireHeld=false,lastShot=0,toastAt=0,hp=200,shield=0,ammo=30,reserve=120,kills=0,elapsed=0,zoneRadius=48,dashReady=true,medkitCooldown=0,airdropSpawned=false,airdropVisual=null;
+let running=false,paused=false,ended=false,fireHeld=false,lastShot=0,toastAt=0,hp=200,shield=0,ammo=30,reserve=120,kills=0,elapsed=0,zoneRadius=48,zoneCenterX=0,zoneCenterZ=0,zonePhase=0,zonePhaseStarted=false,zoneTargetX=0,zoneTargetZ=0,zoneTargetRadius=48,dashReady=true,medkitCooldown=0,airdropSpawned=false,airdropVisual=null;
 let matchPlaylist='royale',matchRanked=false,lastRankResult=null;
 const lan={socket:null,id:null,code:'',hostId:null,status:'waiting',active:false,sequence:0,lastPoseAt:0,remotePlayers:new Map()};
 let friendsSystem=null,onlineDuelChannel=null,onlineDuelUserId=null,duelSpawnSide='host';let lobbyOperatorModel=null,lobbyScene=null,lobbyCamera=null,lobbyRenderer=null,lobbyRenderSize={width:0,height:0};const operatorTemplates={standing:null,running:null,standingAnimations:[],runningAnimations:[]};
@@ -310,8 +310,8 @@ addEventListener('pointerup',e=>{if(e.pointerType==='touch'||e.pointerType==='pe
  const joy=ui.joystick;joy.addEventListener('pointerdown',e=>{e.preventDefault();input.joyId=e.pointerId;joy.setPointerCapture(e.pointerId);input.joyOrigin={x:e.clientX,y:e.clientY};moveStick(e);});joy.addEventListener('pointermove',e=>{if(e.pointerId===input.joyId)moveStick(e);});const end=e=>{if(e.pointerId===input.joyId){input.joyId=null;input.x=0;input.z=0;ui.stick.style.transform='translate(0,0)';}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
 }
 function moveStick(e){const dx=e.clientX-input.joyOrigin.x,dy=e.clientY-input.joyOrigin.y,len=Math.hypot(dx,dy),max=34,k=len>max?max/len:1;input.x=dx*k/max;input.z=dy*k/max;ui.stick.style.transform=`translate(${dx*k}px,${dy*k}px)`;}
-function startGame(){airdropSpawned=false;if(airdropVisual){scene.remove(airdropVisual.mesh);airdropVisual=null;}if(lobbyOperatorModel)lobbyOperatorModel.visible=false;if(player)player.visible=true;reloading=false;$('eject-btn').classList.add('hidden');$('wall-count').textContent='0';reloadRemaining=0;updateReloadIndicator();sprintHeld=false;deployedWalls.forEach(w=>scene.remove(w.mesh));deployedWalls=[];lootDrops.forEach(d=>scene.remove(d.mesh));lootDrops=[];nearbyLoot=null;crouched=false;prone=false;jumpVelocity=0;applyStance();wallCooldown=0;if(!playerProfile.uid){openIdentity();return;}ui.overlay.classList.add('hidden');ui.end.classList.add('hidden');ui.pause.classList.add('hidden');ui.hud.classList.remove('hidden');bots.forEach(b=>scene.remove(b.group));bots=[];pickups.forEach(p=>{p.taken=false;p.group.visible=true;});bullets.forEach(b=>scene.remove(b.mesh));bullets=[];player.position.set(matchPlaylist==='duel'?(duelSpawnSide==='host'?-7:7):0,0,0);const duelYaw=duelSpawnSide==='host'?-Math.PI/2:Math.PI/2;player.rotation.set(0,matchPlaylist==='duel'?duelYaw:0,0);player.scale.y=1;cameraYaw=matchPlaylist==='duel'?duelYaw:0;cameraPitch=.18;touchTargetYaw=cameraYaw;touchTargetPitch=.18;hp=200;shield=(playerProfile.passiveSkills||[]).includes('armor')?25:0;ammo=attachmentMagazine(currentWeapon().id,currentWeapon().mag);reserve=120;kills=0;elapsed=0;zoneRadius=48;dashReady=true;running=true;paused=false;ended=false;fireHeld=false;zoneWall.geometry.dispose();zoneWall.geometry=new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true);updateRing();if(!lan.active)spawnBots();else bots=[];spawnBuildingLoot();if(matchPlaylist==='duel'){dropPhase='ground';player.position.y=0;}else beginPlaneDrop();toast(matchPlaylist==='duel'?'1V1 DUEL — ELIMINATE YOUR RIVAL':'GOOD LUCK, RUNNER');hud();if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});clock.getDelta();}
-function updateRing(){zoneRing.geometry.dispose();zoneRing.geometry=new THREE.BufferGeometry().setFromPoints(Array.from({length:129},(_,i)=>new THREE.Vector3(Math.cos(i/128*Math.PI*2)*zoneRadius,.12,Math.sin(i/128*Math.PI*2)*zoneRadius)));}
+function startGame(){airdropSpawned=false;if(airdropVisual){scene.remove(airdropVisual.mesh);airdropVisual=null;}if(lobbyOperatorModel)lobbyOperatorModel.visible=false;if(player)player.visible=true;reloading=false;$('eject-btn').classList.add('hidden');$('wall-count').textContent='0';reloadRemaining=0;updateReloadIndicator();sprintHeld=false;deployedWalls.forEach(w=>scene.remove(w.mesh));deployedWalls=[];lootDrops.forEach(d=>scene.remove(d.mesh));lootDrops=[];nearbyLoot=null;crouched=false;prone=false;jumpVelocity=0;applyStance();wallCooldown=0;if(!playerProfile.uid){openIdentity();return;}ui.overlay.classList.add('hidden');ui.end.classList.add('hidden');ui.pause.classList.add('hidden');ui.hud.classList.remove('hidden');bots.forEach(b=>scene.remove(b.group));bots=[];pickups.forEach(p=>{p.taken=false;p.group.visible=true;});bullets.forEach(b=>scene.remove(b.mesh));bullets=[];player.position.set(matchPlaylist==='duel'?(duelSpawnSide==='host'?-7:7):0,0,0);const duelYaw=duelSpawnSide==='host'?-Math.PI/2:Math.PI/2;player.rotation.set(0,matchPlaylist==='duel'?duelYaw:0,0);player.scale.y=1;cameraYaw=matchPlaylist==='duel'?duelYaw:0;cameraPitch=.18;touchTargetYaw=cameraYaw;touchTargetPitch=.18;hp=200;zoneCenterX=0;zoneCenterZ=0;zonePhase=0;zonePhaseStarted=false;zoneTargetX=0;zoneTargetZ=0;zoneTargetRadius=48;shield=(playerProfile.passiveSkills||[]).includes('armor')?25:0;ammo=attachmentMagazine(currentWeapon().id,currentWeapon().mag);reserve=120;kills=0;elapsed=0;zoneRadius=48;dashReady=true;running=true;paused=false;ended=false;fireHeld=false;zoneWall.geometry.dispose();zoneWall.geometry=new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true);updateRing();if(!lan.active)spawnBots();else bots=[];spawnBuildingLoot();if(matchPlaylist==='duel'){dropPhase='ground';player.position.y=0;}else beginPlaneDrop();toast(matchPlaylist==='duel'?'1V1 DUEL — ELIMINATE YOUR RIVAL':'GOOD LUCK, RUNNER');hud();if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});clock.getDelta();}
+function updateRing(){zoneRing.geometry.dispose();zoneRing.geometry=new THREE.BufferGeometry().setFromPoints(Array.from({length:129},(_,i)=>new THREE.Vector3(Math.cos(i/128*Math.PI*2)*zoneRadius,.12,Math.sin(i/128*Math.PI*2)*zoneRadius)));zoneRing.position.set(zoneCenterX,0,zoneCenterZ);zoneWall.position.set(zoneCenterX,4,zoneCenterZ);}
 function deployDefenseWall(){
  if(!running||paused)return;
  wallCooldown=0;
@@ -435,7 +435,45 @@ function updateBots(dt){
 }
 function moveBot(b,dx,dz){const nx=THREE.MathUtils.clamp(b.group.position.x+dx,-50,50),nz=THREE.MathUtils.clamp(b.group.position.z+dz,-50,50);if(canOccupy(nx,b.group.position.z))b.group.position.x=nx;if(canOccupy(b.group.position.x,nz))b.group.position.z=nz;}
 function updatePickups(){for(const p of pickups){if(p.taken)continue;p.group.rotation.y+=.018;p.group.position.y=.1+Math.sin(elapsed*2+p.group.position.x)*.12;if(p.group.position.distanceTo(player.position)<1.7){p.taken=true;p.group.visible=false;if(p.type==='shield'){shield=Math.min(100,shield+35);toast('SHIELD CELL +35');}else{reserve+=30;toast('AMMO +30');}hud();}}}
-function updateZone(dt){const old=zoneRadius;zoneRadius=Math.max(12,48-Math.max(0,elapsed-35)*.22);if(Math.abs(old-zoneRadius)>.5){zoneWall.geometry.dispose();zoneWall.geometry=new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true);updateRing();}ui.zone.textContent=`ZONE ${String(Math.floor(elapsed/35)+1).padStart(2,'0')}`;const outside=elapsed>35&&Math.hypot(player.position.x,player.position.z)>zoneRadius;ui.warning.classList.toggle('hidden',!outside);if(outside){hp=Math.max(0,hp-dt*4);if(hp<=0)finish(false);hud();}}
+function updateZone(dt){
+ const phases=[
+  {wait:45,shrink:35,radius:34,damage:2},
+  {wait:35,shrink:30,radius:23,damage:3},
+  {wait:30,shrink:25,radius:15,damage:4},
+  {wait:25,shrink:20,radius:9,damage:5},
+  {wait:15,shrink:15,radius:5,damage:6}
+ ];
+ let phaseStart=0,phase=phases[phases.length-1],phaseIndex=phases.length-1;
+ for(let i=0;i<phases.length;i++){const duration=phases[i].wait+phases[i].shrink;if(elapsed<phaseStart+duration){phase=phases[i];phaseIndex=i;break;}phaseStart+=duration;}
+ const waitEnd=phaseStart+phase.wait,shrinkEnd=waitEnd+phase.shrink;
+ if(phaseIndex<phases.length&&!zonePhaseStarted&&elapsed>=waitEnd){
+  zonePhaseStarted=true;
+  const spread=Math.max(0,zoneRadius-phase.radius)*.42;
+  const angle=Math.random()*Math.PI*2,offset=Math.random()*spread;
+  zoneTargetX=THREE.MathUtils.clamp(zoneCenterX+Math.cos(angle)*offset,-50+phase.radius,50-phase.radius);
+  zoneTargetZ=THREE.MathUtils.clamp(zoneCenterZ+Math.sin(angle)*offset,-50+phase.radius,50-phase.radius);
+  zoneTargetRadius=phase.radius;
+ }
+ if(elapsed>=shrinkEnd&&phaseIndex<phases.length-1){zonePhase=phaseIndex+1;zonePhaseStarted=false;}
+ const shrinking=elapsed>=waitEnd&&elapsed<shrinkEnd;
+ if(shrinking){
+  const t=THREE.MathUtils.clamp((elapsed-waitEnd)/phase.shrink,0,1);
+  zoneRadius=THREE.MathUtils.lerp(zonePhaseStarted?zoneRadius:48,phase.radius,t);
+  // Smoothly move the safe circle toward its next randomized center.
+  zoneCenterX=THREE.MathUtils.lerp(zoneCenterX,zoneTargetX,Math.min(1,dt*1.8));
+  zoneCenterZ=THREE.MathUtils.lerp(zoneCenterZ,zoneTargetZ,Math.min(1,dt*1.8));
+ }else if(phaseIndex<phases.length){zoneRadius=Math.max(phase.radius,zoneRadius);}
+ if(Math.abs(zoneRadius-(zoneWall.geometry.parameters?.radiusTop||zoneRadius))>.22){
+  zoneWall.geometry.dispose();zoneWall.geometry=new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true);
+  updateRing();
+ }else{zoneRing.position.set(zoneCenterX,0,zoneCenterZ);zoneWall.position.set(zoneCenterX,4,zoneCenterZ);}
+ const remaining=shrinking?Math.max(0,Math.ceil(shrinkEnd-elapsed)):Math.max(0,Math.ceil(waitEnd-elapsed));
+ const clockText=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+ ui.zone.textContent=phaseIndex>=phases.length-1&&elapsed>=shrinkEnd?'FINAL ZONE':`ZONE ${String(phaseIndex+1).padStart(2,'0')} • ${shrinking?'SHRINKING':clockText}`;
+ const outside=Math.hypot(player.position.x-zoneCenterX,player.position.z-zoneCenterZ)>zoneRadius;
+ ui.warning.classList.toggle('hidden',!outside);
+ if(outside){hp=Math.max(0,hp-dt*phase.damage);if(hp<=0)finish(false);hud();}
+}
 function hud(){updateWeaponButtons();$('wall-count').textContent=deployedWalls.length;ui.hp.style.width=`${Math.max(0,Math.min(100,hp/2))}%`;ui.hpText.textContent=Math.max(0,Math.ceil(hp));ui.shield.style.width=`${shield}%`;ui.shieldText.textContent=Math.ceil(shield);ui.ammo.textContent=ammo;ui.alive.textContent=`ALIVE ${String((hp>0?1:0)+bots.filter(b=>b.alive).length+[...lan.remotePlayers.values()].filter(p=>p.alive).length).padStart(2,'0')}`;$('hud-tokens').textContent=Number(playerProfile?.tokens||0).toLocaleString();}
 function finish(win){if(ended)return;clearDropVisuals();if(!playerProfile.claimed.includes('match')){}if(kills>=3&&!playerProfile.claimed.includes('elims')){}updateRankedResult(win);ended=true;running=false;ui.hud.classList.add('hidden');ui.end.classList.remove('hidden');$('end-title').textContent=win?'VICTORY':'ELIMINATED';$('end-copy').textContent=win?`Arena secured. Eliminations: ${kills} • Survival: ${Math.floor(elapsed/60)}m ${Math.floor(elapsed%60)}s.`:`You scored ${kills} eliminations • Survival: ${Math.floor(elapsed/60)}m ${Math.floor(elapsed%60)}s. Try another drop.`;const rankBox=$('match-rank-result');if(rankBox){rankBox.classList.toggle('hidden',!lastRankResult);if(lastRankResult){const r=lastRankResult;rankBox.innerHTML='<div class="rank-result-kicker">'+r.playlist+' • RANKED RESULT</div><div class="rank-result-main"><b>'+r.after.tier+'</b><strong>'+(r.delta>=0?'+':'')+r.delta+' RP</strong></div><div class="rank-result-points">'+r.after.points+' RANK POINTS</div><div class="rank-progress"><i style="width:'+r.after.progress+'%"></i></div><small>'+(r.after.next===null?'TOP TIER REACHED':(r.after.next-r.after.points)+' RP TO '+rankTiers.find(t=>t.min===r.after.next).name)+'</small>';} } $('again-btn').textContent='PLAY AGAIN • '+(matchRanked?'RANKED':'CASUAL');}
 function cameraFollow(dt){
