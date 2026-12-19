@@ -12,15 +12,15 @@ function character(color,accent){const g=new THREE.Group(),body=material(color),
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2c);scene.fog=new THREE.Fog(0x101a2c,42,105);
  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('game').prepend(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0x9ecbff,0x172033,2));const sun=new THREE.DirectionalLight(0xffe7d1,2.4);sun.position.set(-25,45,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ const lowPower=matchMedia('(pointer: coarse)').matches||deviceMemory<=4;renderer=new THREE.WebGLRenderer({antialias:!lowPower,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?0.9:1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('game').prepend(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0x9ecbff,0x172033,2));const sun=new THREE.DirectionalLight(0xffe7d1,2.4);sun.position.set(-25,45,20);sun.castShadow=false;scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(130,130),material(0x26364a));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;ground.receiveShadow=true;scene.add(ground);
  const grid=new THREE.GridHelper(110,55,0x2b9ca6,0x34465b);grid.position.y=.005;grid.material.transparent=true;grid.material.opacity=.23;scene.add(grid);
- for(let i=0;i<24;i++){const a=i/24*Math.PI*2,x=Math.cos(a)*52,z=Math.sin(a)*52;const p=addBox(2.5,5,2.5,material(i%2?0x243b54:0x302c52),x,2.4,z);p.rotation.y=-a;addCylinder(.13,.13,4,material(0x45e7eb,0x1acbd4),x,4.5,z);}
- for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,r=8+Math.random()*38,x=Math.cos(a)*r,z=Math.sin(a)*r,w=2+Math.random()*4,d=2+Math.random()*4,h=1.5+Math.random()*5;addBox(w,h,d,material([0x263b58,0x3a315d,0x244b58][i%3]),x,h/2,z).rotation.y=Math.random()*Math.PI;if(i%3===0)addBox(w*.72,.08,.08,material(0x50eaf0,0x23cbd3),x,h*.65,z);}
- for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,r=12+Math.random()*39,x=Math.cos(a)*r,z=Math.sin(a)*r;addCylinder(.12,.28,1.8,material(0x344d5b),x,.9,z);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.75,0),material(i%2?0x25aebc:0x9d4d9a,i%2?0x137c91:0x72265d));c.position.set(x,2,z);c.scale.y=1.35;scene.add(c);}
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2,x=Math.cos(a)*52,z=Math.sin(a)*52;const p=addBox(2.5,5,2.5,material(i%2?0x243b54:0x302c52),x,2.4,z);p.rotation.y=-a;addCylinder(.13,.13,4,material(0x45e7eb,0x1acbd4),x,4.5,z);}
+ for(let i=0;i<20;i++){const a=Math.random()*Math.PI*2,r=8+Math.random()*38,x=Math.cos(a)*r,z=Math.sin(a)*r,w=2+Math.random()*4,d=2+Math.random()*4,h=1.5+Math.random()*5;addBox(w,h,d,material([0x263b58,0x3a315d,0x244b58][i%3]),x,h/2,z).rotation.y=Math.random()*Math.PI;if(i%3===0)addBox(w*.72,.08,.08,material(0x50eaf0,0x23cbd3),x,h*.65,z);}
+ for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,r=12+Math.random()*39,x=Math.cos(a)*r,z=Math.sin(a)*r;addCylinder(.12,.28,1.8,material(0x344d5b),x,.9,z);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.75,0),material(i%2?0x25aebc:0x9d4d9a,i%2?0x137c91:0x72265d));c.position.set(x,2,z);c.scale.y=1.35;scene.add(c);}
  const points=Array.from({length:129},(_,i)=>new THREE.Vector3(Math.cos(i/128*Math.PI*2)*zoneRadius,.12,Math.sin(i/128*Math.PI*2)*zoneRadius));zoneRing=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x54f4ef,transparent:true,opacity:.9}));scene.add(zoneRing);zoneWall=new THREE.Mesh(new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true),new THREE.MeshBasicMaterial({color:0x28dce5,transparent:true,opacity:.045,side:THREE.DoubleSide}));zoneWall.position.y=4;scene.add(zoneWall);
- for(let i=0;i<12;i++){const a=Math.random()*6.28,r=5+Math.random()*39,p=new THREE.Group();p.position.set(Math.cos(a)*r,0,Math.sin(a)*r);const c=addBox(.65,.5,.65,material(i%3===0?0xffd36b:0x54f4ef,i%3===0?0x7b5011:0x126b78),0,.35,0,p);c.rotation.y=.3;scene.add(p);pickups.push({group:p,type:i%3===0?'shield':'ammo',taken:false});}
+ for(let i=0;i<8;i++){const a=Math.random()*6.28,r=5+Math.random()*39,p=new THREE.Group();p.position.set(Math.cos(a)*r,0,Math.sin(a)*r);const c=addBox(.65,.5,.65,material(i%3===0?0xffd36b:0x54f4ef,i%3===0?0x7b5011:0x126b78),0,.35,0,p);c.rotation.y=.3;scene.add(p);pickups.push({group:p,type:i%3===0?'shield':'ammo',taken:false});}
  player=character(0x256c91,0x54f4ef);scene.add(player);camera.position.set(0,5,9);clock=new THREE.Clock();events();animate();ui.loading.classList.add('hidden');if(!playerProfile.uid)openIdentity();updateOrientation();
 }
 function spawnBots(){const colors=[0x9c477b,0x9a6a35,0x4962a8,0x4c8b65,0x8a4d9b];for(let i=0;i<5;i++){const a=i/5*Math.PI*2,r=23+Math.random()*13,g=character(colors[i],i%2?0xff4fa3:0xffd36b);g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(g);bots.push({group:g,hp:100,alive:true,shootAt:Math.random()*1.5,seed:Math.random()*10,speed:2.2+Math.random()*.65});}}
@@ -47,11 +47,11 @@ function botShoot(b){const origin=b.group.position.clone().add(new THREE.Vector3
 function updateBullets(dt){for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.mesh.position.addScaledVector(b.dir,b.player?42*dt:25*dt);b.life-=dt;let hit=false;if(b.player){for(const bot of bots){if(!bot.alive)continue;if(bot.group.position.clone().add(new THREE.Vector3(0,1,0)).distanceTo(b.mesh.position)<.8){bot.hp-=b.damage;hit=true;if(bot.hp<=0){bot.alive=false;scene.remove(bot.group);kills++;toast('BOT ELIMINATED');hud();}break;}}}else if(b.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<.8){let damage=b.damage;if(shield){const used=Math.min(shield,damage);shield-=used;damage-=used;}hp-=damage;hit=true;hud();if(hp<=0)finish(false);}if(hit||b.life<=0||Math.abs(b.mesh.position.x)>65||Math.abs(b.mesh.position.z)>65){scene.remove(b.mesh);bullets.splice(i,1);}}}
 function updateBots(dt){for(const b of bots){if(!b.alive)continue;const pos=b.group.position,delta=player.position.clone().sub(pos),dist=delta.length();b.shootAt-=dt;if(dist>5){delta.y=0;delta.normalize();pos.addScaledVector(delta,b.speed*dt);b.group.rotation.y=Math.atan2(-delta.x,-delta.z);}else b.group.rotation.y=Math.atan2(-delta.x,-delta.z);pos.x+=Math.sin(elapsed*1.7+b.seed)*.35*dt;pos.z+=Math.cos(elapsed*1.4+b.seed)*.35*dt;if(dist<25&&b.shootAt<=0){botShoot(b);b.shootAt=1.1+Math.random()*1.1;}}}
 function updatePickups(){for(const p of pickups){if(p.taken)continue;p.group.rotation.y+=.018;p.group.position.y=.1+Math.sin(elapsed*2+p.group.position.x)*.12;if(p.group.position.distanceTo(player.position)<1.7){p.taken=true;p.group.visible=false;if(p.type==='shield'){shield=Math.min(100,shield+35);toast('SHIELD CELL +35');}else{reserve+=30;toast('AMMO +30');}hud();}}}
-function updateZone(dt){const old=zoneRadius;zoneRadius=Math.max(12,48-Math.max(0,elapsed-35)*.22);if(Math.abs(old-zoneRadius)>.03){zoneWall.geometry.dispose();zoneWall.geometry=new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true);updateRing();}ui.zone.textContent=`ZONE ${String(Math.floor(elapsed/35)+1).padStart(2,'0')}`;const outside=Math.hypot(player.position.x,player.position.z)>zoneRadius;ui.warning.classList.toggle('hidden',!outside);if(outside){hp-=dt*4;if(hp<=0)finish(false);hud();}}
+function updateZone(dt){const old=zoneRadius;zoneRadius=Math.max(12,48-Math.max(0,elapsed-35)*.22);if(Math.abs(old-zoneRadius)>.5){zoneWall.geometry.dispose();zoneWall.geometry=new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true);updateRing();}ui.zone.textContent=`ZONE ${String(Math.floor(elapsed/35)+1).padStart(2,'0')}`;const outside=Math.hypot(player.position.x,player.position.z)>zoneRadius;ui.warning.classList.toggle('hidden',!outside);if(outside){hp-=dt*4;if(hp<=0)finish(false);hud();}}
 function hud(){ui.hp.style.width=`${Math.max(0,hp)}%`;ui.hpText.textContent=Math.max(0,Math.ceil(hp));ui.shield.style.width=`${shield}%`;ui.shieldText.textContent=Math.ceil(shield);ui.ammo.textContent=ammo;ui.alive.textContent=`ALIVE ${String(1+bots.filter(b=>b.alive).length).padStart(2,'0')}`;}
 function finish(win){if(ended)return;if(!playerProfile.claimed.includes('match')){}if(kills>=3&&!playerProfile.claimed.includes('elims')){}ended=true;running=false;ui.hud.classList.add('hidden');ui.end.classList.remove('hidden');$('end-title').textContent=win?'VICTORY':'ELIMINATED';$('end-copy').textContent=win?`Arena secured. Eliminations: ${kills}.`:`You scored ${kills} eliminations. Try another drop.`;}
 function cameraFollow(dt){const offset=new THREE.Vector3(0,4.3,8.5).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(player.position.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(player.position.clone().add(new THREE.Vector3(0,1.25,0)));}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(running&&!paused&&!ended){elapsed+=dt;aim();const move=moveVector();if(move.lengthSq()>.001){player.position.addScaledVector(move,7*dt);player.rotation.y=Math.atan2(-move.x,-move.z);}player.position.x=THREE.MathUtils.clamp(player.position.x,-50,50);player.position.z=THREE.MathUtils.clamp(player.position.z,-50,50);if(fireHeld)shoot();updateBots(dt);updateBullets(dt);updatePickups();updateZone(dt);cameraFollow(dt);if(bots.every(b=>!b.alive))finish(true);if(performance.now()-toastAt>1500)ui.toast.textContent='';}else if(player)cameraFollow(dt);renderer.render(scene,camera);}
+let lastRenderAt=0;const mobileFrameInterval=matchMedia('(pointer: coarse)').matches?1000/30:1000/60;function animate(now=0){requestAnimationFrame(animate);if(now-lastRenderAt<mobileFrameInterval)return;lastRenderAt=now;const dt=Math.min(clock.getDelta(),.05);if(running&&!paused&&!ended){elapsed+=dt;aim();const move=moveVector();if(move.lengthSq()>.001){player.position.addScaledVector(move,7*dt);player.rotation.y=Math.atan2(-move.x,-move.z);}player.position.x=THREE.MathUtils.clamp(player.position.x,-50,50);player.position.z=THREE.MathUtils.clamp(player.position.z,-50,50);if(fireHeld)shoot();updateBots(dt);updateBullets(dt);updatePickups();updateZone(dt);cameraFollow(dt);if(bots.every(b=>!b.alive))finish(true);if(performance.now()-toastAt>1500)ui.toast.textContent='';}else if(player)cameraFollow(dt);renderer.render(scene,camera);}
 
 // Local prototype profile and meta-game menus. Live multi-device accounts need a backend.
 const profileKey='glowRoyaleProfileV1';
@@ -60,39 +60,54 @@ let playerProfile=profile();
 function saveProfile(){localStorage.setItem(profileKey,JSON.stringify(playerProfile));renderProfile();}
 function openIdentity(){ui.overlay.classList.add('hidden');ui.hud.classList.add('hidden');$('identity-screen').classList.remove('hidden');$('identity-name').value=playerProfile.name||'';updateOrientation();}
 function updateOrientation(){const prompt=$('rotate-screen');if(!prompt)return;const portrait=matchMedia('(orientation: portrait) and (pointer: coarse)').matches;prompt.classList.toggle('hidden',!portrait);}
+async function withTimeout(promise,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Connection timed out. You can continue as an offline guest.')),ms))]);}
+function setIdentityStatus(message,isError=false){const el=$('identity-status');if(el){el.textContent=message;el.classList.toggle('error',isError);}}
+function makeOfflineGuest(name){playerProfile.name=name;playerProfile.uid='OFFLINE-'+Math.random().toString(36).slice(2,10).toUpperCase();playerProfile.pendingSync=true;saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('OFFLINE GUEST READY — WILL SYNC LATER');}
+async function syncPendingPlayer(){
+ if(!navigator.onLine||!playerProfile.pendingSync||!playerProfile.name)return;
+ try{
+  let {data:{session},error}=await withTimeout(supabase.auth.getSession());if(error)throw error;
+  if(!session){const result=await withTimeout(supabase.auth.signInAnonymously());if(result.error)throw result.error;session=result.data.session;}
+  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').update({player_name:playerProfile.name}).eq('id',session.user.id).select('player_uid,player_name').single());
+  if(profileError)throw profileError;
+  playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;playerProfile.pendingSync=false;
+  const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single());
+  if(walletError)throw walletError;
+  playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
+  saveProfile();toast('GLOW ROYALE ACCOUNT SYNCED');
+ }catch(error){console.warn('Player sync pending:',error);setIdentityStatus('Still waiting for a connection. Your guest profile is safe on this device.',true);}
+}
 async function bootstrapPlayer(){
- const {data:{session},error:sessionError}=await supabase.auth.getSession();
- if(sessionError){console.error(sessionError);openIdentity();return;}
- if(!session){playerProfile.uid='';openIdentity();return;}
- const {data:profileRow,error}=await supabase.from('glow_profiles').select('player_uid,player_name').eq('id',session.user.id).single();
- if(error||!profileRow){console.error(error);toast('Could not load your player profile');openIdentity();return;}
- playerProfile.uid=profileRow.player_uid;playerProfile.name=profileRow.player_name;
- const {data:wallet}=await supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single();
- if(wallet){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);}
- saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');updateOrientation();
+ try{
+  const {data:{session},error}=await withTimeout(supabase.auth.getSession(),5000);if(error)throw error;
+  if(!session){if(playerProfile.pendingSync){openIdentity();setIdentityStatus('Offline guest saved. Connect to the internet to sync your permanent ID.');return;}if(!playerProfile.uid)openIdentity();else{ui.overlay.classList.remove('hidden');}return;}
+  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').select('player_uid,player_name').eq('id',session.user.id).single(),8000);
+  if(profileError)throw profileError;
+  playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;playerProfile.pendingSync=false;
+  const {data:wallet}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single(),8000);
+  if(wallet){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);}
+  saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
+ }catch(error){console.warn('Account restore deferred:',error);if(playerProfile.name){ui.overlay.classList.remove('hidden');toast('OFFLINE MODE — ACCOUNT WILL SYNC WHEN ONLINE');}else openIdentity();}
 }
 $('identity-form').addEventListener('submit',async e=>{
- e.preventDefault();
- const field=$('identity-name'),name=field.value.trim();
- if(name.length<3||name.length>16){field.focus();return;}
- const submit=e.submitter; if(submit){submit.disabled=true;submit.textContent='REGISTERING…';}
+ e.preventDefault();const field=$('identity-name'),name=field.value.trim();if(name.length<3||name.length>16){field.focus();return;}
+ const submit=$('identity-submit');submit.disabled=true;submit.textContent='CONNECTING…';setIdentityStatus('Connecting to Glow Royale…');
+ if(!navigator.onLine){makeOfflineGuest(name);setIdentityStatus('Saved as an offline guest. Your permanent ID will be created when you reconnect.');submit.disabled=false;submit.textContent='CREATE PLAYER ID →';return;}
  try{
-  let {data:{session},error:authError}=await supabase.auth.getSession();
-  if(authError)throw authError;
-  if(!session){const result=await supabase.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session;}
-  const {data:row,error:profileError}=await supabase.from('glow_profiles').update({player_name:name}).eq('id',session.user.id).select('player_uid,player_name').single();
+  let {data:{session},error:authError}=await withTimeout(supabase.auth.getSession());if(authError)throw authError;
+  if(!session){const result=await withTimeout(supabase.auth.signInAnonymously());if(result.error)throw result.error;session=result.data.session;}
+  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').update({player_name:name}).eq('id',session.user.id).select('player_uid,player_name').single());
   if(profileError)throw profileError;
-  playerProfile.name=row.player_name;playerProfile.uid=row.player_uid;
-  const {data:wallet,error:walletError}=await supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single();
+  playerProfile.name=row.player_name;playerProfile.uid=row.player_uid;playerProfile.pendingSync=false;
+  const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single());
   if(walletError)throw walletError;
   playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
   saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('PLAYER REGISTERED IN SUPABASE');
- }catch(error){
-  console.error(error);
-  const message=String(error?.message||error);
-  toast(message.toLowerCase().includes('anonymous')?'Enable Anonymous Sign-Ins in Supabase Auth settings':message.toLowerCase().includes('duplicate')?'That player name is already taken':message.slice(0,90));
- }finally{if(submit){submit.disabled=false;submit.textContent='CREATE PLAYER ID →';}}
+ }catch(error){console.error(error);makeOfflineGuest(name);setIdentityStatus('Online registration failed. Your guest profile is saved on this device and will sync when possible.',true);}
+ finally{submit.disabled=false;submit.textContent='CREATE PLAYER ID →';}
 });
+addEventListener('online',syncPendingPlayer);
+
 $('copy-player-uid').addEventListener('click',async()=>{if(!playerProfile.uid)return;try{await navigator.clipboard.writeText(playerProfile.uid);toast('PLAYER ID COPIED');}catch{$('player-uid').textContent='ID '+playerProfile.uid;toast('SELECT YOUR ID TO COPY');}});
 function renderProfile(){$('player-name').textContent=playerProfile.name||'NEW RUNNER';$('player-uid').textContent='ID '+(playerProfile.uid||'PENDING');$('hud-player-id').textContent=playerProfile.uid?'ID '+playerProfile.uid:'PLAYER ID —';$('coins-value').textContent=playerProfile.coins;$('diamonds-value').textContent=playerProfile.diamonds;$('tokens-value').textContent=playerProfile.tokens;}
 const outfitData=[{id:'starter',name:'Neon Cadet',price:0,currency:'coins',color:'#54f4ef'},{id:'pink',name:'Cyber Bloom',price:120,currency:'coins',color:'#ff4fa3'},{id:'gold',name:'Solar Vanguard',price:10,currency:'diamonds',color:'#ffd36b'},{id:'void',name:'Void Phantom',price:8,currency:'tokens',color:'#b58aff'}];
@@ -111,3 +126,4 @@ renderProfile();
 
 init();
 bootstrapPlayer();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
