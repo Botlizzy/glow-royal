@@ -213,3 +213,10 @@
 .defense-wall-btn small{display:block;margin-top:3px;color:#d2ffff;font:800 9px Orbitron}
 @media(pointer:coarse){.combat-controls{left:auto;right:16px;bottom:16px;max-width:48vw;justify-content:flex-end}.combat-controls .action-btn{min-width:47px;min-height:46px}.bottom-right{right:16px;bottom:130px}.defense-wall-btn{right:98px;bottom:93px}.bottom-left{left:14px;bottom:16px}.joystick{left:20px;bottom:24px}}
 #hud.hud-edit-mode:after{content:'DRAG HUD CONTROLS • SAVE & BACK WHEN FINISHED'}
+
+/* Timed aircraft deployment and in-match HUD editor toolbar */
+.drop-countdown{position:absolute;z-index:80;left:50%;top:17%;transform:translateX(-50%);min-width:180px;padding:10px 22px;text-align:center;border:1px solid #a7fbff;border-radius:14px;background:linear-gradient(145deg,#061b2bea,#07101fef);box-shadow:0 0 24px #37e8ee66;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.drop-countdown small{font:800 8px Orbitron;letter-spacing:2px;color:#a7fbff}.drop-countdown b{font:900 clamp(34px,6vw,58px) Orbitron;line-height:1;color:#fff;text-shadow:0 0 18px #42e9f4}.drop-countdown span{font:900 10px Orbitron;letter-spacing:2px;color:#ffd36b}.drop-countdown.hidden{display:none}
+.hud-editor-toolbar{position:absolute;z-index:100;top:62px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #ffe08a;border-radius:10px;background:#061321f2;color:#fff0c1;font:800 9px Orbitron;box-shadow:0 5px 20px #000a}
+.hud-editor-toolbar.hidden{display:none}.hud-editor-toolbar input{width:95px;accent-color:#54f4ef}.hud-editor-toolbar button{border:1px solid #54f4ef;border-radius:6px;background:#12344a;color:white;padding:7px 10px;font:800 9px Orbitron}
+@media(max-width:600px){.hud-editor-toolbar{top:55px;gap:5px;padding:5px 7px}.hud-editor-toolbar input{width:65px}.hud-editor-toolbar button{padding:6px 7px}}
