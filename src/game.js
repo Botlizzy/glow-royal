@@ -12,7 +12,7 @@ function character(color,accent){const g=new THREE.Group(),body=material(color),
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2c);scene.fog=new THREE.Fog(0x101a2c,42,105);
  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
- const lowPower=matchMedia('(pointer: coarse)').matches||deviceMemory<=4;renderer=new THREE.WebGLRenderer({antialias:!lowPower,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?0.9:1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('game').prepend(renderer.domElement);
+ const lowPower=matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||4)<=4;renderer=new THREE.WebGLRenderer({antialias:!lowPower,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,lowPower?0.9:1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('game').prepend(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0x9ecbff,0x172033,2));const sun=new THREE.DirectionalLight(0xffe7d1,2.4);sun.position.set(-25,45,20);sun.castShadow=false;scene.add(sun);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(130,130),material(0x26364a));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;ground.receiveShadow=true;scene.add(ground);
  const grid=new THREE.GridHelper(110,55,0x2b9ca6,0x34465b);grid.position.y=.005;grid.material.transparent=true;grid.material.opacity=.23;scene.add(grid);
@@ -126,4 +126,5 @@ renderProfile();
 
 init();
 bootstrapPlayer();
+if(playerProfile.pendingSync&&navigator.onLine)syncPendingPlayer();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
