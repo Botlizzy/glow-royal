@@ -21,7 +21,7 @@ function makeWeaponVisual(){
  const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.25,.13),dark);grip.position.set(0,-.19,.19);grip.rotation.x=-.18;group.add(grip);
  const sight=new THREE.Mesh(new THREE.BoxGeometry(.1,.09,.13),accent);sight.position.set(0,.18,-.06);group.add(sight);
  const rail=new THREE.Mesh(new THREE.BoxGeometry(.055,.035,.38),accent);rail.position.set(0,.15,-.32);group.add(rail);
- group.position.set(0,.02,-.43);group.rotation.x=-.025;group.scale.setScalar(.92);group.userData.weaponId='pulse';
+ group.position.set(0,-.1,-.43);group.rotation.x=-.025;group.scale.setScalar(.92);group.userData.weaponId='pulse';
  return group;
 }
 function setCharacterWeapon(model,id){
@@ -47,10 +47,10 @@ function character(color,accent,gender='male'){
  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.16,7),skin);neck.position.y=1.49;g.add(neck);
  const head=new THREE.Group();head.position.set(0,1.73,.015);g.add(head);
  const face=new THREE.Mesh(new THREE.SphereGeometry(.255,10,8),skin);face.scale.set(.92,1.12,.86);head.add(face);
- if(female){const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.29,9,7),hair);hairCap.scale.set(1.08,.85,1.04);hairCap.position.set(0,.12,-.035);head.add(hairCap);for(const x of [-.22,.22]){const lock=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.42,3,5),hair);lock.position.set(x,-.17,-.04);lock.rotation.z=x*.25;head.add(lock);}const fringe=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),hair);fringe.scale.set(1.15,.42,.7);fringe.position.set(0,.2,.16);head.add(fringe);}
- else{const fringe=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),hair);fringe.scale.set(1.05,.72,.95);fringe.position.set(0,.19,-.045);head.add(fringe);for(let i=0;i<4;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.28,5),hair);spike.position.set((i-1.5)*.12,.35,-.02);head.add(spike);}}
- for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,6,4),material(0x17243a));eye.position.set(x,-.015,.23);head.add(eye);}
- const visor=new THREE.Mesh(new THREE.BoxGeometry(.39,.07,.045),trim);visor.position.set(0,.015,.245);head.add(visor);
+ if(female){const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.29,9,7),hair);hairCap.scale.set(1.08,.85,1.04);hairCap.position.set(0,.12,.035);head.add(hairCap);for(const x of [-.22,.22]){const lock=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.42,3,5),hair);lock.position.set(x,-.17,.04);lock.rotation.z=x*.25;head.add(lock);}const fringe=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),hair);fringe.scale.set(1.15,.42,.7);fringe.position.set(0,.2,-.16);head.add(fringe);}
+ else{const fringe=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),hair);fringe.scale.set(1.05,.72,.95);fringe.position.set(0,.19,.045);head.add(fringe);for(let i=0;i<4;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.28,5),hair);spike.position.set((i-1.5)*.12,.35,.02);head.add(spike);}}
+ for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,6,4),material(0x17243a));eye.position.set(x,-.015,-.23);head.add(eye);}
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.39,.07,.045),trim);visor.position.set(0,.015,-.245);head.add(visor);
  const chestMark=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,.08),trim);chestMark.position.set(0,1.13,-.31);g.add(chestMark);
  const backpack=new THREE.Mesh(new THREE.BoxGeometry(.42,.58,.2),dark);backpack.position.set(0,1.04,.27);g.add(backpack);
  const weapon=makeWeaponVisual();torso.add(weapon);
