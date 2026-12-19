@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { supabase } from './supabase.js';\nimport { createFriendsSystem } from './systems/friends.js';
+import { supabase } from './supabase.js';
+import { createFriendsSystem } from './systems/friends.js';
 import { createInventory, ITEM_DEFS } from './systems/inventory.js';
 import { chooseBotTactic } from './systems/squad-ai.js';
 import { createCombatFeedback } from './systems/combat-feedback.js';
@@ -25,7 +26,8 @@ const settings={scope:'general',sensitivities:{...sensitivityDefaults,...(savedS
 let touchLookId=null,touchLookX=0,touchLookY=0;let cameraYaw=0,cameraPitch=.18,touchTargetYaw=0,touchTargetPitch=.18;
 let running=false,paused=false,ended=false,fireHeld=false,lastShot=0,toastAt=0,hp=100,shield=0,ammo=30,reserve=120,kills=0,elapsed=0,zoneRadius=48,dashReady=true,medkitCooldown=0,airdropSpawned=false,airdropVisual=null;
 let matchPlaylist='royale',matchRanked=false,lastRankResult=null;
-const lan={socket:null,id:null,code:'',hostId:null,status:'waiting',active:false,sequence:0,lastPoseAt:0,remotePlayers:new Map()};\nlet friendsSystem=null,onlineDuelChannel=null,onlineDuelUserId=null;let lobbyOperatorModel=null,lobbyScene=null,lobbyCamera=null,lobbyRenderer=null,lobbyRenderSize={width:0,height:0};const operatorTemplates={standing:null,running:null,standingAnimations:[],runningAnimations:[]};
+const lan={socket:null,id:null,code:'',hostId:null,status:'waiting',active:false,sequence:0,lastPoseAt:0,remotePlayers:new Map()};
+let friendsSystem=null,onlineDuelChannel=null,onlineDuelUserId=null;let lobbyOperatorModel=null,lobbyScene=null,lobbyCamera=null,lobbyRenderer=null,lobbyRenderSize={width:0,height:0};const operatorTemplates={standing:null,running:null,standingAnimations:[],runningAnimations:[]};
 const keys={},raycaster=new THREE.Raycaster(),aimPoint=new THREE.Vector3(),input={x:0,z:0,pointerX:0,pointerY:0,pointerActive:false,joyId:null,joyOrigin:null};
 function material(c,e=0){return new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:e?1.1:0,roughness:.68,metalness:.04,flatShading:false});}
 const foliageMaterialCache=new Map();
@@ -443,6 +445,32 @@ let lastRenderAt=0;const mobileFrameInterval=1000/(lowPowerMode?30:60);function 
 const profileKey='glowRoyaleProfileV1';
 function profile(){let p;try{p=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{}if(!p||typeof p!=='object')p={coins:250,diamonds:25,tokens:0,owned:['starter'],equipped:'starter',claimed:[]};p.name=typeof p.name==='string'?p.name:'';p.uid=typeof p.uid==='string'?p.uid:'';p.pendingSync=p.pendingSync===true||p.uid.startsWith('OFFLINE-');if(p.uid.startsWith('OFFLINE-'))p.uid='';p.coins=Number.isFinite(p.coins)?p.coins:250;p.diamonds=Number.isFinite(p.diamonds)?p.diamonds:25;p.tokens=Number.isFinite(p.tokens)?p.tokens:0;p.owned=Array.isArray(p.owned)?p.owned:['starter'];p.weapons=Array.isArray(p.weapons)?p.weapons:['pulse'];p.equippedWeapon=p.equippedWeapon||'pulse';p.weaponLevels=p.weaponLevels&&typeof p.weaponLevels==='object'?p.weaponLevels:{};p.presets=p.presets&&typeof p.presets==='object'?p.presets:{};p.weaponSkins=Array.isArray(p.weaponSkins)?p.weaponSkins:['standard'];p.wallSkins=Array.isArray(p.wallSkins)?p.wallSkins:['standard'];p.equippedWeaponSkin=p.equippedWeaponSkin||'standard';p.equippedWallSkin=p.equippedWallSkin||'standard';p.gender=p.gender==='male'?'male':'female';p.ownedEmotes=Array.isArray(p.ownedEmotes)?p.ownedEmotes:['wave'];p.equippedEmotes=Array.isArray(p.equippedEmotes)?p.equippedEmotes.slice(0,6):['wave'];p.activeSkill=p.activeSkill||'phase';p.passiveSkills=Array.isArray(p.passiveSkills)?p.passiveSkills.slice(0,3):['swift','armor','scavenger'];p.claimed=Array.isArray(p.claimed)?p.claimed:[];p.rankings=p.rankings&&typeof p.rankings==='object'?p.rankings:{lone:0,clash:0,royale:0};for(const key of ['lone','clash','royale'])p.rankings[key]=Math.max(0,Number(p.rankings[key])||0);localStorage.setItem(profileKey,JSON.stringify(p));return p;}
 let playerProfile=profile();
+async function initializeFriends(){
+ if(friendsSystem||!playerProfile.uid||!navigator.onLine)return;
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(!session?.user?.id)return;
+  onlineDuelUserId=session.user.id;
+  friendsSystem=createFriendsSystem({supabase,userId:session.user.id,playerUid:playerProfile.uid,playerName:playerProfile.name,
+   onDuelReady:({channel})=>{onlineDuelChannel=channel;lan.active=true;lan.id=session.user.id;lan.sequence=0;lan.lastPoseAt=0;},
+   onStartMatch:()=>{matchPlaylist='duel';lan.active=true;startGame();toast('PRIVATE 1V1 — FIGHT!');},
+   onGameMessage:handleOnlineDuelMessage
+  });
+ }catch(error){console.warn('Friends system unavailable:',error);const el=$('friends-status');if(el)el.textContent=error.message||'Could not connect to friends service.';}
+}
+function handleOnlineDuelMessage(message){
+ if(!message||!player||!scene)return;
+ if(message.type==='pose'){createRemotePlayer({id:message.id,x:message.x,y:message.y,z:message.z,yaw:message.yaw,name:message.name,gender:message.gender});return;}
+ if(message.type==='shot'){
+  if(!running||ended||!Number.isFinite(message.origin?.x)||!Number.isFinite(message.direction?.x))return;
+  const origin=new THREE.Vector3(message.origin.x,message.origin.y,message.origin.z),direction=new THREE.Vector3(message.direction.x,message.direction.y,message.direction.z).normalize();
+  const target=player.position.clone().add(new THREE.Vector3(0,prone?.62:crouched?.86:.95,0)),offset=target.sub(origin),along=offset.dot(direction),distance=offset.addScaledVector(direction,-along).length();
+  if(along>0&&along<58&&distance<.86){let left=22;if(shield){const used=Math.min(shield,left);shield-=used;left-=used;}hp=Math.max(0,hp-left);hud();friendsSystem?.sendGame({type:'health',health:hp,alive:hp>0});if(hp<=0)finish(false);}
+  return;
+ }
+ if(message.type==='health'){
+  const remote=lan.remotePlayers.get(message.id);if(remote){remote.health=Number(message.health)||0;remote.alive=message.alive!==false;remote.group.visible=remote.alive;if(!remote.alive&&running)finish(true);}
+ }
+}
 function saveProfile(){localStorage.setItem(profileKey,JSON.stringify(playerProfile));renderProfile();}
 function openIdentity(){ui.overlay.classList.add('hidden');ui.hud.classList.add('hidden');$('identity-screen').classList.remove('hidden');$('identity-name').value=playerProfile.name||'';updateOrientation();}
 function updateOrientation(){const prompt=$('rotate-screen');if(!prompt)return;const portrait=matchMedia('(orientation: portrait) and (pointer: coarse)').matches;prompt.classList.toggle('hidden',!portrait);}
@@ -472,7 +500,7 @@ async function bootstrapPlayer(){
   playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;playerProfile.pendingSync=false;
   const {data:wallet}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single(),8000);
   if(wallet){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);}
-  saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
+  saveProfile();initializeFriends();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
  }catch(error){console.warn('Account restore deferred:',error);if(playerProfile.pendingSync||!playerProfile.uid){openIdentity();setIdentityStatus('Could not verify your player account yet. Check your connection and try again.',true);}else if(playerProfile.name){ui.overlay.classList.remove('hidden');toast('OFFLINE MODE — ACCOUNT WILL SYNC WHEN ONLINE');}else openIdentity();}
 }
 $('identity-form').addEventListener('submit',async e=>{
@@ -488,7 +516,7 @@ $('identity-form').addEventListener('submit',async e=>{
   const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single());
   if(walletError)throw walletError;
   playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
-  saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('PLAYER REGISTERED IN SUPABASE');
+  saveProfile();initializeFriends();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('PLAYER REGISTERED IN SUPABASE');
  }catch(error){console.error('Player registration failed:',error);keepPendingPlayer(name);setIdentityStatus('Registration failed, so no database ID was issued. '+(error?.message||'Check your connection and try again.'),true);}
  finally{submit.disabled=false;submit.textContent='CREATE PLAYER ID →';}
 });
