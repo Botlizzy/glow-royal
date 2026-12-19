@@ -138,7 +138,9 @@ function renderUpgrades(){const el=$('upgrade-list');el.innerHTML='';const w=wea
 const outfitData=[{id:'starter',name:'Neon Cadet',price:0,currency:'coins',color:'#54f4ef'},{id:'pink',name:'Cyber Bloom',price:120,currency:'coins',color:'#ff4fa3'},{id:'gold',name:'Solar Vanguard',price:10,currency:'diamonds',color:'#ffd36b'},{id:'void',name:'Void Phantom',price:8,currency:'tokens',color:'#b58aff'}];
 function openModal(id){$(id).classList.remove('hidden');}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).classList.add('hidden')));
-$('vault-open').onclick=()=>{renderVault();openModal('vault-modal')};\n$('weapons-open').onclick=()=>{renderWeapons();openModal('weapons-modal')};\n$('upgrades-open').onclick=()=>{renderUpgrades();openModal('upgrades-modal')};
+$('vault-open').onclick=()=>{renderVault();openModal('vault-modal')};
+$('weapons-open').onclick=()=>{renderWeapons();openModal('weapons-modal')};
+$('upgrades-open').onclick=()=>{renderUpgrades();openModal('upgrades-modal')};
 $('tasks-open').onclick=()=>{renderTasks();openModal('tasks-modal')};
 $('mode-open').onclick=()=>{ $('room-code').classList.add('hidden');openModal('mode-modal')};
 $('admin-open').onclick=()=>openModal('admin-modal');
