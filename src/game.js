@@ -118,15 +118,18 @@ function character(color,accent,gender='male'){
 function animateCharacter(model,dt,moving,firing=false){
  const rig=model?.userData?.rig;if(!rig||model.userData.emoteTimer>0)return;
  const isPlayer=model===player,low=isPlayer?(prone?1:crouched?.22:0):0;
+ const airborne=isPlayer&&(player.position.y>.025||jumpVelocity>0);
  rig.phase+=dt*(moving?9.2:1.8);
  const swing=moving?Math.sin(rig.phase)*.78:Math.sin(rig.phase)*.012,legBend=isPlayer?(prone?-.72:crouched?-.8:0):0;
- rig.legs[0].rotation.x=swing+legBend;rig.legs[1].rotation.x=-swing+legBend;
+ rig.legs[0].rotation.x=airborne?-.48+Math.sin(rig.phase)*.16:swing+legBend;
+ rig.legs[1].rotation.x=airborne?-.62-Math.sin(rig.phase)*.16:-swing+legBend;
  const armSway=moving?Math.sin(rig.phase)*.13:0;
- rig.arms[0].rotation.x=1.02+armSway-low*.35;rig.arms[1].rotation.x=1.12-armSway-low*.28;
- rig.arms[0].rotation.z=.12;rig.arms[1].rotation.z=-.12;
+ rig.arms[0].rotation.x=airborne?-1.65:1.02+armSway-low*.35;
+ rig.arms[1].rotation.x=airborne?-1.82:1.12-armSway-low*.28;
+ rig.arms[0].rotation.z=airborne?.28:.12;rig.arms[1].rotation.z=airborne?-.28:-.12;
  rig.weapon.position.y=.02+(firing?-.025:0);rig.weapon.rotation.x=firing?-.07:-.025;
- rig.torso.position.y=(1.02-low*.45)+(moving?Math.abs(Math.sin(rig.phase*2))*.052:Math.sin(rig.phase)*.008);
- rig.torso.rotation.x=isPlayer?(prone?-.58:crouched?-.28:moving?-.07:0):moving?-.07:0;
+ rig.torso.position.y=(1.02-low*.45)+(airborne?.035:moving?Math.abs(Math.sin(rig.phase*2))*.052:Math.sin(rig.phase)*.008);
+ rig.torso.rotation.x=airborne?(jumpVelocity>0?-.13:.1):isPlayer?(prone?-.58:crouched?-.28:moving?-.07:0):moving?-.07:0;
  rig.torso.rotation.z=moving?Math.sin(rig.phase)*.035:0;rig.head.rotation.y=Math.sin(rig.phase*.45)*.025;
 }
 function buildOperatorVisual(template,height,animations=[],mode='idle'){
@@ -301,7 +304,7 @@ function events(){
  $('lan-open').onclick=()=>{ $('lan-host-url').textContent=location.origin;fetch('/api/lan-info').then(r=>r.ok?r.json():null).then(info=>{if(info?.addresses?.length)$('lan-host-url').textContent=info.addresses.map(a=>`http://${a}:${info.port}`).join('  •  ');}).catch(()=>{});openModal('lan-modal');};$('lan-create-btn').onclick=()=>connectLan('create');$('lan-join-btn').onclick=()=>connectLan('join');$('lan-room-code-input').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6));$('lan-start-btn').onclick=()=>sendLan({type:'start'});$('lan-leave-btn').onclick=leaveLan;ui.start.onclick=openModeSelect;ui.again.onclick=()=>{if(lan.active){leaveLan();running=false;ended=false;ui.end.classList.add('hidden');ui.overlay.classList.remove('hidden');ui.hud.classList.add('hidden');if(lobbyOperatorModel)lobbyOperatorModel.visible=true;if(player)player.visible=false;return;}if(matchPlaylist)startGame();else openModeSelect();};$('result-lobby-btn').onclick=()=>{if(lan.socket||onlineDuelChannel)leaveLan();running=false;paused=false;ended=false;if(lobbyOperatorModel)lobbyOperatorModel.visible=true;if(player)player.visible=false;ui.end.classList.add('hidden');ui.overlay.classList.remove('hidden');renderProfile();renderRankStrip();};ui.pauseBtn.onclick=togglePause;ui.resume.onclick=togglePause;$('eject-btn').onclick=ejectFromPlane;$('battle-settings-btn').onclick=openBattleSettings;ui.quit.onclick=()=>{if(lan.socket||onlineDuelChannel)leaveLan();running=false;paused=false;ended=false;if(lobbyOperatorModel)lobbyOperatorModel.visible=true;if(player)player.visible=false;fireHeld=false;ui.pause.classList.add('hidden');ui.end.classList.add('hidden');ui.overlay.classList.remove('hidden');ui.hud.classList.add('hidden');renderProfile();renderRankStrip();};
  $('sprint-btn').addEventListener('pointerdown',e=>{e.preventDefault();sprintHeld=true;$('sprint-btn').classList.add('active');});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('sprint-btn').addEventListener(ev,()=>{sprintHeld=false;$('sprint-btn').classList.remove('active');}));
-ui.shoot.addEventListener('pointerdown',e=>{e.preventDefault();if(!reloading)fireHeld=true;});['pointerup','pointercancel','pointerleave'].forEach(ev=>ui.shoot.addEventListener(ev,()=>fireHeld=false));ui.reload.onclick=reload;ui.skill.onclick=dash;$('defense-wall-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();deployDefenseWall();});$('medkit-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();useMedkit();});$('crouch-btn').onclick=()=>{crouched=!crouched;if(crouched)prone=false;applyStance();};$('prone-btn').onclick=()=>{prone=!prone;if(prone)crouched=false;applyStance();};$('jump-btn').onclick=jump;$('weapon-prev').onclick=()=>cycleWeapon(-1);$('weapon-next').onclick=()=>cycleWeapon(1);$('loot-btn').onclick=collectLoot;
+ui.shoot.addEventListener('pointerdown',e=>{e.preventDefault();if(!reloading)fireHeld=true;});['pointerup','pointercancel','pointerleave'].forEach(ev=>ui.shoot.addEventListener(ev,()=>fireHeld=false));ui.reload.onclick=reload;ui.skill.onclick=dash;$('defense-wall-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();deployDefenseWall();});$('medkit-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();useMedkit();});$('crouch-btn').onclick=()=>{crouched=!crouched;if(crouched)prone=false;applyStance();};$('prone-btn').onclick=()=>{prone=!prone;if(prone)crouched=false;applyStance();};$('jump-btn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jump();});$('jump-btn').addEventListener('click',e=>{e.preventDefault();if(jumpVelocity<=0&&player.position.y<=.04)jump();});$('weapon-prev').onclick=()=>cycleWeapon(-1);$('weapon-next').onclick=()=>cycleWeapon(1);$('loot-btn').onclick=collectLoot;
  const joy=ui.joystick;joy.addEventListener('pointerdown',e=>{e.preventDefault();input.joyId=e.pointerId;joy.setPointerCapture(e.pointerId);input.joyOrigin={x:e.clientX,y:e.clientY};moveStick(e);});joy.addEventListener('pointermove',e=>{if(e.pointerId===input.joyId)moveStick(e);});const end=e=>{if(e.pointerId===input.joyId){input.joyId=null;input.x=0;input.z=0;ui.stick.style.transform='translate(0,0)';}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
 }
 function moveStick(e){const dx=e.clientX-input.joyOrigin.x,dy=e.clientY-input.joyOrigin.y,len=Math.hypot(dx,dy),max=34,k=len>max?max/len:1;input.x=dx*k/max;input.z=dy*k/max;ui.stick.style.transform=`translate(${dx*k}px,${dy*k}px)`;}
@@ -388,7 +391,10 @@ function attachmentMagazine(weaponId,base){const equipped=inventory.attachments(
 function updateWeaponButtons(){const w=currentWeapon();$('weapon-name').textContent=w.name.toUpperCase();$('weapon-slot-label').textContent=(weaponSlot+1)+' / '+playerProfile.weapons.length;$('weapon-prev').disabled=playerProfile.weapons.length<2;$('weapon-next').disabled=playerProfile.weapons.length<2;if(player)setCharacterWeapon(player,w.id);}
 function cycleWeapon(step){const owned=playerProfile.weapons;if(owned.length<2){toast('LOOT OR BUY MORE WEAPONS');return;}weaponSlot=(owned.indexOf(playerProfile.equippedWeapon)+step+owned.length)%owned.length;playerProfile.equippedWeapon=owned[weaponSlot];ammo=attachmentMagazine(currentWeapon().id,currentWeapon().mag)+weaponLevel(currentWeapon().id).mag*3;saveProfile();hud();updateWeaponButtons();toast(currentWeapon().name.toUpperCase()+' EQUIPPED');}
 function applyStance(){if(!player)return;const rig=player.userData.rig;player.scale.y=prone?.62:crouched?.9:1;if(rig){rig.torso.position.y=prone?.72:crouched?.88:1.02;rig.torso.rotation.x=prone?-.58:crouched?-.28:0;rig.legs[0].rotation.x=prone?-.72:crouched?-.8:0;rig.legs[1].rotation.x=prone?-.72:crouched?-.8:0;rig.arms[0].rotation.x=prone?.5:crouched?.78:.98;rig.arms[1].rotation.x=prone?.58:crouched?.86:1.1;} $('crouch-btn').classList.toggle('active',crouched);$('prone-btn').classList.toggle('active',prone);}
-function jump(){if(!running||paused||player.position.y>0||prone)return;jumpVelocity=7;toast('JUMP');}
+function jump(){
+ if(!running||paused||ended||!player||prone||jumpVelocity>0||player.position.y>.04||player.userData.emoteTimer>0)return;
+ jumpVelocity=7.2;sprintHeld=sprintHeld||input.x!==0||input.z!==0;toast('JUMP');
+}
 function deployBotDefenseWall(bot,target){
  if(!bot||bot.wallCooldown>0||deployedWalls.length>=9)return false;const delta=target.clone().sub(bot.group.position);delta.y=0;if(delta.lengthSq()<.01)return false;delta.normalize();
  const pos=bot.group.position.clone().addScaledVector(delta,2.1);if(!canOccupy(pos.x,pos.z))return false;const yaw=Math.atan2(-delta.x,-delta.z),group=new THREE.Group(),color=0x238cff;
@@ -581,10 +587,87 @@ function renderCosmetics(){
 const emoteData=[{id:'wave',name:'Friendly Wave',kind:'GREETING',price:0,icon:'👋',duration:2.4,move:'wave'},{id:'highjump',name:'High Jump',kind:'CELEBRATION',price:180,icon:'⬆️',duration:2.1,move:'jump'},{id:'flag',name:'Victory Flag',kind:'FLAG',price:420,icon:'🚩',duration:4.2,move:'flag'},{id:'laugh',name:'Laughing Fit',kind:'REACTION',price:250,icon:'😂',duration:3.4,move:'laugh'},{id:'devil',name:'Devil Dance',kind:'DANCE',price:650,icon:'😈',duration:5.2,move:'dance'},{id:'backflip',name:'Backflip',kind:'ACROBATICS',price:800,icon:'🤸',duration:2.1,move:'flip'},{id:'pushup',name:'Push-up Challenge',kind:'FITNESS',price:500,icon:'💪',duration:5.5,move:'pushup'},{id:'immortal',name:'Immortal Pose',kind:'LEGENDARY',price:1100,icon:'⚡',duration:4.5,move:'pose'}];
 function renderEmotes(){const equipped=$('emote-equipped'),store=$('emote-store');if(!equipped||!store)return;equipped.innerHTML='';store.innerHTML='';for(let slot=0;slot<6;slot++){const id=playerProfile.equippedEmotes[slot],em=emoteData.find(x=>x.id===id),card=document.createElement('div');card.className='emote-slot';card.innerHTML=em?'<b>'+em.icon+' '+em.name+'</b><small>SLOT '+(slot+1)+'</small>':'<b>EMPTY SLOT</b><small>SLOT '+(slot+1)+'</small>';if(em){const remove=document.createElement('button');remove.textContent='REMOVE';remove.onclick=()=>{playerProfile.equippedEmotes.splice(slot,1);saveProfile();renderEmotes();};card.append(remove);}equipped.append(card);}
 for(const em of emoteData){const owned=playerProfile.ownedEmotes.includes(em.id),active=playerProfile.equippedEmotes.includes(em.id),card=document.createElement('article');card.className='weapon-card emote-card';card.innerHTML='<div class="emote-art">'+em.icon+'</div><div class="weapon-info"><b>'+em.name+'</b><small>'+em.kind+' • '+em.duration.toFixed(1)+' SEC</small><small>'+(owned?'OWNED':em.price+' COINS')+'</small></div><button>'+(active?'EQUIPPED':owned?'EQUIP':'BUY')+'</button>';card.querySelector('button').onclick=()=>{if(!owned){if(playerProfile.coins<em.price){toast('NOT ENOUGH COINS');return;}playerProfile.coins-=em.price;playerProfile.ownedEmotes.push(em.id);}if(!playerProfile.equippedEmotes.includes(em.id)){if(playerProfile.equippedEmotes.length>=6){toast('REMOVE AN EMOTE SLOT FIRST');saveProfile();renderEmotes();return;}playerProfile.equippedEmotes.push(em.id);}saveProfile();renderEmotes();toast(em.name.toUpperCase()+' EQUIPPED');};store.append(card);}}
-function playEmote(id,actor=player){const em=emoteData.find(x=>x.id===id);if(!em||!actor||!actor.userData?.rig||actor.userData.emoteTimer>0)return;actor.userData.emote=id;actor.userData.emoteTimer=em.duration;actor.userData.emoteStart=elapsed;const label=document.createElement('div');label.className='world-emote';label.textContent=em.icon+' '+em.name;document.body.append(label);activeEmotes.push({actor,label,ends:elapsed+em.duration});if(actor===player)toast(em.name.toUpperCase()+'!');}
+function captureEmotePose(actor){
+ const rig=actor.userData.rig;
+ return {position:actor.position.clone(),rotation:actor.rotation.clone(),torsoPosition:rig.torso.position.clone(),torsoRotation:rig.torso.rotation.clone(),headRotation:rig.head.rotation.clone(),arms:rig.arms.map(x=>x.rotation.clone()),legs:rig.legs.map(x=>x.rotation.clone()),weaponPosition:rig.weapon.position.clone(),weaponRotation:rig.weapon.rotation.clone(),children:actor.children.map(object=>({object,position:object.position.clone()}))};
+}
+function restoreEmotePose(actor,base){
+ if(!base)return;const rig=actor.userData.rig;
+ actor.position.copy(base.position);actor.rotation.copy(base.rotation);
+ for(const item of base.children)item.object.position.copy(item.position);
+ rig.torso.position.copy(base.torsoPosition);rig.torso.rotation.copy(base.torsoRotation);rig.head.rotation.copy(base.headRotation);
+ rig.arms.forEach((x,i)=>x.rotation.copy(base.arms[i]));rig.legs.forEach((x,i)=>x.rotation.copy(base.legs[i]));
+ rig.weapon.position.copy(base.weaponPosition);rig.weapon.rotation.copy(base.weaponRotation);
+}
+function playEmote(id,actor=player){
+ const em=emoteData.find(x=>x.id===id);if(!em||!actor||!actor.userData?.rig||actor.userData.emoteTimer>0)return;
+ if(actor===player&&(jumpVelocity!==0||player.position.y>.04)){toast('LAND BEFORE USING AN EMOTE');return;}
+ const base=captureEmotePose(actor);
+ if(em.move==='flip'){for(const item of base.children)item.object.position.y-=.92;actor.position.y+=.92;}
+ actor.userData.emoteBase=base;actor.userData.emote=id;actor.userData.emoteTimer=em.duration;actor.userData.emoteStart=elapsed;
+ const label=document.createElement('div');label.className='world-emote';label.textContent=em.icon+' '+em.name;document.body.append(label);
+ activeEmotes.push({actor,label,ends:elapsed+em.duration});if(actor===player)toast(em.name.toUpperCase()+'!');
+}
 function renderBattleEmoteTray(){let tray=$('battle-emote-tray');if(tray){tray.remove();return;}tray=document.createElement('div');tray.id='battle-emote-tray';tray.className='battle-emote-tray';const title=document.createElement('b');title.textContent='YOUR EQUIPPED EMOTES';tray.append(title);playerProfile.equippedEmotes.forEach(id=>{const em=emoteData.find(x=>x.id===id);if(!em)return;const b=document.createElement('button');b.className='battle-emote-choice';b.innerHTML='<span>'+em.icon+'</span><small>'+em.name+'</small>';b.onclick=()=>{playEmote(id,player);tray.remove();};tray.append(b);});const close=document.createElement('button');close.className='battle-emote-close';close.textContent='CLOSE';close.onclick=()=>tray.remove();tray.append(close);$('game').append(tray);}
-function updateEmotes(){for(let i=activeEmotes.length-1;i>=0;i--){const item=activeEmotes[i],actor=item.actor,rig=actor.userData.rig;if(item.ends<=elapsed||!actor.parent){item.label.remove();activeEmotes.splice(i,1);actor.userData.emoteTimer=0;actor.userData.emote=null;actor.rotation.x=0;actor.position.y=0;rig.torso.rotation.x=0;continue;}const pos=actor.position.clone();pos.y+=2.5;pos.project(camera);item.label.style.left=((pos.x*.5+.5)*innerWidth)+'px';item.label.style.top=((-pos.y*.5+.5)*innerHeight-24)+'px';const t=elapsed-actor.userData.emoteStart,phase=t*8,kind=actor.userData.emote;rig.legs[0].rotation.x=rig.legs[1].rotation.x=0;rig.arms[0].rotation.x=rig.arms[1].rotation.x=0;
-if(kind==='wave'){rig.arms[1].rotation.x=-2.7;rig.arms[1].rotation.z=-.65+Math.sin(phase*1.6)*.28;}if(kind==='jump'){actor.position.y=Math.abs(Math.sin(t/2.1*Math.PI))*1.6;rig.arms[0].rotation.x=rig.arms[1].rotation.x=-2.6;}if(kind==='flag'){rig.arms[1].rotation.x=-2.9;rig.arms[0].rotation.x=-1.2;rig.arms[1].rotation.z=-.5+Math.sin(phase)*.18;}if(kind==='laugh'){rig.torso.rotation.x=.25+Math.sin(phase)*.08;rig.arms[0].rotation.x=rig.arms[1].rotation.x=-1.8;rig.head.rotation.x=.2;}if(kind==='dance'){rig.arms[0].rotation.x=rig.arms[1].rotation.x=-2.1;rig.arms[0].rotation.z=Math.sin(phase)*.7;rig.arms[1].rotation.z=-Math.sin(phase)*.7;rig.legs[0].rotation.x=Math.sin(phase)*.5;rig.legs[1].rotation.x=-Math.sin(phase)*.5;actor.rotation.y+=Math.sin(phase)*.01;}if(kind==='flip'){actor.rotation.x=Math.sin(Math.min(1,t/2.1)*Math.PI*2)*Math.PI;actor.position.y=Math.sin(Math.min(1,t/2.1)*Math.PI)*.8;rig.arms[0].rotation.x=rig.arms[1].rotation.x=-2.6;}if(kind==='pushup'){actor.rotation.x=-.8;actor.position.y=.2+Math.abs(Math.sin(phase))*.28;rig.arms[0].rotation.x=rig.arms[1].rotation.x=-.3+Math.abs(Math.sin(phase))*.5;}if(kind==='pose'){rig.arms[0].rotation.x=rig.arms[1].rotation.x=-2.2;rig.arms[0].rotation.z=.7;rig.arms[1].rotation.z=-.7;actor.position.y=.12+Math.sin(phase)*.12;}const presentation=actor.userData.operatorPresentation;if(presentation){animateOperatorVisual(presentation.standing,0,false,kind,t);animateOperatorVisual(presentation.running,0,false,kind,t);}}}
+function updateEmotes(){
+ for(let i=activeEmotes.length-1;i>=0;i--){
+  const item=activeEmotes[i],actor=item.actor,rig=actor.userData.rig,base=actor.userData.emoteBase;
+  if(item.ends<=elapsed||!actor.parent){
+   item.label.remove();activeEmotes.splice(i,1);restoreEmotePose(actor,base);
+   actor.userData.emoteTimer=0;actor.userData.emote=null;actor.userData.emoteBase=null;continue;
+  }
+  const pos=actor.position.clone();pos.y+=2.5;pos.project(camera);
+  item.label.style.left=((pos.x*.5+.5)*innerWidth)+'px';item.label.style.top=((-pos.y*.5+.5)*innerHeight-24)+'px';
+  const duration=item.ends-actor.userData.emoteStart,t=THREE.MathUtils.clamp((elapsed-actor.userData.emoteStart)/Math.max(.01,duration),0,1),phase=(elapsed-actor.userData.emoteStart)*8,kind=actor.userData.emote;
+  actor.rotation.copy(base.rotation);actor.position.copy(base.position);
+  rig.torso.position.copy(base.torsoPosition);rig.torso.rotation.copy(base.torsoRotation);rig.head.rotation.copy(base.headRotation);
+  rig.arms.forEach((x,j)=>x.rotation.copy(base.arms[j]));rig.legs.forEach((x,j)=>x.rotation.copy(base.legs[j]));
+  rig.weapon.position.copy(base.weaponPosition);rig.weapon.rotation.copy(base.weaponRotation);
+  if(kind==='wave'){
+   rig.arms[1].rotation.x=-2.72+Math.sin(phase*1.7)*.08;rig.arms[1].rotation.z=-.72+Math.sin(phase*1.7)*.3;
+   rig.torso.rotation.z=Math.sin(phase*.5)*.035;
+  }else if(kind==='jump'){
+   actor.position.y=base.position.y+Math.sin(Math.PI*t)*1.35;
+   rig.arms[0].rotation.x=-2.5;rig.arms[1].rotation.x=-2.5;
+   rig.legs[0].rotation.x=-.55;rig.legs[1].rotation.x=-.8;
+   rig.torso.rotation.x=-.12;
+  }else if(kind==='flag'){
+   rig.arms[1].rotation.x=-2.85;rig.arms[0].rotation.x=-1.2;
+   rig.arms[1].rotation.z=-.5+Math.sin(phase)*.2;rig.torso.rotation.z=Math.sin(phase*.45)*.035;
+  }else if(kind==='laugh'){
+   rig.torso.rotation.x=.25+Math.sin(phase)*.08;rig.arms[0].rotation.x=-1.8;rig.arms[1].rotation.x=-1.8;
+   rig.head.rotation.x=.2+Math.sin(phase*1.2)*.06;
+  }else if(kind==='dance'){
+   const beat=Math.sin(phase),alt=Math.sin(phase+Math.PI);
+   rig.arms[0].rotation.x=-2.05+Math.sin(phase*2)*.18;rig.arms[1].rotation.x=-2.05+Math.sin(phase*2+Math.PI)*.18;
+   rig.arms[0].rotation.z=.35+beat*.55;rig.arms[1].rotation.z=-.35-beat*.55;
+   rig.legs[0].rotation.x=beat*.62;rig.legs[1].rotation.x=alt*.62;
+   rig.torso.rotation.z=beat*.13;rig.torso.rotation.x=.04+Math.abs(beat)*.08;
+   actor.rotation.y=base.rotation.y+Math.sin(phase*.5)*.12;
+   actor.position.y=base.position.y+Math.abs(beat)*.075;
+  }else if(kind==='flip'){
+   const eased=t*t*(3-2*t);
+   actor.rotation.x=base.rotation.x+Math.PI*2*eased;
+   actor.position.y=base.position.y+.92+Math.sin(Math.PI*t)*.52;
+   rig.arms[0].rotation.x=-2.4;rig.arms[1].rotation.x=-2.4;
+   const tuck=Math.sin(Math.PI*t);
+   rig.legs[0].rotation.x=-.2-tuck*1.15;rig.legs[1].rotation.x=-.25-tuck*1.05;
+   rig.torso.rotation.x=-.08-tuck*.12;
+  }else if(kind==='pushup'){
+   const cycle=(Math.sin(phase)+1)*.5;
+   rig.torso.position.y=base.torsoPosition.y-.12+cycle*.17;
+   rig.torso.rotation.x=.5;rig.arms[0].rotation.x=-.25+cycle*.42;rig.arms[1].rotation.x=-.25+cycle*.42;
+   rig.legs[0].rotation.x=.18;rig.legs[1].rotation.x=.18;
+  }else if(kind==='pose'){
+   rig.arms[0].rotation.x=-2.2;rig.arms[1].rotation.x=-2.2;
+   rig.arms[0].rotation.z=.7;rig.arms[1].rotation.z=-.7;
+   actor.position.y=base.position.y+.12+Math.sin(phase)*.1;
+   rig.torso.rotation.z=Math.sin(phase*.5)*.035;
+  }
+  const presentation=actor.userData.operatorPresentation;
+  if(presentation){animateOperatorVisual(presentation.standing,0,false,kind,elapsed-actor.userData.emoteStart);animateOperatorVisual(presentation.running,0,false,kind,elapsed-actor.userData.emoteStart);}
+ }
+}
 
 const weaponData=[{id:'pulse',name:'Pulse Rifle',type:'ASSAULT',price:0,damage:18,rate:1,mag:30,art:artAssets.weapon.pulse},{id:'viper',name:'Viper SMG',type:'SMG',price:350,damage:12,rate:1.25,mag:36,art:artAssets.weapon.viper},{id:'longshot',name:'Longshot DMR',type:'MARKSMAN',price:650,damage:38,rate:.72,mag:12,art:artAssets.weapon.longshot},{id:'titan',name:'Titan Shotgun',type:'SHOTGUN',price:900,damage:48,rate:.55,mag:8,art:artAssets.weapon.titan}];
 function weaponLevel(id){return playerProfile.weaponLevels[id]||{damage:0,rate:0,mag:0};}
