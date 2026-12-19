@@ -8,7 +8,22 @@ const keys={},raycaster=new THREE.Raycaster(),aimPoint=new THREE.Vector3(),input
 function material(c,e=0){return new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:e?1.3:0,roughness:.72});}
 function addBox(w,h,d,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function addCylinder(rt,rb,h,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;}
-function character(color,accent){const g=new THREE.Group(),body=material(color),dark=material(0x18243d),glow=material(accent,accent);addCylinder(.34,.42,.88,body,0,.95,0,g);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),material(0xffd2bd));head.position.y=1.62;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.31,12,8),material(accent));hair.scale.set(1,.58,1);hair.position.set(0,1.82,-.03);g.add(hair);addBox(.19,.16,.52,dark,-.29,1.18,0,g);addBox(.19,.16,.52,dark,.29,1.18,0,g);addCylinder(.13,.16,.58,body,-.48,.82,0,g);addCylinder(.13,.16,.58,body,.48,.82,0,g);addBox(.18,.55,.2,dark,-.2,.28,0,g);addBox(.18,.55,.2,dark,.2,.28,0,g);addBox(.16,.12,.16,glow,-.3,1.31,.05,g);addBox(.16,.12,.16,glow,.3,1.31,.05,g);return g;}
+function character(color,accent){
+ const g=new THREE.Group();
+ const skin=material(0xf2c4ad),suit=material(color),dark=material(0x17223a),trim=material(accent,accent),hair=material(0x20243b);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,5,10),suit);torso.position.y=1.02;g.add(torso);
+ const waist=new THREE.Mesh(new THREE.CylinderGeometry(.27,.32,.24,12),dark);waist.position.y=.56;g.add(waist);
+ for(const x of [-.18,.18]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,8),dark);leg.position.set(x,.29,0);g.add(leg);const boot=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),trim);boot.scale.set(1,.55,1.35);boot.position.set(x,.09,.07);g.add(boot);}
+ for(const x of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,8),suit);arm.position.set(x*.43,1.04,0);arm.rotation.z=-x*.12;g.add(arm);const glove=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),dark);glove.position.set(x*.46,.72,.02);g.add(glove);}
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.16,12),skin);neck.position.y=1.48;g.add(neck);
+ const face=new THREE.Mesh(new THREE.SphereGeometry(.255,20,16),skin);face.scale.set(.92,1.12,.86);face.position.set(0,1.72,.015);g.add(face);
+ const fringe=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),hair);fringe.scale.set(1.05,.72,.95);fringe.position.set(0,1.91,-.045);g.add(fringe);
+ for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.105,.34,7),hair);const a=(i-2)*.42;spike.position.set(Math.sin(a)*.2,2.12-Math.abs(i-2)*.025,-.02);spike.rotation.z=-a*.8;g.add(spike);}
+ for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),material(0x17243a));eye.scale.set(.8,1.25,.5);eye.position.set(x,1.75,.237);g.add(eye);const shine=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),material(0xffffff,0xffffff));shine.position.set(x-.012,1.77,.258);g.add(shine);}
+ const chest=new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),trim);chest.scale.set(1,.72,.35);chest.position.set(0,1.15,.31);g.add(chest);
+ const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.18,12,8),dark);shoulder.scale.set(1,.65,.8);shoulder.position.set(0,1.35,-.02);g.add(shoulder);
+ return g;
+}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2c);scene.fog=new THREE.Fog(0x101a2c,42,105);
  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);
