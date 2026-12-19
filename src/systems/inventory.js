@@ -25,7 +25,7 @@ export function createInventory(storage=globalThis.localStorage,key='glowRoyaleI
     const maxByWeight=Math.floor((limit.capacity-weight())/def.weight);remaining=Math.min(remaining,maxByWeight);
     if(remaining<=0)return {ok:false,reason:'weight'};
     let left=remaining;
-    for(const item of state.items.filter(x=>x.id===id)){const room=def.stack-item.qty,take=Math.min(room,left);item.qty+=take;left-=take;if(!left)break;}
+    for(const item of state.items.filter(x=>x.id===id)){const room=(def.stack||1)-item.qty,take=Math.min(room,left);item.qty+=take;left-=take;if(!left)break;}
     while(left>0&&slots()<limit.slots){const take=Math.min(def.stack,left);state.items.push({id,qty:take});left-=take;}
     save();return {ok:true,added:remaining-left,remainder:qty-(remaining-left)};
   }
