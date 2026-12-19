@@ -114,20 +114,19 @@ function character(color,accent,gender='male'){
  g.userData.rig={torso,head,arms,legs,weapon,phase:Math.random()*6.28,gender};applyOperatorModels(g);return g;
 }
 function animateCharacter(model,dt,moving,firing=false){
- const presentation=model?.userData?.operatorPresentation;if(presentation){presentation.standing.visible=!moving;presentation.running.visible=!!moving;const t=Math.max(0,elapsed-(model.userData.emoteStart||0)),emote=model.userData.emote||'';animateOperatorVisual(presentation.standing,dt,false,emote,t);animateOperatorVisual(presentation.running,dt,moving,emote,t);return;}
  const rig=model?.userData?.rig;if(!rig||model.userData.emoteTimer>0)return;
  const isPlayer=model===player,low=isPlayer?(prone?1:crouched?.22:0):0;
- rig.phase+=dt*(moving?10:2.1);
- const swing=moving?Math.sin(rig.phase)*.62:Math.sin(rig.phase)*.025,legBend=isPlayer?(prone?-.72:crouched?-.8:0):0;
+ rig.phase+=dt*(moving?9.2:1.8);
+ const swing=moving?Math.sin(rig.phase)*.78:Math.sin(rig.phase)*.012,legBend=isPlayer?(prone?-.72:crouched?-.8:0):0;
  rig.legs[0].rotation.x=swing+legBend;rig.legs[1].rotation.x=-swing+legBend;
- const armSway=moving?Math.sin(rig.phase)*.08:0;
+ const armSway=moving?Math.sin(rig.phase)*.13:0;
  rig.arms[0].rotation.x=1.02+armSway-low*.35;rig.arms[1].rotation.x=1.12-armSway-low*.28;
  rig.arms[0].rotation.z=.12;rig.arms[1].rotation.z=-.12;
  rig.weapon.position.y=.02+(firing?-.025:0);rig.weapon.rotation.x=firing?-.07:-.025;
- rig.torso.position.y=(1.02-low*.45)+(moving?Math.abs(Math.sin(rig.phase*2))*.035:Math.sin(rig.phase)*.012);
-	rig.torso.rotation.x=isPlayer?(prone?-.58:crouched?-.28:0):0;rig.torso.rotation.z=moving?Math.sin(rig.phase)*.025:0;rig.head.rotation.y=Math.sin(rig.phase*.45)*.025;
+ rig.torso.position.y=(1.02-low*.45)+(moving?Math.abs(Math.sin(rig.phase*2))*.052:Math.sin(rig.phase)*.008);
+ rig.torso.rotation.x=isPlayer?(prone?-.58:crouched?-.28:moving?-.07:0):moving?-.07:0;
+ rig.torso.rotation.z=moving?Math.sin(rig.phase)*.035:0;rig.head.rotation.y=Math.sin(rig.phase*.45)*.025;
 }
-
 function buildOperatorVisual(template,height,animations=[],mode='idle'){
  const model=cloneSkinned(template);model.userData.motionBones=[];model.traverse(object=>{if(object.isBone){object.userData.motionBase=object.rotation.clone();model.userData.motionBones.push(object);}});
  model.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());if(!size.y)return model;
@@ -155,11 +154,15 @@ function animateOperatorVisual(visual,dt,moving,kind='',t=0){
  }
 }
 function applyOperatorModels(actor){
- if(!actor)return;const existing=actor.userData.operatorPresentation;
- if(existing){if(operatorTemplates.running&&existing.runningTemplate!==operatorTemplates.running){actor.remove(existing.running);existing.running=buildOperatorVisual(operatorTemplates.running,2.05,operatorTemplates.runningAnimations,'run');existing.running.visible=false;actor.add(existing.running);existing.runningTemplate=operatorTemplates.running;}return;}
- if(!operatorTemplates.standing)return;const fallback=new THREE.Group();for(const child of [...actor.children])fallback.add(child);actor.add(fallback);
- const standing=buildOperatorVisual(operatorTemplates.standing,2.05,operatorTemplates.standingAnimations,'idle'),runTemplate=operatorTemplates.running||operatorTemplates.standing,runningPose=buildOperatorVisual(runTemplate,2.05,operatorTemplates.runningAnimations,'run');
- actor.add(standing,runningPose);runningPose.visible=false;fallback.visible=false;actor.userData.operatorPresentation={standing,running:runningPose,runningTemplate:operatorTemplates.running,fallback};
+ if(!actor)return;
+ const existing=actor.userData.operatorPresentation;
+ if(!existing)return;
+ // Imported operator meshes can be static or have incompatible clips.
+ // Keep the visible, procedurally animated character rig instead of gliding.
+ existing.standing.visible=false;
+ existing.running.visible=false;
+ if(existing.fallback)existing.fallback.visible=true;
+ actor.userData.operatorPresentation=null;
 }
 function refreshOperatorModels(){applyOperatorModels(player);bots.forEach(bot=>applyOperatorModels(bot.group));for(const remote of lan.remotePlayers.values())applyOperatorModels(remote.group);}
 function loadLobbyOperator(){
