@@ -347,14 +347,14 @@ let lastRenderAt=0;const mobileFrameInterval=1000/(lowPowerMode?30:60);function 
 
 // Local prototype profile and meta-game menus. Live multi-device accounts need a backend.
 const profileKey='glowRoyaleProfileV1';
-function profile(){let p;try{p=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{}if(!p||typeof p!=='object')p={coins:250,diamonds:25,tokens:0,owned:['starter'],equipped:'starter',claimed:[]};p.name=typeof p.name==='string'?p.name:'';p.uid=typeof p.uid==='string'?p.uid:'';p.coins=Number.isFinite(p.coins)?p.coins:250;p.diamonds=Number.isFinite(p.diamonds)?p.diamonds:25;p.tokens=Number.isFinite(p.tokens)?p.tokens:0;p.owned=Array.isArray(p.owned)?p.owned:['starter'];p.weapons=Array.isArray(p.weapons)?p.weapons:['pulse'];p.equippedWeapon=p.equippedWeapon||'pulse';p.weaponLevels=p.weaponLevels&&typeof p.weaponLevels==='object'?p.weaponLevels:{};p.presets=p.presets&&typeof p.presets==='object'?p.presets:{};p.weaponSkins=Array.isArray(p.weaponSkins)?p.weaponSkins:['standard'];p.wallSkins=Array.isArray(p.wallSkins)?p.wallSkins:['standard'];p.equippedWeaponSkin=p.equippedWeaponSkin||'standard';p.equippedWallSkin=p.equippedWallSkin||'standard';p.gender=p.gender==='male'?'male':'female';p.ownedEmotes=Array.isArray(p.ownedEmotes)?p.ownedEmotes:['wave'];p.equippedEmotes=Array.isArray(p.equippedEmotes)?p.equippedEmotes.slice(0,6):['wave'];p.activeSkill=p.activeSkill||'phase';p.passiveSkills=Array.isArray(p.passiveSkills)?p.passiveSkills.slice(0,3):['swift','armor','scavenger'];p.claimed=Array.isArray(p.claimed)?p.claimed:[];p.rankings=p.rankings&&typeof p.rankings==='object'?p.rankings:{lone:0,clash:0,royale:0};for(const key of ['lone','clash','royale'])p.rankings[key]=Math.max(0,Number(p.rankings[key])||0);localStorage.setItem(profileKey,JSON.stringify(p));return p;}
+function profile(){let p;try{p=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{}if(!p||typeof p!=='object')p={coins:250,diamonds:25,tokens:0,owned:['starter'],equipped:'starter',claimed:[]};p.name=typeof p.name==='string'?p.name:'';p.uid=typeof p.uid==='string'?p.uid:'';p.pendingSync=p.pendingSync===true||p.uid.startsWith('OFFLINE-');if(p.uid.startsWith('OFFLINE-'))p.uid='';p.coins=Number.isFinite(p.coins)?p.coins:250;p.diamonds=Number.isFinite(p.diamonds)?p.diamonds:25;p.tokens=Number.isFinite(p.tokens)?p.tokens:0;p.owned=Array.isArray(p.owned)?p.owned:['starter'];p.weapons=Array.isArray(p.weapons)?p.weapons:['pulse'];p.equippedWeapon=p.equippedWeapon||'pulse';p.weaponLevels=p.weaponLevels&&typeof p.weaponLevels==='object'?p.weaponLevels:{};p.presets=p.presets&&typeof p.presets==='object'?p.presets:{};p.weaponSkins=Array.isArray(p.weaponSkins)?p.weaponSkins:['standard'];p.wallSkins=Array.isArray(p.wallSkins)?p.wallSkins:['standard'];p.equippedWeaponSkin=p.equippedWeaponSkin||'standard';p.equippedWallSkin=p.equippedWallSkin||'standard';p.gender=p.gender==='male'?'male':'female';p.ownedEmotes=Array.isArray(p.ownedEmotes)?p.ownedEmotes:['wave'];p.equippedEmotes=Array.isArray(p.equippedEmotes)?p.equippedEmotes.slice(0,6):['wave'];p.activeSkill=p.activeSkill||'phase';p.passiveSkills=Array.isArray(p.passiveSkills)?p.passiveSkills.slice(0,3):['swift','armor','scavenger'];p.claimed=Array.isArray(p.claimed)?p.claimed:[];p.rankings=p.rankings&&typeof p.rankings==='object'?p.rankings:{lone:0,clash:0,royale:0};for(const key of ['lone','clash','royale'])p.rankings[key]=Math.max(0,Number(p.rankings[key])||0);localStorage.setItem(profileKey,JSON.stringify(p));return p;}
 let playerProfile=profile();
 function saveProfile(){localStorage.setItem(profileKey,JSON.stringify(playerProfile));renderProfile();}
 function openIdentity(){ui.overlay.classList.add('hidden');ui.hud.classList.add('hidden');$('identity-screen').classList.remove('hidden');$('identity-name').value=playerProfile.name||'';updateOrientation();}
 function updateOrientation(){const prompt=$('rotate-screen');if(!prompt)return;const portrait=matchMedia('(orientation: portrait) and (pointer: coarse)').matches;prompt.classList.toggle('hidden',!portrait);}
 async function withTimeout(promise,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Connection timed out. You can continue as an offline guest.')),ms))]);}
 function setIdentityStatus(message,isError=false){const el=$('identity-status');if(el){el.textContent=message;el.classList.toggle('error',isError);}}
-function makeOfflineGuest(name){playerProfile.name=name;playerProfile.uid='OFFLINE-'+Math.random().toString(36).slice(2,10).toUpperCase();playerProfile.pendingSync=true;saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('OFFLINE GUEST READY — WILL SYNC LATER');}
+function keepPendingPlayer(name){playerProfile.name=name;playerProfile.uid='';playerProfile.pendingSync=true;saveProfile();$('identity-screen').classList.remove('hidden');ui.overlay.classList.add('hidden');setIdentityStatus('Your name is saved on this device, but no player ID has been created yet. Connect to the internet and tap CREATE PLAYER ID to register it.',true);}
 async function syncPendingPlayer(){
  if(!navigator.onLine||!playerProfile.pendingSync||!playerProfile.name)return;
  try{
@@ -372,19 +372,19 @@ async function syncPendingPlayer(){
 async function bootstrapPlayer(){
  try{
   const {data:{session},error}=await withTimeout(supabase.auth.getSession(),5000);if(error)throw error;
-  if(!session){if(playerProfile.pendingSync){ui.overlay.classList.remove('hidden');$('identity-screen').classList.add('hidden');toast('GUEST PROFILE RESTORED — SYNCING WHEN ONLINE');if(navigator.onLine)syncPendingPlayer();return;}if(!playerProfile.uid)openIdentity();else{ui.overlay.classList.remove('hidden');}return;}
+  if(!session){if(playerProfile.pendingSync){openIdentity();setIdentityStatus('Your saved player name is ready. Connect to register it and receive a permanent database ID.',true);if(navigator.onLine)syncPendingPlayer();return;}if(!playerProfile.uid)openIdentity();else{ui.overlay.classList.remove('hidden');}return;}
   const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').select('player_uid,player_name').eq('id',session.user.id).single(),8000);
   if(profileError)throw profileError;
   playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;playerProfile.pendingSync=false;
   const {data:wallet}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single(),8000);
   if(wallet){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);}
   saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
- }catch(error){console.warn('Account restore deferred:',error);if(playerProfile.name){ui.overlay.classList.remove('hidden');toast('OFFLINE MODE — ACCOUNT WILL SYNC WHEN ONLINE');}else openIdentity();}
+ }catch(error){console.warn('Account restore deferred:',error);if(playerProfile.pendingSync||!playerProfile.uid){openIdentity();setIdentityStatus('Could not verify your player account yet. Check your connection and try again.',true);}else if(playerProfile.name){ui.overlay.classList.remove('hidden');toast('OFFLINE MODE — ACCOUNT WILL SYNC WHEN ONLINE');}else openIdentity();}
 }
 $('identity-form').addEventListener('submit',async e=>{
  e.preventDefault();const field=$('identity-name'),name=field.value.trim();if(name.length<3||name.length>16){field.focus();return;}
  const submit=$('identity-submit');submit.disabled=true;submit.textContent='CONNECTING…';setIdentityStatus('Connecting to Glow Royale…');
- if(!navigator.onLine){makeOfflineGuest(name);setIdentityStatus('Saved as an offline guest. Your permanent ID will be created when you reconnect.');submit.disabled=false;submit.textContent='CREATE PLAYER ID →';return;}
+ if(!navigator.onLine){keepPendingPlayer(name);submit.disabled=false;submit.textContent='CREATE PLAYER ID →';return;}
  try{
   let {data:{session},error:authError}=await withTimeout(supabase.auth.getSession());if(authError)throw authError;
   if(!session){const result=await withTimeout(supabase.auth.signInAnonymously());if(result.error)throw result.error;session=result.data.session;}
@@ -395,7 +395,7 @@ $('identity-form').addEventListener('submit',async e=>{
   if(walletError)throw walletError;
   playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
   saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('PLAYER REGISTERED IN SUPABASE');
- }catch(error){console.error(error);makeOfflineGuest(name);setIdentityStatus('Online registration failed. Your guest profile is saved on this device and will sync when possible.',true);}
+ }catch(error){console.error('Player registration failed:',error);keepPendingPlayer(name);setIdentityStatus('Registration failed, so no database ID was issued. '+(error?.message||'Check your connection and try again.'),true);}
  finally{submit.disabled=false;submit.textContent='CREATE PLAYER ID →';}
 });
 async function refreshWallet(){
@@ -415,7 +415,7 @@ setInterval(refreshWallet,25000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshWallet();});
 addEventListener('online',()=>{syncPendingPlayer();refreshWallet();});
 
-$('copy-player-uid').addEventListener('click',async()=>{if(!playerProfile.uid)return;try{await navigator.clipboard.writeText(playerProfile.uid);toast('PLAYER ID COPIED');}catch{$('player-uid').textContent='ID '+playerProfile.uid;toast('SELECT YOUR ID TO COPY');}});
+$('copy-player-uid').addEventListener('click',async()=>{if(!playerProfile.uid){toast('REGISTER ONLINE TO GET YOUR PLAYER ID');return;}let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(playerProfile.uid);copied=true;}}catch{}if(!copied){const field=document.createElement('textarea');field.value=playerProfile.uid;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();try{copied=document.execCommand('copy');}catch{}field.remove();}toast(copied?'PLAYER ID COPIED':'COPY FAILED — SELECT ID '+playerProfile.uid);});
 function setGender(gender){playerProfile.gender=gender;saveProfile();$('gender-female').classList.toggle('active',gender==='female');$('gender-male').classList.toggle('active',gender==='male');const avatar=$('lobby-avatar');if(avatar)avatar.style.backgroundImage=`url("${artAssets.operator[gender]||artAssets.operator.female}")`;if(player&&scene){scene.remove(player);player=character(0x256c91,0x54f4ef,gender);scene.add(player);player.position.set(0,0,0);}toast(gender.toUpperCase()+' RUNNER SELECTED');}
 const playlistNames={lone:'LONE OPERATIVE',clash:'TEAM CLASH',royale:'FRONTIER ROYALE'};
 const rankTiers=[{name:'BRONZE',min:0},{name:'SILVER',min:100},{name:'GOLD',min:250},{name:'PLATINUM',min:450},{name:'DIAMOND',min:700},{name:'ELITE',min:1000},{name:'MASTER',min:1400}];
