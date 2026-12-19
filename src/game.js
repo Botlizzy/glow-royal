@@ -203,14 +203,6 @@ async function bootstrapPlayer(){
   saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
  }catch(error){console.warn('Account restore deferred:',error);if(playerProfile.name){ui.overlay.classList.remove('hidden');toast('OFFLINE MODE — ACCOUNT WILL SYNC WHEN ONLINE');}else openIdentity();}
 }
-async function refreshWallet(){
- try{const {data:{session}}=await supabase.auth.getSession();if(!session)return;
-  const {data:wallet,error}=await supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single();
-  if(error||!wallet)return;
-  const changed=Number(wallet.coins)!==Number(playerProfile.coins)||Number(wallet.diamonds)!==Number(playerProfile.diamonds)||Number(wallet.tokens)!==Number(playerProfile.tokens);
-  if(changed){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);saveProfile();}
- }catch(error){console.warn('Wallet refresh deferred:',error);}
-}
 $('identity-form').addEventListener('submit',async e=>{
  e.preventDefault();const field=$('identity-name'),name=field.value.trim();if(name.length<3||name.length>16){field.focus();return;}
  const submit=$('identity-submit');submit.disabled=true;submit.textContent='CONNECTING…';setIdentityStatus('Connecting to Glow Royale…');
@@ -369,5 +361,4 @@ renderProfile();
 init();
 bootstrapPlayer();
 if(playerProfile.pendingSync&&navigator.onLine)syncPendingPlayer();
-window.setInterval(()=>{if(document.visibilityState==='visible')refreshWallet();},12000);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
