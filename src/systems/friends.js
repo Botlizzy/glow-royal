@@ -41,7 +41,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
       })
       .on('broadcast', { event: 'start' }, ({ payload }) => {
         status('1v1 match starting…');
-        onStartMatch?.({ roomKey, friend: acceptedFriend, payload });
+        onStartMatch?.({ roomKey, friend: acceptedFriend, payload, host: isHost });
       })
       .on('broadcast', { event: 'game' }, ({ payload }) => onGameMessage?.(payload))
       .on('presence', { event: 'sync' }, () => {
