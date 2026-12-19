@@ -1,8 +1,8 @@
 export const BOT_ROLES = ['assault','flanker','support','scavenger'];
 export function chooseBotTactic({distance=30,hp=100,hasWeapon=true,hasLoot=false,wallReady=true,allyNearby=false,seed=0}={}) {
   if(!hasWeapon) return hasLoot?'loot':'scout';
-  if(hp<38&&wallReady) return 'defend';
   if(hp<24) return 'retreat';
+  if(hp<38&&wallReady) return 'defend';
   if(distance>26) return 'advance';
   if(distance<6) return 'reposition';
   if(allyNearby&&distance<20) return 'flank';
