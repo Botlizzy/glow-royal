@@ -84,15 +84,16 @@ function character(color,accent,gender='male'){
 }
 function animateCharacter(model,dt,moving,firing=false){
  const rig=model?.userData?.rig;if(!rig||model.userData.emoteTimer>0)return;
+ const isPlayer=model===player,low=isPlayer?(prone?1:crouched?.22:0):0;
  rig.phase+=dt*(moving?10:2.1);
- const swing=moving?Math.sin(rig.phase)*.62:Math.sin(rig.phase)*.025;
- rig.legs[0].rotation.x=swing;rig.legs[1].rotation.x=-swing;
+ const swing=moving?Math.sin(rig.phase)*.62:Math.sin(rig.phase)*.025,legBend=isPlayer?(prone?-.72:crouched?-.8:0):0;
+ rig.legs[0].rotation.x=swing+legBend;rig.legs[1].rotation.x=-swing+legBend;
  const armSway=moving?Math.sin(rig.phase)*.08:0;
- rig.arms[0].rotation.x=1.02+armSway;rig.arms[1].rotation.x=1.12-armSway;
+ rig.arms[0].rotation.x=1.02+armSway-low*.35;rig.arms[1].rotation.x=1.12-armSway-low*.28;
  rig.arms[0].rotation.z=.12;rig.arms[1].rotation.z=-.12;
  rig.weapon.position.y=.02+(firing?-.025:0);rig.weapon.rotation.x=firing?-.07:-.025;
- rig.torso.position.y=1.02+(moving?Math.abs(Math.sin(rig.phase*2))*.035:Math.sin(rig.phase)*.012);
- rig.torso.rotation.z=moving?Math.sin(rig.phase)*.025:0;rig.head.rotation.y=Math.sin(rig.phase*.45)*.025;
+ rig.torso.position.y=(1.02-low*.45)+(moving?Math.abs(Math.sin(rig.phase*2))*.035:Math.sin(rig.phase)*.012);
+ rig.torso.rotation.x=isPlayer?(prone?-.58:crouched?-.28:0):0;rig.torso.rotation.z=moving?Math.sin(rig.phase)*.025:0;rig.head.rotation.y=Math.sin(rig.phase*.45)*.025;
 }
 
 function makeGrassTexture(){
@@ -233,7 +234,7 @@ let lastRenderAt=0;const mobileFrameInterval=matchMedia('(pointer: coarse)').mat
  const wall=deployedWalls[i];
  if(!wall.landed){wall.mesh.position.y=Math.max(1.35,wall.mesh.position.y-24*dt);if(wall.mesh.position.y<=1.35){wall.landed=true;wall.mesh.position.y=1.35;toast('DEFENSE WALL DEPLOYED');}}
  else{wall.life-=dt;if(wall.life<=0){scene.remove(wall.mesh);deployedWalls.splice(i,1);}}
- }aim();const move=moveVector();if(move.lengthSq()>.001){const speed=7*((playerProfile.passiveSkills||[]).includes('swift')?1.12:1)*(sprintHeld&&!crouched&&!prone?1.55:1);movePlayerBy(move.x*speed*dt,move.z*speed*dt);}player.rotation.y=cameraYaw;animateCharacter(player,dt,move.lengthSq()>.001,fireHeld);player.position.x=THREE.MathUtils.clamp(player.position.x,-50,50);player.position.z=THREE.MathUtils.clamp(player.position.z,-50,50);if(fireHeld)shoot();updateBots(dt);updateEmotes();if(jumpVelocity!==0||player.position.y>0){jumpVelocity-=18*dt;player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);if(player.position.y===0)jumpVelocity=0;}updateLoot();updateBullets(dt);updatePickups();updateZone(dt);cameraFollow(dt);if(bots.every(b=>!b.alive))finish(true);if(performance.now()-toastAt>1500)ui.toast.textContent='';}else if(player)cameraFollow(dt);renderer.render(scene,camera);}
+ }aim();const move=moveVector();if(move.lengthSq()>.001){const speed=7*((playerProfile.passiveSkills||[]).includes('swift')?1.12:1)*(prone?.35:crouched?.68:1)*(sprintHeld&&!crouched&&!prone?1.55:1);movePlayerBy(move.x*speed*dt,move.z*speed*dt);}player.rotation.y=cameraYaw;animateCharacter(player,dt,move.lengthSq()>.001,fireHeld);player.position.x=THREE.MathUtils.clamp(player.position.x,-50,50);player.position.z=THREE.MathUtils.clamp(player.position.z,-50,50);if(fireHeld)shoot();updateBots(dt);updateEmotes();if(jumpVelocity!==0||player.position.y>0){jumpVelocity-=18*dt;player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);if(player.position.y===0)jumpVelocity=0;}updateLoot();updateBullets(dt);updatePickups();updateZone(dt);cameraFollow(dt);if(bots.every(b=>!b.alive))finish(true);if(performance.now()-toastAt>1500)ui.toast.textContent='';}else if(player)cameraFollow(dt);renderer.render(scene,camera);}
 
 // Local prototype profile and meta-game menus. Live multi-device accounts need a backend.
 const profileKey='glowRoyaleProfileV1';
