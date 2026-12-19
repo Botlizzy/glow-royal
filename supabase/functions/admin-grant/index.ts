@@ -58,7 +58,9 @@ Deno.serve(async(req:Request)=>{
    const next=await hashPassword(newPassword),updatedAt=new Date().toISOString();
    const {error:updateError}=await admin.from("glow_admin_credentials").update({password_salt:next.salt,password_hash:next.hash,updated_at:updatedAt}).eq("id",true);
    if(updateError)return reply({error:"Password change failed. Try again."},500);
-   return reply({ok:true,adminSession:await issueSession(serviceKey,userId,updatedAt),message:"Admin password updated."});
+   const {data:changed,error:changeReadError}=await admin.from("glow_admin_credentials").select("updated_at").eq("id",true).single();
+   if(changeReadError||!changed)return reply({error:"Password changed, but session renewal failed. Sign in again."},500);
+   return reply({ok:true,adminSession:await issueSession(serviceKey,userId,changed.updated_at),message:"Admin password updated."});
   }
   if(action!=="grant")return reply({error:"Unknown admin action."},400);
   const player=String(body.player||"").trim(),currency=String(body.currency||""),amount=Number(body.amount);
