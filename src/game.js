@@ -218,7 +218,22 @@ $('identity-form').addEventListener('submit',async e=>{
  }catch(error){console.error(error);makeOfflineGuest(name);setIdentityStatus('Online registration failed. Your guest profile is saved on this device and will sync when possible.',true);}
  finally{submit.disabled=false;submit.textContent='CREATE PLAYER ID →';}
 });
-addEventListener('online',syncPendingPlayer);
+async function refreshWallet(){
+ if(!navigator.onLine)return;
+ try{
+  const {data:{session},error}=await withTimeout(supabase.auth.getSession(),5000);
+  if(error||!session)return;
+  const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single(),7000);
+  if(walletError||!wallet)return;
+  const next={coins:Number(wallet.coins),diamonds:Number(wallet.diamonds),tokens:Number(wallet.tokens)};
+  if(next.coins!==playerProfile.coins||next.diamonds!==playerProfile.diamonds||next.tokens!==playerProfile.tokens){
+   Object.assign(playerProfile,next);saveProfile();if(running)hud();
+  }
+ }catch(error){console.warn('Wallet refresh deferred:',error);}
+}
+setInterval(refreshWallet,25000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshWallet();});
+addEventListener('online',()=>{syncPendingPlayer();refreshWallet();});
 
 $('copy-player-uid').addEventListener('click',async()=>{if(!playerProfile.uid)return;try{await navigator.clipboard.writeText(playerProfile.uid);toast('PLAYER ID COPIED');}catch{$('player-uid').textContent='ID '+playerProfile.uid;toast('SELECT YOUR ID TO COPY');}});
 function setGender(gender){playerProfile.gender=gender;saveProfile();$('gender-female').classList.toggle('active',gender==='female');$('gender-male').classList.toggle('active',gender==='male');const avatar=$('lobby-avatar');if(avatar)avatar.style.backgroundImage=`url('./assets/art/operator-${gender}.png')`;if(player&&scene){scene.remove(player);player=character(0x256c91,0x54f4ef,gender);scene.add(player);player.position.set(0,0,0);}toast(gender.toUpperCase()+' RUNNER SELECTED');}
