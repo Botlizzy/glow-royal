@@ -136,7 +136,23 @@ function renderVault(){const el=$('vault-items');el.innerHTML='';for(const item 
 const tasks=[{id:'visit',title:'Welcome, Runner',desc:'Open the arena menu.',reward:40,currency:'coins'},{id:'match',title:'First Drop',desc:'Complete one match.',reward:75,currency:'coins'},{id:'elims',title:'Bot Hunter',desc:'Eliminate 3 bots in a match.',reward:5,currency:'diamonds'}];
 function renderTasks(){const el=$('task-list');el.innerHTML='';for(const t of tasks){const done=playerProfile.claimed.includes(t.id),card=document.createElement('div');card.className='task-item';card.innerHTML=`<b>${t.title}</b><p>${t.desc}</p><span>Reward: ${t.reward} ${t.currency}</span><br><button ${done?'disabled':''}>${done?'CLAIMED':'CLAIM REWARD'}</button>`;card.querySelector('button').onclick=()=>{if(playerProfile.claimed.includes(t.id))return;playerProfile.claimed.push(t.id);playerProfile[t.currency]+=t.reward;saveProfile();renderTasks();toast('REWARD CLAIMED');};el.append(card);}}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const mode=b.dataset.mode;if(mode==='4v4'){const code=String(Math.floor(10000000+Math.random()*90000000));$('room-code').textContent=`ROOM CODE: ${code} — share with friends`;$('room-code').classList.remove('hidden');}else{$('room-code').textContent=mode.toUpperCase()+' selected — starting prototype match';$('room-code').classList.remove('hidden');setTimeout(()=>{$('mode-modal').classList.add('hidden');startGame();},700);}});
-$('admin-form').addEventListener('submit',e=>{e.preventDefault();$('admin-result').textContent='Admin grants are not activated in this browser-only build. Configure a server-side ADMIN_USERNAME and ADMIN_PASSWORD plus a shared database before enabling real player-to-player grants.';});
+$('admin-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const resultEl=$('admin-result'),button=$('admin-form').querySelector('button[type="submit"]');
+ const username=$('admin-user').value.trim(),password=$('admin-pass').value,player=$('target-player').value.trim(),currency=$('grant-type').value,amount=Number($('grant-amount').value);
+ if(!username||!password||!player||!Number.isSafeInteger(amount)||amount<1||amount>100000){resultEl.textContent='Enter the admin login, player UID/name, and a valid amount.';return;}
+ button.disabled=true;button.textContent='VERIFYING…';resultEl.textContent='Checking admin credentials and sending grant…';
+ try{
+  const {data,error}=await supabase.functions.invoke('admin-grant',{body:{username,password,player,currency,amount}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  if(!data?.ok||!data.player)throw new Error('The server did not confirm the grant.');
+  playerProfile.coins=Number(data.player.coins);playerProfile.diamonds=Number(data.player.diamonds);playerProfile.tokens=Number(data.player.tokens);
+  saveProfile();resultEl.textContent='SUCCESS: '+amount+' '+currency+' sent to '+data.player.player_name+' ('+data.player.player_uid+'). The registered wallet was updated.';
+  $('admin-pass').value='';$('grant-amount').value='';
+ }catch(error){console.error('Admin grant failed:',error);resultEl.textContent=error.message||'Grant failed. Check your connection and admin setup.';}
+ finally{button.disabled=false;button.textContent='VERIFY & SEND GRANT';}
+});
 renderProfile();
 
 init();
