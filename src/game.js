@@ -368,9 +368,6 @@ renderProfile();
 
 init();
 bootstrapPlayer();
-window.setInterval(()=>{if(document.visibilityState==='visible')refreshWallet();},12000);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-
-bootstrapPlayer();
 if(playerProfile.pendingSync&&navigator.onLine)syncPendingPlayer();
+window.setInterval(()=>{if(document.visibilityState==='visible')refreshWallet();},12000);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
