@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { supabase } from './supabase.js';
 const $=id=>document.getElementById(id);
 const ui={loading:$('loading'),hud:$('hud'),overlay:$('overlay'),end:$('end-screen'),pause:$('pause-screen'),start:$('start-btn'),again:$('again-btn'),pauseBtn:$('pause-btn'),resume:$('resume-btn'),quit:$('quit-btn'),hp:$('hp-bar'),hpText:$('hp-text'),shield:$('shield-bar'),shieldText:$('shield-text'),alive:$('alive'),zone:$('zone-label'),ammo:$('ammo'),toast:$('toast'),warning:$('zone-warning'),shoot:$('shoot-btn'),reload:$('reload-btn'),skill:$('skill-btn'),joystick:$('joystick'),stick:$('stick')};
 let scene,camera,renderer,clock,player,zoneRing,zoneWall,bots=[],pickups=[],bullets=[];
@@ -54,13 +55,44 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 
 // Local prototype profile and meta-game menus. Live multi-device accounts need a backend.
 const profileKey='glowRoyaleProfileV1';
-function generatePlayerUid(){const a=new Uint32Array(1);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(a);else a[0]=Math.floor(Math.random()*0xffffffff);return String(1000000000+(a[0]%9000000000));}
 function profile(){let p;try{p=JSON.parse(localStorage.getItem(profileKey)||'null')}catch{}if(!p||typeof p!=='object')p={coins:250,diamonds:25,tokens:0,owned:['starter'],equipped:'starter',claimed:[]};p.name=typeof p.name==='string'?p.name:'';p.uid=typeof p.uid==='string'?p.uid:'';p.coins=Number.isFinite(p.coins)?p.coins:250;p.diamonds=Number.isFinite(p.diamonds)?p.diamonds:25;p.tokens=Number.isFinite(p.tokens)?p.tokens:0;p.owned=Array.isArray(p.owned)?p.owned:['starter'];p.claimed=Array.isArray(p.claimed)?p.claimed:[];localStorage.setItem(profileKey,JSON.stringify(p));return p;}
 let playerProfile=profile();
 function saveProfile(){localStorage.setItem(profileKey,JSON.stringify(playerProfile));renderProfile();}
 function openIdentity(){ui.overlay.classList.add('hidden');ui.hud.classList.add('hidden');$('identity-screen').classList.remove('hidden');$('identity-name').value=playerProfile.name||'';updateOrientation();}
 function updateOrientation(){const prompt=$('rotate-screen');if(!prompt)return;const portrait=matchMedia('(orientation: portrait) and (pointer: coarse)').matches;prompt.classList.toggle('hidden',!portrait);}
-$('identity-form').addEventListener('submit',e=>{e.preventDefault();const field=$('identity-name'),name=field.value.trim();if(name.length<3||name.length>16){field.focus();return;}playerProfile.name=name;playerProfile.uid=generatePlayerUid();saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('PLAYER ID CREATED');});
+async function bootstrapPlayer(){
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError){console.error(sessionError);openIdentity();return;}
+ if(!session){playerProfile.uid='';openIdentity();return;}
+ const {data:profileRow,error}=await supabase.from('glow_profiles').select('player_uid,player_name').eq('id',session.user.id).single();
+ if(error||!profileRow){console.error(error);toast('Could not load your player profile');openIdentity();return;}
+ playerProfile.uid=profileRow.player_uid;playerProfile.name=profileRow.player_name;
+ const {data:wallet}=await supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single();
+ if(wallet){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);}
+ saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');updateOrientation();
+}
+$('identity-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const field=$('identity-name'),name=field.value.trim();
+ if(name.length<3||name.length>16){field.focus();return;}
+ const submit=e.submitter; if(submit){submit.disabled=true;submit.textContent='REGISTERING…';}
+ try{
+  let {data:{session},error:authError}=await supabase.auth.getSession();
+  if(authError)throw authError;
+  if(!session){const result=await supabase.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session;}
+  const {data:row,error:profileError}=await supabase.from('glow_profiles').update({player_name:name}).eq('id',session.user.id).select('player_uid,player_name').single();
+  if(profileError)throw profileError;
+  playerProfile.name=row.player_name;playerProfile.uid=row.player_uid;
+  const {data:wallet,error:walletError}=await supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single();
+  if(walletError)throw walletError;
+  playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
+  saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('PLAYER REGISTERED IN SUPABASE');
+ }catch(error){
+  console.error(error);
+  const message=String(error?.message||error);
+  toast(message.toLowerCase().includes('anonymous')?'Enable Anonymous Sign-Ins in Supabase Auth settings':message.toLowerCase().includes('duplicate')?'That player name is already taken':message.slice(0,90));
+ }finally{if(submit){submit.disabled=false;submit.textContent='CREATE PLAYER ID →';}}
+});
 $('copy-player-uid').addEventListener('click',async()=>{if(!playerProfile.uid)return;try{await navigator.clipboard.writeText(playerProfile.uid);toast('PLAYER ID COPIED');}catch{$('player-uid').textContent='ID '+playerProfile.uid;toast('SELECT YOUR ID TO COPY');}});
 function renderProfile(){$('player-name').textContent=playerProfile.name||'NEW RUNNER';$('player-uid').textContent='ID '+(playerProfile.uid||'PENDING');$('hud-player-id').textContent=playerProfile.uid?'ID '+playerProfile.uid:'PLAYER ID —';$('coins-value').textContent=playerProfile.coins;$('diamonds-value').textContent=playerProfile.diamonds;$('tokens-value').textContent=playerProfile.tokens;}
 const outfitData=[{id:'starter',name:'Neon Cadet',price:0,currency:'coins',color:'#54f4ef'},{id:'pink',name:'Cyber Bloom',price:120,currency:'coins',color:'#ff4fa3'},{id:'gold',name:'Solar Vanguard',price:10,currency:'diamonds',color:'#ffd36b'},{id:'void',name:'Void Phantom',price:8,currency:'tokens',color:'#b58aff'}];
@@ -78,3 +110,4 @@ $('admin-form').addEventListener('submit',e=>{e.preventDefault();$('admin-result
 renderProfile();
 
 init();
+bootstrapPlayer();
