@@ -1,4 +1,4 @@
-export function createFriendsSystem({ supabase, userId, playerUid, playerName, onDuelReady, onStartMatch, onGameMessage }) {
+export function createFriendsSystem({ supabase, userId, playerUid, playerName, onDuelReady, onDuelLeft, onStartMatch, onGameMessage }) {
   const $ = id => document.getElementById(id);
   let userChannel = null;
   let duelChannel = null;
