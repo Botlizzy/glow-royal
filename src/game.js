@@ -12,17 +12,19 @@ function addCylinder(rt,rb,h,m,x,y,z,parent=scene){const o=new THREE.Mesh(new TH
 function character(color,accent){
  const g=new THREE.Group();
  const skin=material(0xf2c4ad),suit=material(color),dark=material(0x17223a),trim=material(accent,accent),hair=material(0x20243b);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,5,10),suit);torso.position.y=1.02;g.add(torso);
- const waist=new THREE.Mesh(new THREE.CylinderGeometry(.27,.32,.24,12),dark);waist.position.y=.56;g.add(waist);
- for(const x of [-.18,.18]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,8),dark);leg.position.set(x,.29,0);g.add(leg);const boot=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),trim);boot.scale.set(1,.55,1.35);boot.position.set(x,.09,.07);g.add(boot);}
- for(const x of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,8),suit);arm.position.set(x*.43,1.04,0);arm.rotation.z=-x*.12;g.add(arm);const glove=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),dark);glove.position.set(x*.46,.72,.02);g.add(glove);}
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.16,12),skin);neck.position.y=1.48;g.add(neck);
- const face=new THREE.Mesh(new THREE.SphereGeometry(.255,20,16),skin);face.scale.set(.92,1.12,.86);face.position.set(0,1.72,.015);g.add(face);
- const fringe=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),hair);fringe.scale.set(1.05,.72,.95);fringe.position.set(0,1.91,-.045);g.add(fringe);
- for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.105,.34,7),hair);const a=(i-2)*.42;spike.position.set(Math.sin(a)*.2,2.12-Math.abs(i-2)*.025,-.02);spike.rotation.z=-a*.8;g.add(spike);}
- for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),material(0x17243a));eye.scale.set(.8,1.25,.5);eye.position.set(x,1.75,.237);g.add(eye);const shine=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),material(0xffffff,0xffffff));shine.position.set(x-.012,1.77,.258);g.add(shine);}
- const chest=new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),trim);chest.scale.set(1,.72,.35);chest.position.set(0,1.15,.31);g.add(chest);
- const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.18,12,8),dark);shoulder.scale.set(1,.65,.8);shoulder.position.set(0,1.35,-.02);g.add(shoulder);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,2,6),suit);torso.position.y=1.02;g.add(torso);
+ const waist=new THREE.Mesh(new THREE.CylinderGeometry(.27,.32,.24,6),dark);waist.position.y=.56;g.add(waist);
+ for(const x of [-.18,.18]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,2,5),dark);leg.position.set(x,.29,0);g.add(leg);const boot=new THREE.Mesh(new THREE.BoxGeometry(.22,.14,.34),trim);boot.position.set(x,.09,.08);g.add(boot);}
+ for(const x of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,2,5),suit);arm.position.set(x*.43,1.04,0);arm.rotation.z=-x*.12;g.add(arm);const glove=new THREE.Mesh(new THREE.BoxGeometry(.19,.16,.19),dark);glove.position.set(x*.46,.72,.02);g.add(glove);}
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.16,6),skin);neck.position.y=1.48;g.add(neck);
+ const face=new THREE.Mesh(new THREE.SphereGeometry(.255,8,6),skin);face.scale.set(.92,1.12,.86);face.position.set(0,1.72,.015);g.add(face);
+ const fringe=new THREE.Mesh(new THREE.SphereGeometry(.28,7,5),hair);fringe.scale.set(1.05,.72,.95);fringe.position.set(0,1.91,-.045);g.add(fringe);
+ for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.105,.34,5),hair);const a=(i-2)*.42;spike.position.set(Math.sin(a)*.2,2.12-Math.abs(i-2)*.025,-.02);spike.rotation.z=-a*.8;g.add(spike);}
+ for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,6,4),material(0x17243a));eye.scale.set(.8,1.25,.5);eye.position.set(x,1.75,.237);g.add(eye);}
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.39,.09,.045),trim);visor.position.set(0,1.77,.245);g.add(visor);
+ const chest=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.08),trim);chest.position.set(0,1.15,.31);g.add(chest);
+ for(const x of [-.36,.36]){const pad=new THREE.Mesh(new THREE.BoxGeometry(.27,.19,.3),dark);pad.position.set(x,1.34,0);pad.rotation.z=x*.16;g.add(pad);const stripe=new THREE.Mesh(new THREE.BoxGeometry(.2,.045,.31),trim);stripe.position.set(x,1.38,.015);stripe.rotation.z=x*.16;g.add(stripe);}
+ const backpack=new THREE.Mesh(new THREE.BoxGeometry(.42,.58,.2),dark);backpack.position.set(0,1.05,-.27);g.add(backpack);
  return g;
 }
 function init(){
