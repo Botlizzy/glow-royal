@@ -204,3 +204,12 @@
 .rank-progress i{display:block;height:100%;background:linear-gradient(90deg,#44c9d7,#f0c66d);border-radius:9px}
 .match-rank-result>small{font-size:10px;color:#9eacc0}
 @media(max-width:680px){.queue-grid{grid-template-columns:1fr}.queue-card{padding:12px}.queue-card p{min-height:0}.queue-actions{margin:2px 0}.lobby-rank-strip{gap:5px}.rank-mini{padding:7px}.rank-mini span{font-size:8px}.rank-mini b{font-size:11px}}
+
+/* Battle-royale drop prompt, right-hand action stack, and HUD editor clarity */
+#battle-settings-btn{pointer-events:auto;border:1px solid #dce8ec;background:#101b28e8;color:#fff;border-radius:8px;padding:7px 10px;font:800 9px Orbitron;z-index:8}
+.eject-btn{position:absolute;z-index:12;left:50%;top:68%;transform:translateX(-50%);padding:14px 24px;border-radius:28px;background:linear-gradient(130deg,#ff9d43,#ff4f58);border:2px solid #fff;color:#fff;font:900 14px Orbitron;box-shadow:0 0 25px #ff6e4177;pointer-events:auto;animation:ejectPulse 1.4s ease-in-out infinite}
+@keyframes ejectPulse{50%{box-shadow:0 0 34px #ff6e41cc;transform:translateX(-50%) scale(1.06)}}
+.defense-wall-btn{right:104px;bottom:118px;min-width:96px;background:linear-gradient(145deg,#126477f2,#092738f2);border:1px solid #94faff;box-shadow:0 0 17px #49e8ec55}
+.defense-wall-btn small{display:block;margin-top:3px;color:#d2ffff;font:800 9px Orbitron}
+@media(pointer:coarse){.combat-controls{left:auto;right:16px;bottom:16px;max-width:48vw;justify-content:flex-end}.combat-controls .action-btn{min-width:47px;min-height:46px}.bottom-right{right:16px;bottom:130px}.defense-wall-btn{right:98px;bottom:93px}.bottom-left{left:14px;bottom:16px}.joystick{left:20px;bottom:24px}}
+#hud.hud-edit-mode:after{content:'DRAG HUD CONTROLS • SAVE & BACK WHEN FINISHED'}
