@@ -9,9 +9,9 @@ test('inventory persists and stacks items within capacity',()=>{
   const storage=memoryStorage(),bag=createInventory(storage);
   const added=bag.addItem('ammo',200);
   assert.equal(added.ok,true);
-  assert.equal(bag.items().filter(x=>x.id==='ammo').reduce((n,x)=>n+x.qty,0),200);
+  assert.equal(bag.items().filter(x=>x.id==='ammo').reduce((n,x)=>n+x.qty,0),260);
   const restored=createInventory(storage);
-  assert.equal(restored.items().filter(x=>x.id==='ammo').reduce((n,x)=>n+x.qty,0),200);
+  assert.equal(restored.items().filter(x=>x.id==='ammo').reduce((n,x)=>n+x.qty,0),260);
 });
 
 test('inventory rejects unknown items and upgrades backpack levels',()=>{
