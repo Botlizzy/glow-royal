@@ -39,7 +39,17 @@ Deno.serve(async(req:Request)=>{
     if(freshError||!fresh)return reply({error:"Could not initialize admin credentials."},500);
     record=fresh;
    }
-   if(!await passwordMatches(password,record))return reply({error:"Admin login failed."},403);
+   if(!await passwordMatches(password,record)){
+    // Secure recovery: the server-only bootstrap secret may replace an unknown
+    // saved hash, but only after an exact constant-time match during login.
+    if(!bootstrapPassword||!equalText(password,bootstrapPassword))return reply({error:"Admin login failed."},403);
+    const recovered=await hashPassword(password),recoveredAt=new Date().toISOString();
+    const {error:recoveryError}=await admin.from("glow_admin_credentials").update({password_salt:recovered.salt,password_hash:recovered.hash,updated_at:recoveredAt}).eq("id",true);
+    if(recoveryError)return reply({error:"Admin password recovery failed. Try again."},500);
+    const {data:recoveredRecord,error:recoveredReadError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).single();
+    if(recoveredReadError||!recoveredRecord)return reply({error:"Admin password recovery could not be verified. Try again."},500);
+    record=recoveredRecord;
+   }
    return reply({ok:true,adminSession:await issueSession(serviceKey,userId,record.updated_at),expiresInDays:30});
   }
   const adminSession=String(body.adminSession||"");
