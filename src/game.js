@@ -648,7 +648,7 @@ function updateEmotes(){
   }else if(kind==='flip'){
    const eased=t*t*(3-2*t);
    actor.rotation.x=base.rotation.x+Math.PI*2*eased;
-   actor.position.y=base.position.y+.92+Math.sin(Math.PI*t)*.52;
+   actor.position.y=base.position.y+.92+Math.sin(Math.PI*t)*.52;rig.torso.position.y=base.torsoPosition.y-.92;
    rig.arms[0].rotation.x=-2.4;rig.arms[1].rotation.x=-2.4;
    const tuck=Math.sin(Math.PI*t);
    rig.legs[0].rotation.x=-.2-tuck*1.15;rig.legs[1].rotation.x=-.25-tuck*1.05;
