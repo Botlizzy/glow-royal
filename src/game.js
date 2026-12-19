@@ -18,7 +18,7 @@ const settings={scope:'general',sensitivities:{...sensitivityDefaults,...(savedS
 let touchLookId=null,touchLookX=0,touchLookY=0;let cameraYaw=0,cameraPitch=.18;
 let running=false,paused=false,ended=false,fireHeld=false,lastShot=0,toastAt=0,hp=100,shield=0,ammo=30,reserve=120,kills=0,elapsed=0,zoneRadius=48,dashReady=true;
 const keys={},raycaster=new THREE.Raycaster(),aimPoint=new THREE.Vector3(),input={x:0,z:0,pointerX:0,pointerY:0,pointerActive:false,joyId:null,joyOrigin:null};
-function material(c,e=0){return new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:e?1.3:0,roughness:.72,flatShading:true});}
+function material(c,e=0){return new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:e?1.1:0,roughness:.68,metalness:.04,flatShading:false});}
 function addBox(w,h,d,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);if(parent===scene&&h>1.2&&y>1)solidWalls.push({x,z,hw:w/2+.48,hd:d/2+.48});return o;}
 function addCylinder(rt,rb,h,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;}
 function makeWeaponVisual(){
@@ -46,28 +46,41 @@ function setCharacterWeapon(model,id){
 }
 function character(color,accent,gender='male'){
  const g=new THREE.Group(),female=gender==='female';
- const skin=material(female?0xe9b99f:0xf2c4ad),suit=material(color),dark=material(0x17223a),trim=material(accent,accent),hair=material(female?0x21172e:0x20243b);
+ const skin=new THREE.MeshStandardMaterial({color:female?0xdba98f:0xc98d6e,roughness:.82}),suit=material(color),dark=material(0x202a32),fabric=material(0x303d45),trim=material(accent,accent),hair=material(female?0x211820:0x28231f),metal=material(0x56616a);
+ const mesh=(geo,mat,parent,pos=[0,0,0],scale=[1,1,1])=>{const o=new THREE.Mesh(geo,mat);o.position.set(...pos);o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
+ const capsule=(r,len,mat,parent,pos)=>mesh(new THREE.CapsuleGeometry(r,len,5,12),mat,parent,pos);
  const torso=new THREE.Group();torso.position.y=1.02;g.add(torso);
- const chest=new THREE.Mesh(new THREE.CapsuleGeometry(female?.31:.34,.58,3,7),suit);chest.scale.x=female?1.02:1;torso.add(chest);
- const waist=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.25,7),dark);waist.position.y=-.43;torso.add(waist);
- const hips=new THREE.Mesh(new THREE.BoxGeometry(.48,.2,.3),suit);hips.position.y=-.55;torso.add(hips);
- const legs=[];
- for(const x of [-.17,.17]){const pivot=new THREE.Group();pivot.position.set(x,.48,0);g.add(pivot);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,3,6),dark);leg.position.y=-.22;pivot.add(leg);const knee=new THREE.Mesh(new THREE.BoxGeometry(.2,.18,.22),suit);knee.position.set(0,-.36,.035);pivot.add(knee);const boot=new THREE.Mesh(new THREE.BoxGeometry(.23,.14,.34),trim);boot.position.set(0,-.52,.08);pivot.add(boot);legs.push(pivot);}
- const arms=[];
- for(const x of [-1,1]){const pivot=new THREE.Group();pivot.position.set(x*.39,1.29,.015);torso.add(pivot);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.43,3,6),suit);arm.position.y=-.25;pivot.add(arm);const glove=new THREE.Mesh(new THREE.BoxGeometry(.19,.16,.19),dark);glove.position.set(0,-.5,.12);pivot.add(glove);const pad=new THREE.Mesh(new THREE.BoxGeometry(.23,.18,.24),trim);pad.position.set(0,-.07,0);pivot.add(pad);arms.push(pivot);}
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.16,7),skin);neck.position.y=1.49;g.add(neck);
- const head=new THREE.Group();head.position.set(0,1.73,.015);g.add(head);
- const face=new THREE.Mesh(new THREE.SphereGeometry(.255,10,8),skin);face.scale.set(.92,1.12,.86);head.add(face);
- if(female){const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.29,9,7),hair);hairCap.scale.set(1.08,.85,1.04);hairCap.position.set(0,.12,.035);head.add(hairCap);for(const x of [-.22,.22]){const lock=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.42,3,5),hair);lock.position.set(x,-.17,.04);lock.rotation.z=x*.25;head.add(lock);}const fringe=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),hair);fringe.scale.set(1.15,.42,.7);fringe.position.set(0,.2,-.16);head.add(fringe);}
- else{const fringe=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),hair);fringe.scale.set(1.05,.72,.95);fringe.position.set(0,.19,.045);head.add(fringe);for(let i=0;i<4;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.09,.28,5),hair);spike.position.set((i-1.5)*.12,.35,.02);head.add(spike);}}
- for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,6,4),material(0x17243a));eye.position.set(x,-.015,-.23);head.add(eye);}
- const visor=new THREE.Mesh(new THREE.BoxGeometry(.39,.07,.045),trim);visor.position.set(0,.015,-.245);head.add(visor);
- const chestMark=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,.08),trim);chestMark.position.set(0,1.13,-.31);g.add(chestMark);
- const backpack=new THREE.Mesh(new THREE.BoxGeometry(.42,.58,.2),dark);backpack.position.set(0,1.04,.27);g.add(backpack);
- const weapon=makeWeaponVisual();torso.add(weapon);
- arms[0].rotation.x=1.02;arms[1].rotation.x=1.12;arms[0].rotation.z=.12;arms[1].rotation.z=-.12;
- g.userData.rig={torso,head,arms,legs,weapon,phase:Math.random()*6.28,gender};
- return g;
+ capsule(female?.265:.29,.58,suit,torso,[0,0,0]);
+ mesh(new THREE.SphereGeometry(.29,18,14),suit,torso,[0,.23,-.015],[1,.62,.78]);
+ mesh(new THREE.BoxGeometry(.57,.62,.24),dark,torso,[0,.02,-.13],[1,.95,.82]);
+ mesh(new THREE.BoxGeometry(.48,.42,.055),suit,torso,[0,.05,-.27],[1,1,.7]);
+ for(const x of [-.19,.19]){mesh(new THREE.BoxGeometry(.075,.56,.07),trim,torso,[x,.02,-.29]);mesh(new THREE.BoxGeometry(.16,.18,.09),fabric,torso,[x*.92,-.22,-.29]);}
+ mesh(new THREE.BoxGeometry(.52,.09,.31),dark,torso,[0,-.39,0]);
+ for(const x of [-.2,.2])mesh(new THREE.BoxGeometry(.13,.14,.12),metal,torso,[x,-.39,-.18]);
+ const legs=[],arms=[];
+ for(const x of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(x*.17,.48,0);g.add(leg);
+  capsule(.115,.43,fabric,leg,[0,-.22,0]);mesh(new THREE.SphereGeometry(.13,12,10),fabric,leg,[0,-.43,0],[1,.8,1]);
+  mesh(new THREE.BoxGeometry(.22,.18,.08),dark,leg,[0,-.39,-.105]);capsule(.105,.28,dark,leg,[0,-.58,-.015]);
+  mesh(new THREE.BoxGeometry(.24,.15,.37),dark,leg,[0,-.78,-.055]);mesh(new THREE.BoxGeometry(.245,.055,.36),trim,leg,[0,-.84,-.055]);legs.push(leg);
+  const arm=new THREE.Group();arm.position.set(x*.34,1.25,-.015);torso.add(arm);
+  capsule(.105,.34,suit,arm,[0,-.19,0]);mesh(new THREE.SphereGeometry(.115,12,10),suit,arm,[0,-.36,-.015]);
+  capsule(.085,.29,fabric,arm,[0,-.51,-.035]);mesh(new THREE.BoxGeometry(.2,.17,.19),dark,arm,[0,-.68,-.055]);
+  mesh(new THREE.BoxGeometry(.22,.12,.19),trim,arm,[0,-.11,-.01]);arms.push(arm);
+ }
+ mesh(new THREE.CylinderGeometry(.105,.12,.18,16),skin,g,[0,1.49,0]);
+ const head=new THREE.Group();head.position.set(0,1.72,-.015);g.add(head);
+ mesh(new THREE.SphereGeometry(.235,24,20),skin,head,[0,0,0],[.91,1.14,.88]);
+ for(const x of [-.22,.22])mesh(new THREE.SphereGeometry(.07,12,10),skin,head,[x,-.015,0],[.55,.9,.6]);
+ mesh(new THREE.ConeGeometry(.052,.13,10),skin,head,[0,-.04,-.205],[.8,1,.8]).rotation.x=-.32;
+ for(const x of [-.09,.09]){mesh(new THREE.SphereGeometry(.026,10,8),material(0x201a19),head,[x,.025,-.205],[1,.8,.7]);mesh(new THREE.BoxGeometry(.075,.025,.025),hair,head,[x,.085,-.205]);}
+ mesh(new THREE.SphereGeometry(.24,18,12),hair,head,[0,.14,.015],[1,.52,.94]);
+ if(female){mesh(new THREE.SphereGeometry(.24,16,12),hair,head,[0,-.12,.1],[1,.8,1.1]);for(const x of [-.2,.2])capsule(.055,.32,hair,head,[x,-.16,.08]);}else{for(let i=0;i<4;i++)mesh(new THREE.ConeGeometry(.065,.17,7),hair,head,[(i-1.5)*.1,.24,.01]);}
+ const headset=material(0x18242b);for(const x of [-1,1]){mesh(new THREE.SphereGeometry(.075,12,10),headset,head,[x*.225,0,.005]);mesh(new THREE.BoxGeometry(.06,.035,.12),metal,head,[x*.24,-.02,-.02]);}
+ mesh(new THREE.BoxGeometry(.38,.52,.2),dark,g,[0,1.02,.27]);mesh(new THREE.BoxGeometry(.28,.1,.22),trim,g,[0,1.2,.28]);
+ const weapon=makeWeaponVisual();torso.add(weapon);weapon.position.set(0,-.08,-.42);weapon.rotation.x=-.04;
+ arms[0].rotation.x=.98;arms[1].rotation.x=1.1;arms[0].rotation.z=.16;arms[1].rotation.z=-.16;
+ g.userData.rig={torso,head,arms,legs,weapon,phase:Math.random()*6.28,gender};return g;
 }
 function animateCharacter(model,dt,moving,firing=false){
  const rig=model?.userData?.rig;if(!rig||model.userData.emoteTimer>0)return;
@@ -220,7 +233,7 @@ let lastRenderAt=0;const mobileFrameInterval=matchMedia('(pointer: coarse)').mat
  const wall=deployedWalls[i];
  if(!wall.landed){wall.mesh.position.y=Math.max(1.35,wall.mesh.position.y-24*dt);if(wall.mesh.position.y<=1.35){wall.landed=true;wall.mesh.position.y=1.35;toast('DEFENSE WALL DEPLOYED');}}
  else{wall.life-=dt;if(wall.life<=0){scene.remove(wall.mesh);deployedWalls.splice(i,1);}}
- }aim();const move=moveVector();if(move.lengthSq()>.001){const speed=7*((playerProfile.passiveSkills||[]).includes('swift')?1.12:1)*(sprintHeld&&!crouched&&!prone?1.55:1);movePlayerBy(move.x*speed*dt,move.z*speed*dt);player.rotation.y=Math.atan2(-move.x,-move.z);}animateCharacter(player,dt,move.lengthSq()>.001,fireHeld);player.position.x=THREE.MathUtils.clamp(player.position.x,-50,50);player.position.z=THREE.MathUtils.clamp(player.position.z,-50,50);if(fireHeld)shoot();updateBots(dt);updateEmotes();if(jumpVelocity!==0||player.position.y>0){jumpVelocity-=18*dt;player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);if(player.position.y===0)jumpVelocity=0;}updateLoot();updateBullets(dt);updatePickups();updateZone(dt);cameraFollow(dt);if(bots.every(b=>!b.alive))finish(true);if(performance.now()-toastAt>1500)ui.toast.textContent='';}else if(player)cameraFollow(dt);renderer.render(scene,camera);}
+ }aim();const move=moveVector();if(move.lengthSq()>.001){const speed=7*((playerProfile.passiveSkills||[]).includes('swift')?1.12:1)*(sprintHeld&&!crouched&&!prone?1.55:1);movePlayerBy(move.x*speed*dt,move.z*speed*dt);}player.rotation.y=cameraYaw;animateCharacter(player,dt,move.lengthSq()>.001,fireHeld);player.position.x=THREE.MathUtils.clamp(player.position.x,-50,50);player.position.z=THREE.MathUtils.clamp(player.position.z,-50,50);if(fireHeld)shoot();updateBots(dt);updateEmotes();if(jumpVelocity!==0||player.position.y>0){jumpVelocity-=18*dt;player.position.y=Math.max(0,player.position.y+jumpVelocity*dt);if(player.position.y===0)jumpVelocity=0;}updateLoot();updateBullets(dt);updatePickups();updateZone(dt);cameraFollow(dt);if(bots.every(b=>!b.alive))finish(true);if(performance.now()-toastAt>1500)ui.toast.textContent='';}else if(player)cameraFollow(dt);renderer.render(scene,camera);}
 
 // Local prototype profile and meta-game menus. Live multi-device accounts need a backend.
 const profileKey='glowRoyaleProfileV1';
