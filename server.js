@@ -1,8 +1,10 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { attachLanMultiplayer } from './lan-server.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, 'dist');
@@ -28,6 +30,12 @@ const mime = {
 const server = createServer(async (req, res) => {
   try {
     let pathname = decodeURIComponent(new URL(req.url || '/', 'http://localhost').pathname);
+    if (pathname === '/api/lan-info') {
+      const addresses = [...new Set(Object.values(networkInterfaces()).flat().filter(item => item && item.family === 'IPv4' && !item.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/.test(item.address)).map(item => item.address))];
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      res.end(JSON.stringify({ addresses, port }));
+      return;
+    }
     if (pathname === '/') pathname = '/index.html';
     const requested = path.resolve(dist, '.' + pathname);
     if (requested !== path.join(dist, 'index.html') && !requested.startsWith(dist + path.sep)) {
@@ -53,4 +61,5 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(port, host, () => console.log(`[Glow Royale] Online on ${host}:${port}`));
+attachLanMultiplayer(server);
+server.listen(port, host, () => console.log(`[Glow Royale] Online on ${host}:${port} (LAN multiplayer at /ws)`));

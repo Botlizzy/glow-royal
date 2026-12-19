@@ -220,3 +220,83 @@
 .hud-editor-toolbar{position:absolute;z-index:100;top:62px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #ffe08a;border-radius:10px;background:#061321f2;color:#fff0c1;font:800 9px Orbitron;box-shadow:0 5px 20px #000a}
 .hud-editor-toolbar.hidden{display:none}.hud-editor-toolbar input{width:95px;accent-color:#54f4ef}.hud-editor-toolbar button{border:1px solid #54f4ef;border-radius:6px;background:#12344a;color:white;padding:7px 10px;font:800 9px Orbitron}
 @media(max-width:600px){.hud-editor-toolbar{top:55px;gap:5px;padding:5px 7px}.hud-editor-toolbar input{width:65px}.hud-editor-toolbar button{padding:6px 7px}}
+
+/* Battle lobby command deck: hero-first hierarchy, clear deployment CTA, compact navigation. */
+#overlay>.lobby-panel{
+  background:radial-gradient(ellipse at 47% 42%,rgba(34,116,137,.2),transparent 44%),linear-gradient(145deg,rgba(7,17,33,.985),rgba(4,9,20,.985));
+  border-color:#8cebf077;box-shadow:0 22px 80px #000d,0 0 44px #19d9e51c,inset 0 1px #ffffff0c;
+}
+.lobby-header{border-bottom-color:#a7d2dc29;padding:2px 8px 9px}
+.lobby-header .eyebrow{margin-right:auto;color:#a7c0d1;font-size:9px;letter-spacing:2px}
+.lobby-header h1{margin:0 14px 0 0;font-size:clamp(19px,2.7vw,32px);letter-spacing:1px}
+.lobby-online{padding:7px 10px;border:1px solid #6fe5b744;border-radius:5px;background:#0d352b88;font-size:9px}
+.lobby-layout{grid-template-columns:minmax(145px,.64fr) minmax(340px,2fr) minmax(145px,.64fr);gap:clamp(8px,1.15vw,16px);padding:10px 0 7px}
+.lobby-side{gap:5px;padding:3px;scrollbar-width:thin;scrollbar-color:#4b8091 transparent}
+.lobby-side-title{padding:5px 8px 7px;color:#9ab4c6;font-size:9px;letter-spacing:2.2px}
+.lobby-side-card{position:relative;min-height:39px;padding:8px 9px 7px 12px;border:1px solid #89b6c52b;border-left:2px solid #58d8dc88;border-radius:4px;background:linear-gradient(100deg,#14263ad9,#0a1525c9);font-size:9px;letter-spacing:.25px;transition:background .15s,border-color .15s,transform .15s}
+.lobby-side-card:hover{background:linear-gradient(100deg,#1a3b4b,#101b2b);border-color:#6ce9ed88;transform:translateX(2px)}
+.lobby-side-card small{margin-top:3px;color:#91a8b9;font-size:10px;letter-spacing:0}
+.lobby-play{position:relative;min-height:58px;margin:3px 0 5px;border:1px solid #fff5;border-radius:5px;background:linear-gradient(105deg,#ffd767,#ff9f38 62%,#ff7646);color:#201307;font-size:clamp(14px,1.45vw,19px);letter-spacing:1.4px;box-shadow:0 0 0 1px #ffbd4b33,0 6px 22px #fa8e3460,inset 0 1px #fff8}
+.lobby-play:hover{filter:brightness(1.1);box-shadow:0 0 25px #ffad4b8c,inset 0 1px #fff8}
+.lobby-play b{font-size:21px}
+.lobby-side-note{padding:7px 4px;color:#8297a9;font-size:8px;letter-spacing:1.6px}
+.lobby-hero{grid-template-columns:minmax(0,1.35fr) minmax(135px,.78fr);padding:12px 15px 9px;background-image:linear-gradient(90deg,rgba(4,10,20,.2),rgba(4,10,20,.58)),url('../assets/art/lobby-city.png');background-position:center 58%;border-color:#8deef07d;border-radius:7px;box-shadow:inset 0 0 75px #020611b8,0 8px 28px #0008}
+.lobby-hero:before{background:radial-gradient(ellipse at 39% 77%,#54f4ef48,transparent 53%),linear-gradient(90deg,transparent 45%,#050d1c66)}
+.lobby-hero .lobby-avatar{height:min(58vh,490px);min-height:245px;filter:drop-shadow(0 12px 24px #000d) drop-shadow(0 0 14px #4ae3df26)}
+.lobby-hero-label{left:15px;top:12px;z-index:1;color:#d4e7ef;font-size:9px}
+.lobby-hero-label b{color:#ffd36b;letter-spacing:1.6px}
+.lobby-hero .lobby-loadout{gap:9px;padding:13px 10px;border-left:1px solid #9ee9e642;background:linear-gradient(90deg,#06111c70,#071320a8)}
+.lobby-ready{border-radius:3px;color:#bafff5;background:#07313bcc;font-size:8px;letter-spacing:1.4px}
+.lobby-hero .lobby-loadout b{font-size:clamp(13px,1.5vw,20px);line-height:1.25}
+.lobby-hero .lobby-loadout small{font-size:9px;line-height:1.4;color:#b5d4dc}
+.lobby-hero .lobby-weapon-art{height:clamp(58px,10vh,92px);padding:5px 10px;border-radius:4px;background:linear-gradient(110deg,#081622df,#173042c9);border-color:#8debf044}
+.lobby-profile{justify-content:space-between;gap:clamp(7px,1.4vw,19px);margin:0;padding:10px 12px 5px;border:1px solid #84c7d02e;border-radius:5px;background:linear-gradient(90deg,#0d1b2c,#101b2b 55%,#0a1725);color:#c4d5e0;font-size:clamp(9px,.85vw,11px);letter-spacing:.45px}
+.lobby-profile>span{white-space:nowrap}
+.lobby-profile>span:first-child{color:#fff;font-size:11px}
+.lobby-profile>span:nth-child(2){color:#96adbf}
+.lobby-profile>span:nth-child(n+4){padding-left:10px;border-left:1px solid #ffffff1d}
+.lobby-profile>span:nth-child(n+4) b{margin-left:3px;color:#ffd36b;font-size:12px}
+.lobby-profile .copy-uid{border-radius:3px;font-size:8px}
+@media(max-width:760px){
+  #overlay>.lobby-panel{padding:8px}
+  .lobby-layout{grid-template-columns:minmax(100px,.67fr) minmax(160px,1.25fr) minmax(108px,.72fr);gap:4px;padding:7px 0 5px}
+  .lobby-side{gap:4px}
+  .lobby-side-title{padding:4px 5px;font-size:8px;letter-spacing:1.4px}
+  .lobby-side-card{min-height:34px;padding:6px 5px 5px 7px;font-size:8px}
+  .lobby-side-card small{font-size:8px;line-height:1.1}
+  .lobby-play{min-height:48px;font-size:12px}
+  .lobby-play b{font-size:17px}
+  .lobby-hero{grid-template-columns:1fr;min-width:0;padding:5px}
+  .lobby-hero .lobby-avatar{height:44vh;min-height:170px}
+  .lobby-hero-label{left:7px;top:8px;font-size:7px}
+  .lobby-hero .lobby-loadout{right:5px;bottom:5px;max-width:48%;gap:5px;padding:6px;background:#061321e8;border:1px solid #54f4ef55;border-radius:4px}
+  .lobby-hero .lobby-loadout b{font-size:11px}
+  .lobby-hero .lobby-loadout small{font-size:8px}
+  .lobby-hero .lobby-weapon-art{height:40px}
+  .lobby-profile{gap:6px;padding:7px 5px;font-size:8px}
+  .lobby-profile>span:first-child{font-size:9px}
+  .lobby-profile>span:nth-child(n+4){padding-left:5px}
+  .lobby-profile>span:nth-child(n+4) b{font-size:10px}
+}
+@media(max-height:520px){
+  .lobby-layout{padding:5px 0 3px}
+  .lobby-side-card{min-height:32px;padding-top:4px;padding-bottom:4px}
+  .lobby-play{min-height:43px}
+  .lobby-hero .lobby-avatar{height:54vh;min-height:145px}
+  .lobby-hero .lobby-loadout{gap:5px;padding:7px}
+  .lobby-hero .lobby-weapon-art{height:52px}
+  .lobby-profile{padding-top:5px;padding-bottom:3px}
+}
+@media(max-width:520px){
+  .lobby-header .eyebrow{font-size:7px;letter-spacing:1px}
+  .lobby-header h1{font-size:18px}
+  .lobby-online{padding:5px 6px;font-size:7px}
+  .lobby-profile{justify-content:center;flex-wrap:wrap}
+}
+
+
+/* LAN Wi-Fi room panel */
+.lan-panel{max-width:660px;text-align:left}.lan-panel>h1{text-align:left!important}.lan-panel>.intro{text-align:left!important;line-height:1.4}.lan-host-card{display:flex;flex-direction:column;gap:7px;padding:13px;margin:14px 0;border:1px solid #7ce8ee66;border-radius:9px;background:linear-gradient(120deg,#102d40,#0a1728);text-align:left}.lan-host-card small{font:800 9px Orbitron;letter-spacing:1px;color:#9ab5c9}.lan-host-card b{color:#7ffcff;font:800 13px Orbitron;overflow-wrap:anywhere}.lan-host-card span{font-size:12px;color:#b2c4d2;line-height:1.4}.lan-host-card code{color:#ffe39a}.lan-actions{display:grid;grid-template-columns:1fr;gap:10px}.lan-actions .primary,.lan-actions .secondary{width:100%;min-width:0;margin:0}.lan-join-row{display:flex;gap:8px}.lan-join-row input{flex:1;min-width:0;padding:12px;background:#071426;border:1px solid #54f4ef66;border-radius:6px;color:#fff;font:800 14px Orbitron;letter-spacing:2px}.lan-join-row button{min-width:145px;margin:0}.lan-status{min-height:20px;color:#9ffaff;font:700 11px Orbitron;line-height:1.5}.lan-room-view{padding:12px;margin:10px 0;border:1px solid #54f4ef70;border-radius:10px;background:#071526dd}.lan-room-heading{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px;border-bottom:1px solid #ffffff1c;font:800 10px Orbitron;color:#a9c1d1}.lan-room-heading b{color:#ffd36b;font-size:18px;letter-spacing:3px}.lan-player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px 0}.lan-player-row{padding:8px;border:1px solid #ffffff1b;border-radius:6px;background:#14243a;color:#ecfaff;font:700 11px Orbitron;overflow-wrap:anywhere}.lan-room-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.lan-room-actions button{min-width:0;margin:0;padding:12px 16px}.lan-room-actions button:disabled{opacity:.45;cursor:not-allowed}.lan-panel>.hint{line-height:1.45}.lan-lobby-card{border-left-color:#65e3d1}
+@media(max-width:600px){.lan-panel{padding:23px 15px}.lan-join-row{flex-direction:column}.lan-join-row button{width:100%}.lan-player-list{grid-template-columns:1fr 1fr}.lan-room-actions button{flex:1}.lan-host-card b{font-size:11px}}
+
+#lobby-avatar{isolation:isolate}#lobby-avatar canvas.lobby-avatar-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}#lobby-avatar .avatar-label{z-index:1}
