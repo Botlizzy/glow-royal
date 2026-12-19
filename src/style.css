@@ -17,3 +17,11 @@
 .skill-section{margin:14px 0}.skill-section h3{color:#54f4ef;font-size:12px;letter-spacing:1.5px;margin:12px 0}
 .skill-choice{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;padding:11px 13px;margin:6px 0;border:1px solid #344a65;border-radius:9px;background:#101c30;color:#edf7ff}
 .skill-choice small{color:#a7bdd2}.skill-choice.selected{border-color:#54f4ef;background:#123344;box-shadow:inset 3px 0 #54f4ef}
+
+
+/* Glow Royale CC0 art pack: character portraits and weapon previews */
+.lobby-avatar{background-image:url('../assets/art/operator-female.png');background-size:contain;background-position:center bottom;background-repeat:no-repeat;min-height:170px;}
+.lobby-avatar:before{content:'';display:none;}
+.weapon-art{height:94px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px;background:radial-gradient(ellipse at 50% 65%,#2c607a99,#091525 72%);border:1px solid #54f4ef30;}
+.weapon-art img{display:block;width:100%;height:100%;object-fit:contain;padding:5px;filter:drop-shadow(0 5px 10px #0009);}
+.skin-art img{padding:2px;}
