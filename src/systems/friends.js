@@ -140,7 +140,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
       const add = document.createElement('button'); add.className = 'primary'; add.textContent = 'SEND FRIEND REQUEST';
       add.onclick = async () => {
         add.disabled = true;
-        try { await call('glow_send_friend_request', { p_receiver_uid: player.player_uid }); const target = await supabase.from('glow_profiles').select('id').eq('player_uid', player.player_uid).maybeSingle(); if (!target.error && target.data?.id) await broadcastUser(target.data.id, 'friend_request', { playerUid }); result.textContent = 'Friend request sent to ' + player.player_name + '.'; }
+        try { await call('glow_send_friend_request', { p_receiver_uid: player.player_uid }); if (player.friend_user_id) await broadcastUser(player.friend_user_id, 'friend_request', { playerUid }); result.textContent = 'Friend request sent to ' + player.player_name + '.'; }
         catch (error) { result.textContent = error.message || 'Could not send request.'; add.disabled = false; }
       };
       result.append(label, add);
