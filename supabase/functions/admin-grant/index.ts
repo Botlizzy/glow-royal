@@ -13,16 +13,13 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
  try{
-  const authHeader=req.headers.get("Authorization")||"";
-  const accessToken=authHeader.match(/^Bearer\s+(.+)$/i)?.[1]||"";
-  if(!accessToken)return reply({error:"Player session required. Register or reconnect your player first."},401);
   const url=Deno.env.get("SUPABASE_URL")||"";
   const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default||"";
   if(!url||!serviceKey)return reply({error:"Server database credentials are unavailable."},503);
   const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:authData,error:authError}=await admin.auth.getUser(accessToken);
-  if(authError||!authData.user)return reply({error:"Player session is invalid. Reconnect and try again."},401);
-  const userId=authData.user.id,body=await req.json(),action=String(body.action||"grant");
+  // Admin-console authentication is handled by the password-verified HMAC session below.
+  // Do not require a player login: Supabase invoke sends the public anon JWT when no player is signed in.
+  const userId="glow-admin-console",body=await req.json(),action=String(body.action||"grant");
   const bootstrapPassword=Deno.env.get("GLOW_ADMIN_PASSWORD")||"";
   const {data:saved,error:readError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).maybeSingle();
   if(readError)return reply({error:"Could not read admin credentials."},500);
