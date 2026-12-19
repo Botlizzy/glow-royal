@@ -175,3 +175,5 @@
 .reticle-arm.right{right:-4px;top:50%;transform:translateY(-50%)}
 #crosshair:after{content:'';position:absolute;inset:-5px;border:1px solid #ffffff45;border-radius:50%}
 #crosshair .reload-progress{position:absolute;inset:-9px;border-radius:50%;pointer-events:none}
+
+#crosshair{top:50%}
