@@ -451,7 +451,8 @@ async function initializeFriends(){
   const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(!session?.user?.id)return;
   onlineDuelUserId=session.user.id;
   friendsSystem=createFriendsSystem({supabase,userId:session.user.id,playerUid:playerProfile.uid,playerName:playerProfile.name,
-   onDuelReady:({channel})=>{onlineDuelChannel=channel;lan.id=session.user.id;lan.sequence=0;lan.lastPoseAt=0;},\n   onDuelLeft:()=>{onlineDuelChannel=null;lan.active=false;lan.id=null;for(const remote of lan.remotePlayers.values())scene.remove(remote.group);lan.remotePlayers.clear();},
+   onDuelReady:({channel})=>{onlineDuelChannel=channel;lan.id=session.user.id;lan.sequence=0;lan.lastPoseAt=0;},
+   onDuelLeft:()=>{onlineDuelChannel=null;lan.active=false;lan.id=null;for(const remote of lan.remotePlayers.values())scene.remove(remote.group);lan.remotePlayers.clear();},
    onStartMatch:({host})=>{duelSpawnSide=host?'host':'guest';matchPlaylist='duel';lan.active=true;startGame();toast('PRIVATE 1V1 — FIGHT!');},
    onGameMessage:handleOnlineDuelMessage
   });
