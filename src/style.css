@@ -177,3 +177,30 @@
 #crosshair .reload-progress{position:absolute;inset:-9px;border-radius:50%;pointer-events:none}
 
 #crosshair{top:50%}
+
+/* Playlist and rank progression */
+.mode-select-panel{max-width:900px}
+.queue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.queue-card{border:1px solid #34445e;background:linear-gradient(155deg,#17263c,#0c1425);border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.queue-icon{font-size:28px;color:#55e7e5}
+.queue-card h2{font-size:15px;letter-spacing:1px;margin:3px 0}
+.queue-card p{font-size:12px;color:#9eacc0;min-height:34px;margin:0}
+.queue-card>small{color:#f1c76b;font-weight:800;letter-spacing:.6px}
+.queue-actions{display:flex;gap:7px;margin:7px 0}
+.queue-actions button{flex:1;min-width:0;padding:10px 7px;font-size:11px}
+.lobby-rank-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.rank-mini{border:1px solid #34445e;background:#111c30;border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.rank-mini span{font-size:9px;color:#9eacc0;letter-spacing:.5px}
+.rank-mini b{font-size:13px;color:#f4c96c}
+.rank-mini small{font-size:10px;color:#c4d0df}
+.match-result-panel{max-width:520px}
+.match-rank-result{margin:16px 0;padding:16px;border:1px solid #3e5571;border-radius:14px;background:linear-gradient(145deg,#16263e,#0b1424);text-align:left}
+.rank-result-kicker{font-size:10px;letter-spacing:1px;color:#a7b9cc}
+.rank-result-main{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.rank-result-main b{font-size:24px;color:#f1c66b}
+.rank-result-main strong{font-size:22px;color:#64e4c0}
+.rank-result-points{font-size:12px;letter-spacing:1px;color:#d9e6f5}
+.rank-progress{height:7px;background:#27364b;border-radius:9px;overflow:hidden;margin:12px 0 7px}
+.rank-progress i{display:block;height:100%;background:linear-gradient(90deg,#44c9d7,#f0c66d);border-radius:9px}
+.match-rank-result>small{font-size:10px;color:#9eacc0}
+@media(max-width:680px){.queue-grid{grid-template-columns:1fr}.queue-card{padding:12px}.queue-card p{min-height:0}.queue-actions{margin:2px 0}.lobby-rank-strip{gap:5px}.rank-mini{padding:7px}.rank-mini span{font-size:8px}.rank-mini b{font-size:11px}}
