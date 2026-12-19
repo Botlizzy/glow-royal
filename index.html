@@ -5,7 +5,14 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./src/style.css">
 
 </head><body><main id="game">
-<div id="loading"><div class="logo">GLOW <span>ROYALE</span></div><p>Preparing the arena…</p><div class="loading-track"><i></i></div><small>INITIALIZING BATTLE SYSTEMS</small></div>
+<div id="loading" role="status" aria-live="polite">
+ <div class="loading-emblem"><span class="loading-orbit orbit-one"></span><span class="loading-orbit orbit-two"></span><span class="loading-core">G</span></div>
+ <div class="loading-brand">GLOW <span>ROYALE</span></div>
+ <p class="loading-tagline">ENTER THE FRONTIER</p>
+ <div class="loading-track"><i></i></div>
+ <small class="loading-status">PREPARING YOUR BATTLEFIELD</small>
+ <div class="loading-credit"><span>✦</span> MADE WITH LOVE BY <b>ELIZZY</b> <span>✦</span></div>
+</div>
 <div id="rotate-screen" class="rotate-screen hidden"><div class="rotate-icon">↻</div><h2>ROTATE YOUR DEVICE</h2><p>Glow Royale is designed for landscape play.</p></div>
 <section id="identity-screen" class="overlay hidden"><div class="panel identity-panel"><div class="eyebrow">NEW PLAYER REGISTRATION</div><h1>WELCOME TO <span>GLOW ROYALE</span></h1><p class="intro">Choose your player name. We'll generate your unique player ID automatically.</p><form id="identity-form" class="identity-form"><label for="identity-name">PLAYER NAME</label><input id="identity-name" name="playerName" minlength="3" maxlength="16" pattern="[A-Za-z0-9_ ]{3,16}" autocomplete="nickname" placeholder="Enter a name (3–16 characters)" required><button id="identity-submit" class="primary" type="submit">CREATE PLAYER ID →</button></form><p id="identity-status" class="identity-status" role="status" aria-live="polite"></p><p class="hint">Your player account and UID are registered securely in Glow Royale's online database.</p></div></section>
 <div id="hud" class="hidden">
