@@ -48,3 +48,19 @@
 .skin-art img{padding:2px;}
 
 .lobby-showcase{background-image:linear-gradient(90deg,rgba(4,10,22,.88),rgba(5,12,25,.36)),url('../assets/art/lobby-city.png');background-size:cover;background-position:center;}
+
+/* Clear, spacious battle lobby and visible operator showcase */
+#overlay{align-items:center;padding:10px}
+#overlay>.panel{width:min(1080px,97vw);max-height:95vh;overflow-y:auto;overscroll-behavior:contain;padding:clamp(14px,2.5vw,28px)}
+#overlay>.panel .intro{max-width:680px}
+.lobby-showcase{min-height:220px;display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,54px);padding:14px 24px;margin:16px 0 10px;border:1px solid #54f4ef66;border-radius:14px;background-image:linear-gradient(90deg,rgba(4,10,22,.88),rgba(5,12,25,.35)),url('../assets/art/lobby-city.png');background-size:cover;background-position:center 58%;box-shadow:inset 0 0 50px #03091499}
+.lobby-avatar{flex:0 0 clamp(130px,19vw,210px);width:clamp(130px,19vw,210px);height:205px;min-height:205px;background-size:contain;background-position:center bottom;filter:drop-shadow(0 8px 18px #000c)}
+.lobby-loadout{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;text-shadow:0 2px 8px #000}
+.lobby-loadout b{font:700 clamp(17px,2.5vw,25px) Orbitron;color:#fff}
+.lobby-loadout small{font:700 11px Orbitron;letter-spacing:1px;color:#9ffcff}
+#overlay .menu-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#overlay .menu-card{min-height:58px}
+#overlay .profile-strip{padding:10px 8px;border-top:1px solid #54f4ef30}
+@media(max-width:720px){#overlay .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lobby-showcase{min-height:170px;padding:8px 12px}.lobby-avatar{height:155px;min-height:155px}.lobby-loadout small{font-size:9px}}
+/* Defense Wall drops from above and lands as a solid, temporary cover */
+.defense-wall-btn{font-weight:900;letter-spacing:.5px;box-shadow:0 0 18px #54f4ef28}
