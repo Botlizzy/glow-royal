@@ -132,7 +132,7 @@ function deployDefenseWall(){
  const foot=new THREE.Mesh(new THREE.BoxGeometry(4.55,.18,.7),frameMat);foot.position.y=-1.31;group.add(foot);
  const impact=new THREE.Mesh(new THREE.TorusGeometry(1.7,.055,8,36),new THREE.MeshBasicMaterial({color}));impact.rotation.x=-Math.PI/2;impact.position.y=-1.2;impact.scale.set(1.25,.35,1);group.add(impact);
  group.position.set(pos.x,8.8,pos.z);group.rotation.y=player.rotation.y;scene.add(group);
- deployedWalls.push({mesh:group,x:pos.x,z:pos.z,hw:2.28,hd:.55,life:999999,landed:false,rotation:player.rotation.y});
+ deployedWalls.push({mesh:group,x:pos.x,z:pos.z,hw:2.28,hd:.55,life:Infinity,landed:false,rotation:player.rotation.y});
  wallCooldown=0;toast('DEFENSE WALL INCOMING!');
 }
 function togglePause(){if(!running||ended)return;paused=!paused;ui.pause.classList.toggle('hidden',!paused);clock.getDelta();}
