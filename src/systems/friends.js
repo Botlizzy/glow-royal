@@ -64,7 +64,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     const code = $('friends-duel-code'); if (code) code.textContent = roomKey.slice(0, 8).toUpperCase();
     const label = $('friends-duel-status'); if (label) label.textContent = 'Waiting for your friend…';
   };
-  const refresh = async () => {
+  const leaveDuel = async () => {\n    if (duelChannel) await supabase.removeChannel(duelChannel);\n    duelChannel = null; duelRoomKey = ''; isHost = false; $('friends-duel-room')?.classList.add('hidden');\n  };\n\n  const refresh = async () => {
     try {
       const [friendRows, requests, invites] = await Promise.all([
         call('glow_list_friends'), call('glow_list_pending_friend_requests'), call('glow_list_pending_lobby_invites')
@@ -167,7 +167,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
 
   return {
     refresh,
-    getDuelChannel: () => duelChannel,
+    getDuelChannel: () => duelChannel,\n    leaveDuel,
     sendGame: payload => duelChannel?.send({ type: 'broadcast', event: 'game', payload: { ...payload, id: userId, name: playerName } }),
     setGameHandler: handler => { onGameMessage = handler; },
     close: async () => { if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
