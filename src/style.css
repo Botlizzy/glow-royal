@@ -64,3 +64,5 @@
 @media(max-width:720px){#overlay .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lobby-showcase{min-height:170px;padding:8px 12px}.lobby-avatar{height:155px;min-height:155px}.lobby-loadout small{font-size:9px}}
 /* Defense Wall drops from above and lands as a solid, temporary cover */
 .defense-wall-btn{font-weight:900;letter-spacing:.5px;box-shadow:0 0 18px #54f4ef28}
+
+.hud-token-wallet{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #54f4ef66;border-radius:8px;background:#071b2be8;color:#a8faff;font:700 10px Orbitron;white-space:nowrap}.hud-token-wallet b{color:#ffd36b;font-size:13px}.sensitivity-scopes{grid-template-columns:repeat(3,minmax(0,1fr))}.sensitivity-scale{display:flex;justify-content:space-between;color:#7f9bb5;font:10px Orbitron;margin-top:4px}#quit-btn{border-color:#ff8a65;color:#ffe3d9}@media(max-width:700px){.hud-token-wallet{padding:5px 7px;font-size:8px}.hud-token-wallet b{font-size:11px}}
