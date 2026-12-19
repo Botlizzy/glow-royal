@@ -177,6 +177,14 @@
 #crosshair .reload-progress{position:absolute;inset:-9px;border-radius:50%;pointer-events:none}
 
 #crosshair{top:50%}
+#hud.hud-edit-mode #crosshair{pointer-events:auto;touch-action:none;cursor:grab}
+#hud.hud-edit-mode #crosshair *{pointer-events:none}
+#shoot-btn{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:visible}
+#shoot-btn .bullet-icon{position:relative;display:block;width:17px;height:39px;transform:rotate(38deg);border-radius:5px 5px 3px 3px;background:linear-gradient(90deg,#687b8d 0%,#f4f8ff 22%,#a9bdcf 52%,#53687c 100%);border:1px solid #dcecff;box-shadow:inset 0 0 4px #fff8,0 3px 8px #0009}
+#shoot-btn .bullet-icon:before{content:'';position:absolute;left:-1px;top:-10px;width:17px;height:14px;border-radius:100% 100% 25% 25%;background:linear-gradient(90deg,#71869a,#fff2b4 42%,#b68a43);border:1px solid #f4df9e;border-bottom:0}
+#shoot-btn .bullet-icon:after{content:'';position:absolute;left:-2px;bottom:3px;width:19px;height:5px;border-radius:2px;background:linear-gradient(90deg,#72502b,#f0c879,#80552a);border:1px solid #f6d99a}
+#shoot-btn .fire-label{font:800 8px Orbitron;letter-spacing:1px;color:#fff;text-shadow:0 1px 3px #000}
+#shoot-btn:active{filter:brightness(1.25);transform:scale(.96)}
 
 /* Playlist and rank progression */
 .mode-select-panel{max-width:900px}
