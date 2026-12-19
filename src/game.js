@@ -493,9 +493,9 @@ async function syncPendingPlayer(){
  try{
   let {data:{session},error}=await withTimeout(supabase.auth.getSession());if(error)throw error;
   if(!session){const result=await withTimeout(supabase.auth.signInAnonymously());if(result.error)throw result.error;session=result.data.session;}
-  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').update({player_name:playerProfile.name}).eq('id',session.user.id).select('player_uid,player_name').single());
+  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').update({player_name:playerProfile.name}).eq('id',session.user.id).select('player_uid,player_name,rankings').single());
   if(profileError)throw profileError;
-  playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;playerProfile.pendingSync=false;
+  playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;if(row.rankings&&typeof row.rankings==='object')playerProfile.rankings={lone:Number(row.rankings.lone)||0,clash:Number(row.rankings.clash)||0,royale:Number(row.rankings.royale)||0};playerProfile.pendingSync=false;
   const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single());
   if(walletError)throw walletError;
   playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
@@ -506,9 +506,9 @@ async function bootstrapPlayer(){
  try{
   const {data:{session},error}=await withTimeout(supabase.auth.getSession(),5000);if(error)throw error;
   if(!session){if(playerProfile.pendingSync){openIdentity();setIdentityStatus('Your saved player name is ready. Connect to register it and receive a permanent database ID.',true);if(navigator.onLine)syncPendingPlayer();return;}if(!playerProfile.uid)openIdentity();else{ui.overlay.classList.remove('hidden');}return;}
-  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').select('player_uid,player_name').eq('id',session.user.id).single(),8000);
+  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').select('player_uid,player_name,rankings').eq('id',session.user.id).single(),8000);
   if(profileError)throw profileError;
-  playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;playerProfile.pendingSync=false;
+  playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;if(row.rankings&&typeof row.rankings==='object')playerProfile.rankings={lone:Number(row.rankings.lone)||0,clash:Number(row.rankings.clash)||0,royale:Number(row.rankings.royale)||0};playerProfile.pendingSync=false;
   const {data:wallet}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single(),8000);
   if(wallet){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);}
   saveProfile();initializeFriends();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
@@ -521,9 +521,9 @@ $('identity-form').addEventListener('submit',async e=>{
  try{
   let {data:{session},error:authError}=await withTimeout(supabase.auth.getSession());if(authError)throw authError;
   if(!session){const result=await withTimeout(supabase.auth.signInAnonymously());if(result.error)throw result.error;session=result.data.session;}
-  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').update({player_name:name}).eq('id',session.user.id).select('player_uid,player_name').single());
+  const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').update({player_name:name}).eq('id',session.user.id).select('player_uid,player_name,rankings').single());
   if(profileError)throw profileError;
-  playerProfile.name=row.player_name;playerProfile.uid=row.player_uid;playerProfile.pendingSync=false;
+  playerProfile.name=row.player_name;playerProfile.uid=row.player_uid;if(row.rankings&&typeof row.rankings==='object')playerProfile.rankings={lone:Number(row.rankings.lone)||0,clash:Number(row.rankings.clash)||0,royale:Number(row.rankings.royale)||0};playerProfile.pendingSync=false;
   const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single());
   if(walletError)throw walletError;
   playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
