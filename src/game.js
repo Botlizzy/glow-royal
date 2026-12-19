@@ -204,7 +204,7 @@ async function syncPendingPlayer(){
 async function bootstrapPlayer(){
  try{
   const {data:{session},error}=await withTimeout(supabase.auth.getSession(),5000);if(error)throw error;
-  if(!session){if(playerProfile.pendingSync){openIdentity();setIdentityStatus('Offline guest saved. Connect to the internet to sync your permanent ID.');return;}if(!playerProfile.uid)openIdentity();else{ui.overlay.classList.remove('hidden');}return;}
+  if(!session){if(playerProfile.pendingSync){ui.overlay.classList.remove('hidden');$('identity-screen').classList.add('hidden');toast('GUEST PROFILE RESTORED — SYNCING WHEN ONLINE');if(navigator.onLine)syncPendingPlayer();return;}if(!playerProfile.uid)openIdentity();else{ui.overlay.classList.remove('hidden');}return;}
   const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').select('player_uid,player_name').eq('id',session.user.id).single(),8000);
   if(profileError)throw profileError;
   playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;playerProfile.pendingSync=false;
