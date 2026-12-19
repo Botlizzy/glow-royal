@@ -415,10 +415,30 @@ $('admin-password-form').addEventListener('submit',async e=>{
  }catch(error){resultEl.textContent=error.message||'Password change failed.';}
  finally{button.disabled=false;button.textContent='UPDATE ADMIN PASSWORD';}
 });
-function saveAimSettings(){localStorage.setItem('glowRoyaleSettingsV1',JSON.stringify({sensitivities:settings.sensitivities}));}
+
+const hudLayout={...(savedSettings.hudLayout||{})};let hudEditMode=false;
+function persistSettings(){localStorage.setItem('glowRoyaleSettingsV1',JSON.stringify({sensitivities:settings.sensitivities,hudLayout}));}
+function saveAimSettings(){persistSettings();}
+const hudTargets=['joystick','crosshair','sprint-btn','crouch-btn','jump-btn','prone-btn','weapon-prev','weapon-next','loot-btn','reload-btn','skill-btn','emote-battle-btn','shoot-btn','defense-wall-btn'];
+function applyHudLayout(){for(const id of hudTargets){const el=$(id),p=hudLayout[id];if(!el||!p||p.x===undefined)continue;el.style.position='fixed';el.style.left=(p.x*100)+'vw';el.style.top=(p.y*100)+'vh';el.style.right='auto';el.style.bottom='auto';el.style.transform='scale('+(p.scale||1)+')';el.style.transformOrigin='top left';el.style.zIndex='35';}}
+function setHudEditMode(enabled){hudEditMode=enabled;$('hud-edit-toggle').textContent=enabled?'FINISH HUD EDITING':'MOVE HUD BUTTONS';$('hud-edit-toggle').classList.toggle('active',enabled);$('hud-reset').classList.toggle('hidden',!enabled);$('hud-scale-wrap').classList.toggle('hidden',!enabled);ui.hud.classList.toggle('hud-edit-mode',enabled);if(enabled)toast('DRAG THE CONTROLS TO REPOSITION THEM');}
+function installHudEditor(){
+ for(const id of hudTargets){const el=$(id);if(!el)continue;el.addEventListener('pointerdown',e=>{
+  if(!hudEditMode)return;e.preventDefault();e.stopImmediatePropagation();const rect=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,l=rect.left,t=rect.top;el.setPointerCapture(e.pointerId);
+  const move=ev=>{if(ev.pointerId!==e.pointerId)return;const x=Math.max(0,Math.min(innerWidth-35,l+ev.clientX-sx)),y=Math.max(0,Math.min(innerHeight-35,t+ev.clientY-sy));el.style.position='fixed';el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='scale('+(hudLayout[id]?.scale||1)+')';};
+  const end=ev=>{if(ev.pointerId!==e.pointerId)return;el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);const r=el.getBoundingClientRect(),p=hudLayout[id]||{scale:1};hudLayout[id]={...p,x:Math.max(0,Math.min(1,r.left/innerWidth)),y:Math.max(0,Math.min(1,r.top/innerHeight))};persistSettings();};
+  el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ },true);}
+ $('hud-edit-toggle').onclick=()=>setHudEditMode(!hudEditMode);
+ $('hud-scale').addEventListener('input',e=>{const scale=Number(e.target.value)/100;$('hud-scale-value').textContent=scale.toFixed(2)+'×';for(const id of hudTargets){const el=$(id);if(!el)continue;const p=hudLayout[id]||{};p.scale=scale;hudLayout[id]=p;if(p.x!==undefined)el.style.transform='scale('+scale+')';}persistSettings();});
+ $('hud-reset').onclick=()=>{for(const id of hudTargets){const el=$(id);if(el){el.style.position='';el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';el.style.transform='';el.style.zIndex='';}}for(const k of Object.keys(hudLayout))delete hudLayout[k];persistSettings();$('hud-scale').value=100;$('hud-scale-value').textContent='1.00×';toast('HUD LAYOUT RESET');};
+ applyHudLayout();
+}
+
 function renderAimSettings(){const key=settings.scope,raw=Number(settings.sensitivities[key]),value=Math.max(0,Math.min(200,Number.isFinite(raw)?raw:100));$('sensitivity-range').value=value;$('sensitivity-value').textContent=value+'%';$('sensitivity-scope-label').textContent=(key==='free-look'?'FREE LOOK':key==='sniper'?'SNIPER SCOPE':key.toUpperCase())+' SENSITIVITY';document.querySelectorAll('[data-scope]').forEach(b=>b.classList.toggle('active',b.dataset.scope===key));}
-$('settings-open').onclick=()=>{renderAimSettings();openModal('settings-modal')};$('settings-pause-open').onclick=()=>{renderAimSettings();openModal('settings-modal')};
+$('settings-open').onclick=()=>{renderAimSettings();setHudEditMode(false);openModal('settings-modal')};$('settings-pause-open').onclick=()=>{renderAimSettings();setHudEditMode(false);openModal('settings-modal')};
 $('sensitivity-range').addEventListener('input',e=>{settings.sensitivities[settings.scope]=Number(e.target.value);$('sensitivity-value').textContent=e.target.value+'%';saveAimSettings();});
+installHudEditor();
 document.querySelectorAll('[data-scope]').forEach(b=>b.addEventListener('click',()=>{settings.scope=b.dataset.scope;renderAimSettings();saveAimSettings();toast(settings.scope.toUpperCase()+' SENSITIVITY');}));
 function renderVault(){const el=$('vault-items');el.innerHTML='';for(const item of outfitData){const owned=playerProfile.owned.includes(item.id),selected=playerProfile.equipped===item.id,card=document.createElement('div');card.className='vault-item'+(selected?' selected':'');card.innerHTML=`<div style="height:42px;background:linear-gradient(135deg,${item.color},#17233e);border-radius:5px;margin-bottom:9px"></div><b>${item.name}</b><p>${owned?'Owned':`${item.price} ${item.currency}`}</p><button>${selected?'EQUIPPED':owned?'EQUIP':'UNLOCK'}</button>`;card.querySelector('button').onclick=()=>{if(!owned){if(playerProfile[item.currency]<item.price){toast('NOT ENOUGH CURRENCY');return;}playerProfile[item.currency]-=item.price;playerProfile.owned.push(item.id);}playerProfile.equipped=item.id;saveProfile();renderVault();};el.append(card);}}
 const tasks=[{id:'visit',title:'Welcome, Runner',desc:'Open the arena menu.',reward:40,currency:'coins'},{id:'match',title:'First Drop',desc:'Complete one match.',reward:75,currency:'coins'},{id:'elims',title:'Bot Hunter',desc:'Eliminate 3 bots in a match.',reward:5,currency:'diamonds'}];
