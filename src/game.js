@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { supabase } from './supabase.js';
 const $=id=>document.getElementById(id);
+const adminSessionStorageKey='glowRoyaleAdminSessionV1';
+let adminSession=localStorage.getItem(adminSessionStorageKey)||'';
 const loadingStarted=performance.now();
 const ui={loading:$('loading'),hud:$('hud'),overlay:$('overlay'),end:$('end-screen'),pause:$('pause-screen'),start:$('start-btn'),again:$('again-btn'),pauseBtn:$('pause-btn'),resume:$('resume-btn'),quit:$('quit-btn'),hp:$('hp-bar'),hpText:$('hp-text'),shield:$('shield-bar'),shieldText:$('shield-text'),alive:$('alive'),zone:$('zone-label'),ammo:$('ammo'),toast:$('toast'),warning:$('zone-warning'),shoot:$('shoot-btn'),reload:$('reload-btn'),skill:$('skill-btn'),joystick:$('joystick'),stick:$('stick')};
 let scene,camera,renderer,clock,player,zoneRing,zoneWall,bots=[],pickups=[],bullets=[],solidWalls=[],deployedWalls=[],lootDrops=[];let wallCooldown=0;let crouched=false,prone=false,jumpVelocity=0,weaponSlot=0;let nearbyLoot=null;let activeEmotes=[];
@@ -201,6 +203,14 @@ async function bootstrapPlayer(){
   saveProfile();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
  }catch(error){console.warn('Account restore deferred:',error);if(playerProfile.name){ui.overlay.classList.remove('hidden');toast('OFFLINE MODE — ACCOUNT WILL SYNC WHEN ONLINE');}else openIdentity();}
 }
+async function refreshWallet(){
+ try{const {data:{session}}=await supabase.auth.getSession();if(!session)return;
+  const {data:wallet,error}=await supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single();
+  if(error||!wallet)return;
+  const changed=Number(wallet.coins)!==Number(playerProfile.coins)||Number(wallet.diamonds)!==Number(playerProfile.diamonds)||Number(wallet.tokens)!==Number(playerProfile.tokens);
+  if(changed){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);saveProfile();}
+ }catch(error){console.warn('Wallet refresh deferred:',error);}
+}
 $('identity-form').addEventListener('submit',async e=>{
  e.preventDefault();const field=$('identity-name'),name=field.value.trim();if(name.length<3||name.length>16){field.focus();return;}
  const submit=$('identity-submit');submit.disabled=true;submit.textContent='CONNECTING…';setIdentityStatus('Connecting to Glow Royale…');
@@ -242,7 +252,25 @@ const presetData=[{id:'balanced',name:'Balanced Assault',desc:'Pulse rifle • s
 const weaponSkinData=[{id:'standard',name:'Standard',price:0,color:0x54f4ef},{id:'havoc-x',name:'Havoc X',price:500,color:0xff315f},{id:'arctic',name:'Arctic Pulse',price:350,color:0x9cecff},{id:'solar',name:'Solar Flare',price:700,color:0xffa52f}];
 const wallSkinData=[{id:'standard',name:'Standard Barrier',price:0,color:0x39c8e8},{id:'havoc-x',name:'Havoc X',price:450,color:0xff315f},{id:'frost',name:'Frost Guard',price:300,color:0x9cecff},{id:'emerald',name:'Emerald Shield',price:550,color:0x43e08a}];
 function renderPresets(){const el=$('preset-list');el.innerHTML='';for(const p of presetData){const card=document.createElement('article');card.className='weapon-card';card.innerHTML=`<div class="weapon-art">▣</div><div class="weapon-info"><b>${p.name}</b><small>${p.desc}</small></div><button>EQUIP</button>`;card.querySelector('button').onclick=()=>{const map={balanced:'pulse',rusher:'viper',ranger:'longshot'},wid=map[p.id];if(!playerProfile.weapons.includes(wid)){const w=weaponData.find(x=>x.id===wid);if(playerProfile.coins<w.price){toast('BUY '+w.name+' FIRST');return;}playerProfile.coins-=w.price;playerProfile.weapons.push(wid);}playerProfile.equippedWeapon=wid;playerProfile.presets[p.id]=true;saveProfile();renderPresets();toast(p.name.toUpperCase()+' EQUIPPED');};el.append(card);}}
-function renderCosmetics(){for(const [target,list,ownedKey,equippedKey] of [['weapon-skin-list',weaponSkinData,'weaponSkins','equippedWeaponSkin'],['wall-skin-list',wallSkinData,'wallSkins','equippedWallSkin']]){const el=$(target);el.innerHTML='';for(const s of list){const owned=playerProfile[ownedKey].includes(s.id),active=playerProfile[equippedKey]===s.id,art=target==='wall-skin-list'?'./assets/art/defense-wall.png':({'havoc-x':'./assets/art/weapon-pulse.svg',arctic:'./assets/art/weapon-viper.svg',solar:'./assets/art/weapon-longshot.svg',standard:'./assets/art/weapon-pulse.svg'}[s.id]||'./assets/art/weapon-pulse.svg'),card=document.createElement('article');card.className='weapon-card';card.innerHTML=`<div class="weapon-art skin-art" style="color:#${s.color.toString(16).padStart(6,'0')}"><img src="${art}" alt="${s.name} preview" loading="lazy"></div><div class="weapon-info"><b>${s.name}</b><small>${owned?'OWNED':s.price+' COINS'}</small></div><button>${active?'EQUIPPED':owned?'EQUIP':'BUY'}</button>`;card.querySelector('button').onclick=()=>{if(!owned){if(playerProfile.coins<s.price){toast('NOT ENOUGH COINS');return;}playerProfile.coins-=s.price;playerProfile[ownedKey].push(s.id);}playerProfile[equippedKey]=s.id;saveProfile();renderCosmetics();toast(s.name.toUpperCase()+' EQUIPPED');};el.append(card);}}}
+function renderCosmetics(){
+ const artBySkin={'standard':'./assets/art/weapon-pulse.svg','havoc-x':'./assets/art/skin-havoc-x-rifle.png','arctic':'./assets/art/skin-arctic-pulse-smg.png','solar':'./assets/art/skin-solar-flare-dmr.png','frost':'./assets/art/skin-arctic-pulse-smg.png','emerald':'./assets/art/skin-havoc-x-rifle.png'};
+ for(const [target,list,ownedKey,equippedKey] of [['weapon-skin-list',weaponSkinData,'weaponSkins','equippedWeaponSkin'],['wall-skin-list',wallSkinData,'wallSkins','equippedWallSkin']]){
+  const el=$(target);el.innerHTML='';
+  for(const skin of list){
+   const owned=playerProfile[ownedKey].includes(skin.id),active=playerProfile[equippedKey]===skin.id;
+   const art=target==='wall-skin-list'?'./assets/art/defense-wall.png':(artBySkin[skin.id]||artBySkin.standard);
+   const card=document.createElement('article');card.className='weapon-card';
+   const preview=document.createElement('div');preview.className='weapon-art skin-art';
+   const img=document.createElement('img');img.src=art;img.alt=skin.name+' weapon skin preview';img.loading='eager';img.decoding='async';
+   img.addEventListener('error',()=>{img.remove();const fallback=document.createElement('div');fallback.className='weapon-art-fallback';fallback.textContent='PREVIEW UNAVAILABLE';preview.append(fallback);},{once:true});
+   preview.append(img);
+   const info=document.createElement('div');info.className='weapon-info';info.innerHTML='<b></b><small></small>';info.querySelector('b').textContent=skin.name;info.querySelector('small').textContent=owned?'OWNED':skin.price+' COINS';
+   const button=document.createElement('button');button.textContent=active?'EQUIPPED':owned?'EQUIP':'BUY';
+   button.addEventListener('click',()=>{if(!owned){if(playerProfile.coins<skin.price){toast('NOT ENOUGH COINS');return;}playerProfile.coins-=skin.price;playerProfile[ownedKey].push(skin.id);}playerProfile[equippedKey]=skin.id;saveProfile();renderCosmetics();toast(skin.name.toUpperCase()+' EQUIPPED');});
+   card.append(preview,info,button);el.append(card);
+  }
+ }
+}
 const emoteData=[{id:'wave',name:'Friendly Wave',kind:'GREETING',price:0,icon:'👋',duration:2.4,move:'wave'},{id:'highjump',name:'High Jump',kind:'CELEBRATION',price:180,icon:'⬆️',duration:2.1,move:'jump'},{id:'flag',name:'Victory Flag',kind:'FLAG',price:420,icon:'🚩',duration:4.2,move:'flag'},{id:'laugh',name:'Laughing Fit',kind:'REACTION',price:250,icon:'😂',duration:3.4,move:'laugh'},{id:'devil',name:'Devil Dance',kind:'DANCE',price:650,icon:'😈',duration:5.2,move:'dance'},{id:'backflip',name:'Backflip',kind:'ACROBATICS',price:800,icon:'🤸',duration:2.1,move:'flip'},{id:'pushup',name:'Push-up Challenge',kind:'FITNESS',price:500,icon:'💪',duration:5.5,move:'pushup'},{id:'immortal',name:'Immortal Pose',kind:'LEGENDARY',price:1100,icon:'⚡',duration:4.5,move:'pose'}];
 function renderEmotes(){const equipped=$('emote-equipped'),store=$('emote-store');if(!equipped||!store)return;equipped.innerHTML='';store.innerHTML='';for(let slot=0;slot<6;slot++){const id=playerProfile.equippedEmotes[slot],em=emoteData.find(x=>x.id===id),card=document.createElement('div');card.className='emote-slot';card.innerHTML=em?'<b>'+em.icon+' '+em.name+'</b><small>SLOT '+(slot+1)+'</small>':'<b>EMPTY SLOT</b><small>SLOT '+(slot+1)+'</small>';if(em){const remove=document.createElement('button');remove.textContent='REMOVE';remove.onclick=()=>{playerProfile.equippedEmotes.splice(slot,1);saveProfile();renderEmotes();};card.append(remove);}equipped.append(card);}
 for(const em of emoteData){const owned=playerProfile.ownedEmotes.includes(em.id),active=playerProfile.equippedEmotes.includes(em.id),card=document.createElement('article');card.className='weapon-card emote-card';card.innerHTML='<div class="emote-art">'+em.icon+'</div><div class="weapon-info"><b>'+em.name+'</b><small>'+em.kind+' • '+em.duration.toFixed(1)+' SEC</small><small>'+(owned?'OWNED':em.price+' COINS')+'</small></div><button>'+(active?'EQUIPPED':owned?'EQUIP':'BUY')+'</button>';card.querySelector('button').onclick=()=>{if(!owned){if(playerProfile.coins<em.price){toast('NOT ENOUGH COINS');return;}playerProfile.coins-=em.price;playerProfile.ownedEmotes.push(em.id);}if(!playerProfile.equippedEmotes.includes(em.id)){if(playerProfile.equippedEmotes.length>=6){toast('REMOVE AN EMOTE SLOT FIRST');saveProfile();renderEmotes();return;}playerProfile.equippedEmotes.push(em.id);}saveProfile();renderEmotes();toast(em.name.toUpperCase()+' EQUIPPED');};store.append(card);}}
@@ -253,7 +281,7 @@ if(kind==='wave'){rig.arms[1].rotation.x=-2.7;rig.arms[1].rotation.z=-.65+Math.s
 
 const weaponData=[{id:'pulse',name:'Pulse Rifle',type:'ASSAULT',price:0,damage:18,rate:1,mag:30,art:'./assets/art/weapon-pulse.svg'},{id:'viper',name:'Viper SMG',type:'SMG',price:350,damage:12,rate:1.25,mag:36,art:'./assets/art/weapon-viper.svg'},{id:'longshot',name:'Longshot DMR',type:'MARKSMAN',price:650,damage:38,rate:.72,mag:12,art:'./assets/art/weapon-longshot.svg'},{id:'titan',name:'Titan Shotgun',type:'SHOTGUN',price:900,damage:48,rate:.55,mag:8,art:'./assets/art/weapon-titan.svg'}];
 function weaponLevel(id){return playerProfile.weaponLevels[id]||{damage:0,rate:0,mag:0};}
-function renderWeapons(){const el=$('weapon-list');el.innerHTML='';for(const w of weaponData){const owned=playerProfile.weapons.includes(w.id),active=playerProfile.equippedWeapon===w.id,card=document.createElement('article');card.className='weapon-card';card.innerHTML=`<div class="weapon-art"><img src="${w.art}" alt="${w.name} weapon artwork" loading="lazy"></div><div class="weapon-info"><b>${w.name}</b><small>${w.type} • DAMAGE ${w.damage}</small><small>${owned?'OWNED':w.price+' COINS'}</small></div><button>${active?'EQUIPPED':owned?'EQUIP':'BUY'}</button>`;card.querySelector('button').onclick=()=>{if(!owned){if(playerProfile.coins<w.price){toast('NOT ENOUGH COINS');return;}playerProfile.coins-=w.price;playerProfile.weapons.push(w.id);}playerProfile.equippedWeapon=w.id;saveProfile();renderWeapons();toast(w.name.toUpperCase()+' EQUIPPED');};el.append(card);}}
+function renderWeapons(){const el=$('weapon-list');el.innerHTML='';for(const w of weaponData){const owned=playerProfile.weapons.includes(w.id),active=playerProfile.equippedWeapon===w.id,card=document.createElement('article');card.className='weapon-card';card.innerHTML=`<div class="weapon-art"><img src="${w.art}" alt="${w.name} weapon artwork" loading="lazy"></div><div class="weapon-info"><b>${w.name}</b><small>${w.type} • DAMAGE ${w.damage}</small><small>${owned?'OWNED':w.price+' COINS'}</small></div><button>${active?'EQUIPPED':owned?'EQUIP':'BUY'}</button>`;card.querySelector('button').onclick=()=>{if(!owned){if(playerProfile.coins<w.price){toast('NOT ENOUGH COINS');return;}playerProfile.coins-=w.price;playerProfile.weapons.push(w.id);}playerProfile.equippedWeapon=w.id;saveProfile();renderWeapons();toast(w.name.toUpperCase()+' EQUIPPED');};const image=card.querySelector('img');image.loading='eager';image.decoding='async';image.addEventListener('error',()=>{image.remove();const fallback=document.createElement('div');fallback.className='weapon-art-fallback';fallback.textContent='PREVIEW UNAVAILABLE';card.querySelector('.weapon-art').append(fallback);},{once:true});el.append(card);}}
 function renderUpgrades(){const el=$('upgrade-list');el.innerHTML='';const w=weaponData.find(x=>x.id===playerProfile.equippedWeapon)||weaponData[0],levels=weaponLevel(w.id);for(const stat of [{id:'damage',label:'DAMAGE',max:5},{id:'rate',label:'FIRE RATE',max:5},{id:'mag',label:'MAGAZINE',max:5}]){const level=levels[stat.id]||0,cost=150+level*125,card=document.createElement('article');card.className='weapon-card upgrade-card';card.innerHTML=`<div class="weapon-info"><b>${w.name} — ${stat.label}</b><small>LEVEL ${level}/${stat.max}</small><div class="upgrade-meter"><i style="width:${level/stat.max*100}%"></i></div></div><button ${level>=stat.max?'disabled':''}>${level>=stat.max?'MAX LEVEL':cost+' COINS'}</button>`;card.querySelector('button').onclick=()=>{if(level>=stat.max)return;if(playerProfile.coins<cost){toast('NOT ENOUGH COINS');return;}playerProfile.coins-=cost;levels[stat.id]=level+1;playerProfile.weaponLevels[w.id]=levels;saveProfile();renderUpgrades();toast(stat.label+' UPGRADED');};el.append(card);}}
 const outfitData=[{id:'starter',name:'Neon Cadet',price:0,currency:'coins',color:'#54f4ef'},{id:'pink',name:'Cyber Bloom',price:120,currency:'coins',color:'#ff4fa3'},{id:'gold',name:'Solar Vanguard',price:10,currency:'diamonds',color:'#ffd36b'},{id:'void',name:'Void Phantom',price:8,currency:'tokens',color:'#b58aff'}];
 function openModal(id){$(id).classList.remove('hidden');}
@@ -263,12 +291,70 @@ $('weapons-open').onclick=()=>{renderWeapons();openModal('weapons-modal')};
 $('upgrades-open').onclick=()=>{renderUpgrades();openModal('upgrades-modal')};$('presets-open').onclick=()=>{renderPresets();openModal('presets-modal')};$('cosmetics-open').onclick=()=>{renderCosmetics();openModal('cosmetics-modal')};$('emotes-open').onclick=()=>{renderEmotes();openModal('emotes-modal')};$('emote-battle-btn').onclick=()=>{if(running&&!paused)renderBattleEmoteTray();};
 $('tasks-open').onclick=()=>{renderTasks();openModal('tasks-modal')};
 $('mode-open').onclick=()=>{ $('room-code').classList.add('hidden');openModal('mode-modal')};
+function setAdminPanelView(isSignedIn){
+ $('admin-login-panel').classList.toggle('hidden',isSignedIn);
+ $('admin-grant-panel').classList.toggle('hidden',!isSignedIn);
+ $('admin-session-label').textContent=isSignedIn?'ADMIN SIGNED IN • SESSION SAVED ON THIS DEVICE':'';
+}
+async function callAdmin(body){
+ const {data,error}=await supabase.functions.invoke('admin-grant',{body});
+ if(error)throw error;
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
 async function checkAdminService(){
- const resultEl=$('admin-result');resultEl.textContent='Checking secure admin service…';
- try{const {data,error}=await supabase.functions.invoke('admin-grant',{body:{action:'status'}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Admin service did not respond.');resultEl.textContent=data.configured?'Admin service online. Secure grant password is configured.':'Admin service online, but GLOW_ADMIN_PASSWORD is missing. Grants are disabled until a strong 16+ character secret is configured in Supabase.';}
- catch(error){const message=String(error?.message||error);resultEl.textContent=message.includes('401')||message.toLowerCase().includes('unauthorized')?'Player session missing. Register/connect this player account, then reopen Admin.':'Admin service check failed: '+message;}
+ const resultEl=$('admin-result');resultEl.textContent='Checking your saved admin session…';
+ if(adminSession){
+  try{const data=await callAdmin({action:'verify',adminSession});if(data?.ok){setAdminPanelView(true);resultEl.textContent='Welcome back. Admin session restored on this device.';return;}}
+  catch(error){console.warn('Saved admin session rejected:',error);}
+  adminSession='';localStorage.removeItem(adminSessionStorageKey);
+ }
+ setAdminPanelView(false);
+ try{const data=await callAdmin({action:'status'});resultEl.textContent=data.configured?'Admin service online. Sign in once to manage player wallets.':'Admin password setup is still required in Supabase Edge Function Secrets.';}
+ catch(error){resultEl.textContent=error.message||'Admin service check failed. Reconnect your player account and try again.';}
 }
 $('admin-open').onclick=()=>{openModal('admin-modal');checkAdminService();};
+$('admin-login-form').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('admin-login-form').querySelector('button[type="submit"]'),resultEl=$('admin-result');
+ button.disabled=true;button.textContent='SIGNING IN…';resultEl.textContent='Verifying admin credentials…';
+ try{const data=await callAdmin({action:'login',username:$('admin-user').value.trim(),password:$('admin-pass').value});
+  if(!data?.ok||!data.adminSession)throw new Error('Server did not create an admin session.');
+  adminSession=data.adminSession;localStorage.setItem(adminSessionStorageKey,adminSession);$('admin-pass').value='';
+  setAdminPanelView(true);resultEl.textContent='Admin signed in. You will not need to enter the username again on this device for 30 days.';
+ }catch(error){resultEl.textContent=error.message||'Admin sign-in failed.';}
+ finally{button.disabled=false;button.textContent='SIGN IN TO ADMIN';}
+});
+$('admin-logout').onclick=()=>{adminSession='';localStorage.removeItem(adminSessionStorageKey);setAdminPanelView(false);$('admin-result').textContent='Signed out of the admin console.';};
+$('admin-grant-form').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('admin-grant-form').querySelector('button[type="submit"]'),resultEl=$('admin-result');
+ const player=$('target-player').value.trim(),currency=$('grant-type').value,amount=Number($('grant-amount').value);
+ if(!adminSession){setAdminPanelView(false);resultEl.textContent='Admin session expired. Sign in again.';return;}
+ if(!player||!Number.isSafeInteger(amount)||amount<1||amount>100000){resultEl.textContent='Enter a player UID and an amount from 1 to 100000.';return;}
+ button.disabled=true;button.textContent='SENDING…';resultEl.textContent='Sending grant and confirming the database transaction…';
+ try{const data=await callAdmin({action:'grant',adminSession,player,currency,amount});
+  if(!data?.ok||!data.player||data.transactionRecorded!==true)throw new Error('The server did not confirm the wallet transaction.');
+  const currentUid=String(data.player.player_uid||'')===String(playerProfile.uid||'');
+  if(currentUid){playerProfile.coins=Number(data.player.coins);playerProfile.diamonds=Number(data.player.diamonds);playerProfile.tokens=Number(data.player.tokens);saveProfile();}
+  resultEl.textContent='SUCCESS: '+amount+' '+currency+' sent to '+data.player.player_name+' ('+data.player.player_uid+'). The database wallet and transaction record are confirmed.';
+  $('grant-amount').value='';
+  if(!currentUid)refreshWallet().catch(()=>{});
+ }catch(error){resultEl.textContent=error.message||'Grant failed. No success was reported.';}
+ finally{button.disabled=false;button.textContent='CONFIRM & SEND CURRENCY';}
+});
+$('admin-password-form').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('admin-password-form').querySelector('button[type="submit"]'),resultEl=$('admin-result');
+ const currentPassword=$('admin-current-pass').value,newPassword=$('admin-new-pass').value,confirmPassword=$('admin-confirm-pass').value;
+ if(newPassword.length<10){resultEl.textContent='New password must be at least 10 characters.';return;}
+ if(newPassword!==confirmPassword){resultEl.textContent='New passwords do not match.';return;}
+ button.disabled=true;button.textContent='UPDATING…';resultEl.textContent='Updating admin password securely…';
+ try{const data=await callAdmin({action:'change-password',adminSession,currentPassword,newPassword,confirmPassword});
+  if(!data?.ok||!data.adminSession)throw new Error('Password change was not confirmed by the server.');
+  adminSession=data.adminSession;localStorage.setItem(adminSessionStorageKey,adminSession);
+  $('admin-current-pass').value='';$('admin-new-pass').value='';$('admin-confirm-pass').value='';
+  resultEl.textContent='Admin password changed successfully. Your saved session has been renewed.';
+ }catch(error){resultEl.textContent=error.message||'Password change failed.';}
+ finally{button.disabled=false;button.textContent='UPDATE ADMIN PASSWORD';}
+});
 function saveAimSettings(){localStorage.setItem('glowRoyaleSettingsV1',JSON.stringify({sensitivities:settings.sensitivities}));}
 function renderAimSettings(){const key=settings.scope,raw=Number(settings.sensitivities[key]),value=Math.max(0,Math.min(200,Number.isFinite(raw)?raw:100));$('sensitivity-range').value=value;$('sensitivity-value').textContent=value+'%';$('sensitivity-scope-label').textContent=(key==='free-look'?'FREE LOOK':key==='sniper'?'SNIPER SCOPE':key.toUpperCase())+' SENSITIVITY';document.querySelectorAll('[data-scope]').forEach(b=>b.classList.toggle('active',b.dataset.scope===key));}
 $('settings-open').onclick=()=>{renderAimSettings();openModal('settings-modal')};$('settings-pause-open').onclick=()=>{renderAimSettings();openModal('settings-modal')};
@@ -278,27 +364,13 @@ function renderVault(){const el=$('vault-items');el.innerHTML='';for(const item 
 const tasks=[{id:'visit',title:'Welcome, Runner',desc:'Open the arena menu.',reward:40,currency:'coins'},{id:'match',title:'First Drop',desc:'Complete one match.',reward:75,currency:'coins'},{id:'elims',title:'Bot Hunter',desc:'Eliminate 3 bots in a match.',reward:5,currency:'diamonds'}];
 function renderTasks(){const el=$('task-list');el.innerHTML='';for(const t of tasks){const done=playerProfile.claimed.includes(t.id),card=document.createElement('div');card.className='task-item';card.innerHTML=`<b>${t.title}</b><p>${t.desc}</p><span>Reward: ${t.reward} ${t.currency}</span><br><button ${done?'disabled':''}>${done?'CLAIMED':'CLAIM REWARD'}</button>`;card.querySelector('button').onclick=()=>{if(playerProfile.claimed.includes(t.id))return;playerProfile.claimed.push(t.id);playerProfile[t.currency]+=t.reward;saveProfile();renderTasks();toast('REWARD CLAIMED');};el.append(card);}}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const mode=b.dataset.mode;if(mode==='4v4'){const code=String(Math.floor(10000000+Math.random()*90000000));$('room-code').textContent=`ROOM CODE: ${code} — share with friends`;$('room-code').classList.remove('hidden');}else{$('room-code').textContent=mode.toUpperCase()+' selected — starting prototype match';$('room-code').classList.remove('hidden');setTimeout(()=>{$('mode-modal').classList.add('hidden');startGame();},700);}});
-$('admin-form').addEventListener('submit',async e=>{
- e.preventDefault();
- const resultEl=$('admin-result'),button=$('admin-form').querySelector('button[type="submit"]');
- const username=$('admin-user').value.trim(),password=$('admin-pass').value,player=$('target-player').value.trim(),currency=$('grant-type').value,amount=Number($('grant-amount').value);
- if(!username||!password||!player||!Number.isSafeInteger(amount)||amount<1||amount>100000){resultEl.textContent='Enter the admin login, player UID/name, and a valid amount.';return;}
- button.disabled=true;button.textContent='VERIFYING…';resultEl.textContent='Checking admin credentials and sending grant…';
- try{
-  const {data,error}=await supabase.functions.invoke('admin-grant',{body:{username,password,player,currency,amount}});
-  if(error)throw error;
-  if(data?.error)throw new Error(data.error);
-  if(!data?.ok||!data.player)throw new Error('The server did not confirm the grant.');
-  const grantedToCurrentPlayer=String(data.player.player_uid||'')===String(playerProfile.uid||'');
-  if(grantedToCurrentPlayer){playerProfile.coins=Number(data.player.coins);playerProfile.diamonds=Number(data.player.diamonds);playerProfile.tokens=Number(data.player.tokens);saveProfile();}
-  resultEl.textContent='SUCCESS: '+amount+' '+currency+' sent to '+data.player.player_name+' ('+data.player.player_uid+'). '+(grantedToCurrentPlayer?'Your wallet has been refreshed.':'The recipient will see the updated balance when their wallet syncs.');
-  $('admin-pass').value='';$('grant-amount').value='';
- }catch(error){console.error('Admin grant failed:',error);resultEl.textContent=error.message||'Grant failed. Check your connection and admin setup.';}
- finally{button.disabled=false;button.textContent='VERIFY & SEND GRANT';}
-});
 renderProfile();
 
 init();
+bootstrapPlayer();
+window.setInterval(()=>{if(document.visibilityState==='visible')refreshWallet();},12000);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
 bootstrapPlayer();
 if(playerProfile.pendingSync&&navigator.onLine)syncPendingPlayer();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
