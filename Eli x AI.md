@@ -277,3 +277,10 @@ This document records project changes made with AI assistance.
 - Raised Vercel and Netlify build Node.js versions to 22 to match the current Supabase package engine requirement.
 - GitHub commits: `2f9f75085fddcdf55b7795ed48310a7cb77c0e3e`, `bf6feaffdb7789296a1d5df388ee6c7b2e662216`.
 - Netlify remains blocked until account build credits are available.
+
+
+## 2026-12-20 — Scope aim-lock camera correction
+- Fixed the scope camera staying in the normal third-person position while aim-lock is active: it now moves to a close first-person sight position and hides the local player model during that locked scope view so the avatar cannot sit in front of the enemy.
+- Reordered aim-target selection before the camera follow update so the camera uses the newly selected target in the same frame.
+- Source commit: `098e3208206732d7f7f059572beaefdb71e3ca0a`.
+- Needs on-device gameplay verification; no claim of confirmed visual lock until tested.
