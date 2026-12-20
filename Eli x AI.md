@@ -454,3 +454,12 @@ This document records project changes made with AI assistance.
 - Reduced modal, admin, friends, inventory, weapon-card and queue-panel padding/widths; tightened combat HUD control footprints and repositioned touch controls for narrow screens.
 - These are viewport-width responsive rules; Android's 360 DPI setting is physical density and does not directly equal CSS viewport width. Verify on the user's Oppo at its actual display/zoom settings before claiming perfect fit.
 - Vercel-only deployment requested; Netlify intentionally not deployed.
+
+
+## 2026-12-20 — Reliable incoming 1v1 invitations
+
+- Made the pending-invitation database queue the source of truth and added a five-second foreground refresh, so recipients still see invitations when a Realtime broadcast is missed or reconnects.
+- Added non-overlapping refresh protection and a subscription-state alert; incoming invite broadcasts still open the friends panel immediately.
+- Made the live broadcast best-effort after the database invite is saved, preventing a transient Realtime failure from falsely reporting that a persisted invitation failed to send.
+- GitHub source commit: 3e873c0a2eb7c4b9fc8bb536829faafc789ad392.
+- Requires two-account live testing to verify the recipient sees and joins the invitation end to end.
