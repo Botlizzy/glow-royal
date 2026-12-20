@@ -351,3 +351,12 @@ This document records project changes made with AI assistance.
 - Added a server-side admin-session-protected action in the Supabase `admin-grant` Edge Function. It resolves the profile UID to its Supabase Auth user and updates the password through Supabase Admin Auth.
 - The player can use their UID and temporary password on another device, then should change it in Settings.
 - Requires an end-to-end test with a test player account; no player's password was reset during implementation.
+
+
+## 2026-12-20 — Fix player password saving for guest sessions
+
+- Investigated repeated HTTP 401 responses from the `player-account` Edge Function when players saved a password.
+- Supabase logs showed the previous `auth.getUser(accessToken)` validation calling Auth's user endpoint and receiving `403 session_not_found` for anonymous guest sessions.
+- Updated the function to verify the signed access token with `auth.getClaims(token)`, then retrieve the authoritative Auth user by the verified subject using `admin.getUserById`. The player UID is still resolved from the server-side `glow_profiles` row; no user-editable JWT metadata is used for authorization.
+- Deployed Supabase Edge Function `player-account` version 2 and added its source to `supabase/functions/player-account/index.ts`.
+- Needs a real player password-save and UID/password login test after deployment; no player password was changed by this fix.
