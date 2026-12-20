@@ -554,3 +554,24 @@
 .lobby-manage-friends{margin-top:auto;min-height:48px;text-align:left}
 @media(max-width:760px){.lobby-layout{grid-template-columns:minmax(105px,.72fr) minmax(150px,1.25fr) minmax(112px,.8fr);gap:4px}.lobby-friends-panel{padding:4px 3px;gap:5px}.lobby-friends-heading{padding:2px}.lobby-friends-total{font-size:8px}.lobby-friends-total b{font-size:14px}.lobby-friends-hint{font-size:8px}.lobby-friends-list .friends-row{padding:6px;gap:5px}.lobby-friends-list .friends-person b{font-size:8px}.lobby-friends-list .friends-person small{font-size:8px}.lobby-friends-list .friends-row>button{min-height:29px;padding:6px;font-size:8px}.lobby-manage-friends{font-size:8px;padding:6px}.lobby-manage-friends small{font-size:7px}.lobby-hero .lobby-avatar{height:48vh;min-height:180px}.lobby-hero .lobby-loadout{right:5px;bottom:5px;max-width:48%;padding:6px}}
 @media(max-height:520px){.lobby-layout{grid-template-columns:minmax(145px,.82fr) minmax(280px,1.7fr) minmax(180px,.9fr)}.lobby-friends-panel{gap:5px}.lobby-friends-list .friends-row{padding:6px}.lobby-hero .lobby-avatar{height:53vh;min-height:160px}}
+
+
+/* Compact, scroll-safe account creation for small and low-DPI Android viewports */
+#identity-screen{overflow-y:auto;overscroll-behavior:contain;padding:clamp(6px,1.5vh,16px);align-items:center}
+#identity-screen>.identity-panel{width:min(560px,96vw);max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(12px,2.2vh,24px) clamp(12px,3vw,24px);clip-path:none}
+#identity-screen .identity-panel h1{font-size:clamp(21px,4.2vw,38px);line-height:1.08;margin:clamp(6px,1.2vh,12px) 0}
+#identity-screen .identity-panel .eyebrow{font-size:clamp(8px,1.4vw,10px);letter-spacing:1.5px}
+#identity-screen .identity-mode-tabs{margin:clamp(7px,1.4vh,14px) auto;gap:6px}
+#identity-screen .identity-mode-tabs .scope-option{padding:clamp(7px,1.2vh,10px) 4px;font-size:clamp(8px,1.5vw,10px)}
+#identity-screen .intro{font-size:clamp(13px,2vw,16px);line-height:1.25;margin:0 auto clamp(8px,1.5vh,14px)}
+#identity-screen .identity-form{gap:clamp(6px,1.2vh,10px);margin:clamp(8px,1.5vh,14px) auto 0}
+#identity-screen .identity-form label{font-size:clamp(8px,1.4vw,10px);letter-spacing:1px}
+#identity-screen .identity-form input{padding:clamp(9px,1.6vh,13px);font-size:16px}
+#identity-screen .identity-form .primary{min-width:0;padding:clamp(10px,1.8vh,14px);font-size:clamp(10px,1.7vw,12px)}
+#identity-screen .identity-status{margin:clamp(5px,1vh,9px) auto 0;font-size:clamp(11px,1.7vw,13px);line-height:1.25}
+#identity-screen .hint{margin:clamp(6px,1.2vh,10px) auto 0;font-size:clamp(9px,1.5vw,11px);line-height:1.25}
+@media(max-height:560px){#identity-screen>.identity-panel{padding:8px 12px}#identity-screen .identity-form{gap:5px;margin-top:7px}#identity-screen .identity-form input{padding:7px 10px}#identity-screen .identity-mode-tabs{margin:6px auto}#identity-screen .identity-panel h1{margin:5px 0;font-size:clamp(20px,4vw,30px)}#identity-screen .intro{margin-bottom:6px}#identity-screen .hint{margin-top:5px}}
+.admin-reset-password-result{display:block;min-width:0;overflow-wrap:anywhere;margin-top:9px;padding:12px;border:1px solid #54f4ef77;border-radius:9px;background:#071b2b;color:#eaffff;font:12px Rajdhani;line-height:1.5;text-align:left}
+.admin-reset-password-result b{display:block;color:#71fff0;font:800 10px Orbitron;letter-spacing:.7px}
+.admin-reset-password-result p{margin:7px 0}
+.admin-temp-password{padding:9px;border:1px dashed #ffd36b;border-radius:7px;background:#101b2c;color:#ffe6a0;font:700 15px monospace;user-select:all}
