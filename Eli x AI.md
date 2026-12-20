@@ -557,3 +557,12 @@ This document records project changes made with AI assistance.
 - Ranked match results now sync through an authenticated database function instead of writing the entire potentially stale local rankings object, preventing an older client from resetting ranks assigned by an admin or earned in another mode.
 - Admin rank assignment now uses the service-role-only database function and returns database errors when a save fails.
 - Applied the Supabase migration and deployed admin-grant Edge Function; client match-result sync code is pushed to GitHub and requires the website production deployment to take effect.
+
+## 2026-12-21 — Multi-player friend team lobby and accepted-invite start flow
+
+- Kept the private 1v1 invitation path: once the invited friend accepts and joins the room, the host's hidden invite/start control is revealed as **START 1V1 MATCH**.
+- Improved team invitations so the host can reuse one team room and invite up to three friends (four players total) instead of creating a separate two-player room for every invite.
+- Once a team invite is accepted, the host sees the start control and can choose Frontier Royale or Team Clash plus the Ranked setting before starting; all joined players receive the same selected mode.
+- Added connected-player count and a four-player capacity check, and updated lobby copy to explain both match types.
+- GitHub source commit: `003dd14bb3d1732a9e7cd7d53771ee37fa112c7f`.
+- Requires live two-to-four-account testing. Vercel production deployment and verification are still pending.
