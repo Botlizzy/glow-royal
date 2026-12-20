@@ -870,6 +870,33 @@ async function initializeFriends(){
  try{
   const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(!session?.user?.id)return;
   onlineDuelUserId=session.user.id;
+  // Keep the signed-in player's rank strip in sync with admin changes while
+  // the game is open. Realtime is immediate; polling is the reconnect fallback.
+  let rankSyncBusy=false;
+  const syncLiveRankings=async()=>{
+   if(rankSyncBusy||!navigator.onLine)return;
+   rankSyncBusy=true;
+   try{
+    const {data,error}=await supabase.from('glow_profiles').select('rankings').eq('id',session.user.id).maybeSingle();
+    if(error)throw error;
+    if(data?.rankings&&typeof data.rankings==='object'){
+     const next={...playerProfile.rankings};
+     for(const key of ['lone','clash','royale'])if(data.rankings[key]!==undefined)next[key]=Math.max(0,Number(data.rankings[key])||0);
+     if(['lone','clash','royale'].some(key=>next[key]!==Number(playerProfile.rankings[key]||0))){
+      playerProfile.rankings=next;saveProfile();renderRankStrip();
+      if(running)toast('YOUR RANK HAS BEEN UPDATED');
+     }
+    }
+   }catch(error){console.warn('Live rank refresh deferred:',error);}
+   finally{rankSyncBusy=false;}
+  };
+  await syncLiveRankings();
+  supabase.channel('glow-rank-updates:'+session.user.id)
+   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'glow_profiles',filter:'id=eq.'+session.user.id},()=>syncLiveRankings())
+   .subscribe();
+  setInterval(syncLiveRankings,4000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncLiveRankings();});
+  addEventListener('online',syncLiveRankings);
   friendsSystem=createFriendsSystem({supabase,userId:session.user.id,playerUid:playerProfile.uid,playerName:playerProfile.name,
    onDuelReady:({channel})=>{onlineDuelChannel=channel;lan.id=session.user.id;lan.sequence=0;lan.lastPoseAt=0;},
    onDuelLeft:()=>{onlineDuelChannel=null;onlinePartyMatch=false;lan.active=false;lan.id=null;for(const remote of lan.remotePlayers.values())scene.remove(remote.group);lan.remotePlayers.clear();},
