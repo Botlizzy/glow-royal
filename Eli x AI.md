@@ -368,3 +368,12 @@ This document records project changes made with AI assistance.
 - This addresses valid anonymous guest sessions being rejected by the Auth user endpoint, which caused the 2-second in-match moderation polling to silently fail and leave banned players in an active match.
 - Kept the existing 2-second account-status polling and immediate match/online-room termination behaviour: once a ban or suspension is detected, the player is removed from the active session and shown the full-screen restriction notice.
 - Supabase `admin-grant` Edge Function updated; real in-match player test is still required to confirm end-to-end behaviour.
+
+
+## 2026-12-20 — Balanced graphics default and quality control
+
+- Added a dedicated Balanced renderer preset between Performance/Low and Medium, using a moderate pixel ratio, reduced foliage density, shorter view distance, no real-time shadows and conservative texture filtering.
+- Changed the default mobile gameplay and lobby renderer to Balanced while retaining saved player choice across sessions.
+- Added a Graphics Quality selector in Game Settings with Performance, Balanced, Medium, High and Ultra options.
+- Quality changes apply to both the match renderer and lobby character renderer and persist locally on the device.
+- Existing gameplay systems and match rules are unchanged. Actual frame rate, visual quality and thermal behaviour still require testing on the target Android phone.
