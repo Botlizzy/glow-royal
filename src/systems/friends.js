@@ -10,6 +10,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   let refreshInProgress = false;
   let knownInviteIds = new Set();
   let matchStartHandled = false;
+  let matchStartAcked = false;
   let matchStartRetryTimer = null;
 
   const status = message => { const el = $('friends-status'); if (el) el.textContent = message; };
@@ -35,6 +36,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     duelRoomKey = roomKey;
     isHost = host;
     matchStartHandled = false;
+    matchStartAcked = false;
     if (matchStartRetryTimer) clearInterval(matchStartRetryTimer);
     matchStartRetryTimer = null;
     acceptedFriend = friend || acceptedFriend;
@@ -55,6 +57,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         try { await duelChannel.send({ type: 'broadcast', event: 'start_ack', payload: { roomKey } }); } catch (error) { console.warn('Match start acknowledgement failed:', error); }
       })
       .on('broadcast', { event: 'start_ack' }, () => {
+        matchStartAcked = true;
         if (matchStartRetryTimer) clearInterval(matchStartRetryTimer);
         matchStartRetryTimer = null;
       })
@@ -113,7 +116,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
           // guest's duel channel subscribes slightly later.
           let attempts = 0;
           const sendStart = async () => {
-            if (!duelChannel || matchStartHandled || attempts >= 12) {
+            if (!duelChannel || matchStartAcked || attempts >= 12) {
               if (matchStartRetryTimer) clearInterval(matchStartRetryTimer);
               matchStartRetryTimer = null;
               return;
