@@ -531,3 +531,13 @@ This document records project changes made with AI assistance.
 - Existing authorised access checks and high-damage Aim Kill behavior remain in place.
 - Source commit: `9f3827113fa0ced10a1b5287a7885f4a5e22f5d8`.
 - Requires live gameplay testing in offline and two-account online matches; production deployment is not verified.
+
+
+## 2026-12-21 — Performance-based ranked match points
+
+- Replaced the fixed 40 RP win cap with a performance-based result calculation.
+- Ranked rewards now scale with eliminations (up to 40 bonus RP), damage dealt (up to 30), survival time (up to 20), participation, and match victory.
+- Added a modest multiplier for higher-ranked lobbies, reflecting the increased difficulty of competing at higher tiers.
+- Strong performances can earn meaningful RP even in a loss; poor performances no longer receive the same reward as high-impact matches.
+- Rank results continue to update the selected playlist ranking only.
+- Requires gameplay testing across different kill counts, damage totals, survival times, and rank tiers; production deployment is not verified.
