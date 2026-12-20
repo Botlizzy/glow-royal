@@ -269,3 +269,11 @@ This document records project changes made with AI assistance.
 - Device FPS and audio playback still require real-phone testing; no measured FPS gain is claimed yet.
 - Game code commit: `7edfed6ebfc28ad6785f0114e45b1b2126575ec1`.
 - Renderer commit: `c0c0b73f8ffbc0fa77ec63ce7c39c570a02f4ec7`.
+
+
+## 2026-12-20 — Deployment workflow authentication fix
+
+- Updated the Vercel GitHub Actions commands to pass the configured `VERCEL_TOKEN` explicitly to `vercel pull`, `vercel build`, and `vercel deploy`; the previous workflow failed at `vercel pull` with “No existing credentials found”.
+- Raised Vercel and Netlify build Node.js versions to 22 to match the current Supabase package engine requirement.
+- GitHub commits: `2f9f75085fddcdf55b7795ed48310a7cb77c0e3e`, `bf6feaffdb7789296a1d5df388ee6c7b2e662216`.
+- Netlify remains blocked until account build credits are available.
