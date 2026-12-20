@@ -30,6 +30,17 @@ Deno.serve(async(req:Request)=>{
    const valid=!!data&&(!data.expires_at||new Date(data.expires_at).getTime()>Date.now());
    return reply({ok:true,serverNow:new Date().toISOString(),expiresAt:data?.expires_at||null,access:{sh:valid&&data.sh_enabled===true,dp:valid&&data.dp_enabled===true}});
   }
+  if(action==="check-account-status"){
+   const playerUid=String(body.playerUid||"").trim(),authorization=req.headers.get("Authorization")||"",accessToken=authorization.replace(/^Bearer\\s+/i,"");
+   if(!/^[0-9]{1,20}$/.test(playerUid)||!accessToken)return reply({error:"A valid signed-in player session is required."},401);
+   const {data:authData,error:authError}=await admin.auth.getUser(accessToken);
+   if(authError||!authData?.user)return reply({error:"Player session could not be verified."},401);
+   const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid").eq("id",authData.user.id).maybeSingle();
+   if(profileError||!profile||profile.player_uid!==playerUid)return reply({error:"Player UID does not match this signed-in account."},403);
+   const {data:restriction,error:restrictionError}=await admin.from("glow_account_moderation").select("status,reason").eq("player_uid",playerUid).maybeSingle();
+   if(restrictionError)return reply({error:"Could not verify account status."},500);
+   return reply({ok:true,status:restriction?.status||"active",reason:restriction?.reason||""});
+  }
   const bootstrapPassword=Deno.env.get("GLOW_ADMIN_PASSWORD")||"";
   const {data:saved,error:readError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).maybeSingle();
   if(readError)return reply({error:"Could not read admin credentials."},500);
@@ -67,6 +78,24 @@ Deno.serve(async(req:Request)=>{
   if(!session)return reply({error:"Admin session expired. Sign in again."},401);
   if(!saved||session.cv!==saved.updated_at)return reply({error:"Admin session was revoked. Sign in again."},401);
   if(action==="verify")return reply({ok:true,expiresInDays:30});
+  if(action==="user-list"){
+   const {data:profiles,error:profilesError}=await admin.from("glow_profiles").select("player_uid,player_name,created_at").order("created_at",{ascending:false}).limit(500);
+   if(profilesError)return reply({error:"Could not load registered players."},500);
+   const uids=(profiles||[]).map((profile:any)=>profile.player_uid).filter(Boolean);let restrictions:any[]=[];
+   if(uids.length){const {data,error}=await admin.from("glow_account_moderation").select("player_uid,status,reason").in("player_uid",uids);if(error)return reply({error:"Could not load player moderation status."},500);restrictions=data||[];}
+   const byUid=new Map(restrictions.map((entry:any)=>[entry.player_uid,entry]));
+   const entries=(profiles||[]).map((profile:any)=>{const restriction=byUid.get(profile.player_uid);return{player_uid:profile.player_uid,player_name:profile.player_name,created_at:profile.created_at,status:restriction?.status||"active",reason:restriction?.reason||""};});
+   return reply({ok:true,entries,total:entries.length});
+  }
+  if(action==="user-moderate"){
+   const playerUid=String(body.playerUid||"").trim(),status=String(body.status||""),reason=String(body.reason||"").trim().slice(0,180);
+   if(!/^[0-9]{1,20}$/.test(playerUid)||!["active","banned","suspended"].includes(status))return reply({error:"Choose a valid player UID and account status."},400);
+   const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid").eq("player_uid",playerUid).maybeSingle();
+   if(profileError||!profile)return reply({error:"Registered player was not found."},404);
+   if(status==="active"){const {error}=await admin.from("glow_account_moderation").delete().eq("player_uid",playerUid);if(error)return reply({error:"Could not lift the account restriction."},500);}
+   else{const {error}=await admin.from("glow_account_moderation").upsert({player_uid:playerUid,status,reason,updated_at:new Date().toISOString(),updated_by:"admin"},{onConflict:"player_uid"});if(error)return reply({error:"Could not update account restriction."},500);}
+   return reply({ok:true,playerUid,status,reason});
+  }
   if(action==="access-list"){
    const {data,error}=await admin.from("glow_combat_access").select("player_uid,sh_enabled,dp_enabled,granted_at,expires_at").order("granted_at",{ascending:false}).limit(100);
    if(error)return reply({error:"Could not load tool access list."},500);
