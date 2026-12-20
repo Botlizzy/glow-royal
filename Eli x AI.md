@@ -191,3 +191,10 @@ This document records project changes made with AI assistance.
 - Equipping from the collection refreshes the active weapon slot, ammo, HUD and held character weapon immediately.
 - ROYAL 420 remains hidden unless the player has its owner or admin-granted access.
 - Added an empty-collection message directing players to the Weapon Store.
+
+
+## 2026-12-20 — Netlify startup troubleshooting
+- Confirmed the Netlify production environment contains the Supabase URL and publishable key.
+- Confirmed the latest manual Netlify deploy reused files from an earlier upload with the same commit, so it did not demonstrate that the current source was freshly built with the new environment values.
+- Recorded this diagnostic change to trigger a new Git-connected production build and verify whether the Supabase configuration is embedded in the fresh Vite bundle.
+- The permanent loading-screen issue remains unresolved until the fresh build and browser startup are verified.
