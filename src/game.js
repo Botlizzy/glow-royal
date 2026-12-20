@@ -372,16 +372,16 @@ function makeGrassClumpGeometry(){
 function buildNaturalBattlefield(lowPower){
  scene.background=new THREE.Color(0x9eafbd);scene.fog=new THREE.FogExp2(0x9eafbd,.0028);
  const groundMat=new THREE.MeshStandardMaterial({map:makeGrassTexture(),normalMap:lowPower?null:makeMicroNormalTexture(),normalScale:new THREE.Vector2(.32,.32),color:0xffffff,roughness:.98,metalness:0});
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,280,lowPower?24:96,lowPower?24:96),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,280,lowPower?16:96,lowPower?16:96),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
  const dirt=material(0x887c58),road=new THREE.Mesh(new THREE.PlaneGeometry(10,280),dirt);road.rotation.x=-Math.PI/2;road.position.set(4,-.045,0);road.receiveShadow=true;scene.add(road);
  const path=new THREE.Mesh(new THREE.PlaneGeometry(280,4),material(0x8e835f));path.rotation.x=-Math.PI/2;path.position.set(0,-.04,-13);scene.add(path);
  [[-22,-19,10,8,4.4],[22,-24,9,8,4.1],[-29,15,8,7,3.8],[28,18,10,8,4.5],[0,-39,12,9,4.6],[-72,-76,11,9,4.2],[68,-82,10,9,4.4],[-98,-20,9,8,4.1],[96,28,12,9,4.6],[-66,82,10,8,4.2],[72,88,11,9,4.5],[8,103,12,9,4.4],[-112,68,9,8,4.1],[112,-78,10,8,4.3]].forEach(v=>addBattleBuilding(...v));
- const treeCount=lowPower?24:105,bushCount=lowPower?22:125,rockCount=lowPower?10:38;
+ const treeCount=lowPower?18:105,bushCount=lowPower?14:125,rockCount=lowPower?6:38;
  for(let i=0;i<treeCount;i++){const a=Math.random()*Math.PI*2,r=24+Math.random()*105,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<12&&Math.abs(z)<13)continue;addTree(x,z,.72+Math.random()*.62,i%3);}
  for(let i=0;i<bushCount;i++){const x=(Math.random()-.5)*260,z=(Math.random()-.5)*260;if(Math.abs(x)<7&&Math.abs(z)<8)continue;addBush(x,z,.7+Math.random()*.9);}
  for(let i=0;i<rockCount;i++){const x=(Math.random()-.5)*250,z=(Math.random()-.5)*250;addRock(x,z,.55+Math.random()*.9);}
  const fernCount=lowPower?0:48;for(let i=0;i<fernCount;i++){const x=(Math.random()-.5)*240,z=(Math.random()-.5)*240;if(Math.abs(x)<8&&Math.abs(z)<9)continue;addFern(x,z,.65+Math.random()*.65);}
- const bladeGeo=new THREE.ConeGeometry(.045,.48,3),bladeMat=foliageMaterial(0x6d8b48,.065),count=lowPower?160:1700,grass=new THREE.InstancedMesh(bladeGeo,bladeMat,count),dummy=new THREE.Object3D();
+ const bladeGeo=new THREE.ConeGeometry(.045,.48,3),bladeMat=foliageMaterial(0x6d8b48,.065),count=lowPower?96:1700,grass=new THREE.InstancedMesh(bladeGeo,bladeMat,count),dummy=new THREE.Object3D();
  for(let i=0;i<count;i++){dummy.position.set((Math.random()-.5)*270,.18,(Math.random()-.5)*270);dummy.rotation.set((Math.random()-.5)*.18,Math.random()*6.28,(Math.random()-.5)*.18);dummy.scale.setScalar(.35+Math.random()*.8);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);}
  grass.instanceMatrix.needsUpdate=true;scene.add(grass);
  const clumpCount=lowPower?100:780,clumps=new THREE.InstancedMesh(makeGrassClumpGeometry(),foliageMaterial(0x668b45,.085),clumpCount),bladeDummy=new THREE.Object3D();
@@ -419,7 +419,15 @@ async function enforceAccountRestriction(){
     ui.overlay.classList.add('hidden');$('identity-screen').classList.add('hidden');
    }
    $('account-restriction-title').textContent=data.status==='banned'?'ACCOUNT BANNED':'ACCOUNT SUSPENDED';
-   $('account-restriction-message').textContent=data.status==='banned'?'There are abnormal activities in your account and it is banned.':'Your account has been suspended by Glow Royale administration.';
+   let restrictionMessage=data.status==='banned'?'There are abnormal activities in your account and it is banned.':'Your account has been suspended by Glow Royale administration.';
+   if(data.status==='banned'){
+    if(data.expiresAt){
+     const remaining=Math.max(0,new Date(data.expiresAt).getTime()-Date.now()),days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000);
+     const timeLeft=days>0?days+' day'+(days===1?'':'s')+(hours?' and '+hours+' hour'+(hours===1?'':'s'):''):hours>0?hours+' hour'+(hours===1?'':'s'):'less than 1 hour';
+     restrictionMessage='Temporary ban: '+timeLeft+' remaining. Expires '+new Date(data.expiresAt).toLocaleString()+'.';
+    }else restrictionMessage='Permanent account ban. No automatic expiry is set.';
+   }
+   $('account-restriction-message').textContent=restrictionMessage;
    $('account-restriction-reason').textContent=data.reason?'Reason: '+data.reason:'Contact Glow Royale support if you believe this is a mistake.';
    $('account-restriction-uid').textContent=String(playerProfile.uid);
    return true;
