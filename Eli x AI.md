@@ -331,3 +331,14 @@ This document records project changes made with AI assistance.
 - Preserved ordinary scope body assist and the separately permission-gated SH scoped head-lock; ordinary assist does not require SH/DP access.
 - GitHub game commit: `2c655fc9837dedf808c17d31ae49663286bfb013`.
 - Requires live gameplay verification, especially tracer alignment while the camera and targets move.
+
+
+## 2026-12-20 — UID and password account security
+
+- Added a secure Supabase Edge Function for setting a password on the currently authenticated player account and signing in on another device using player UID + password. Password verification is handled by Supabase Auth; the game does not store plaintext passwords.
+- Added Account Security / Create or Update Password to Game Settings for existing players.
+- Added Create Account and Login with UID modes to the welcome screen. Duplicate player names now direct the player to UID/password login rather than creating a second profile.
+- Changed startup so a saved UID without a valid online session is prompted for login instead of automatically opening the account. Existing same-device offline play remains available when disconnected.
+- Existing anonymous accounts keep their UID, profile, wallet and rankings when the owner creates a password. New accounts can continue as guests until they choose to set a password.
+- Supabase project: `rondbenzfxjchuwnxqfr` (ACTIVE_HEALTHY); Edge Function `player-account` deployed, version 1.
+- Password login requires Supabase Email/Password provider to be enabled. Full cross-device login and legacy-account migration still need an end-to-end test with a player-created password.
