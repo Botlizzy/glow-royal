@@ -183,3 +183,11 @@ This document records project changes made with AI assistance.
 - Made every weapon card display a dedicated EQUIP button (including weapons that need to be purchased first).
 - Fixed equip handling to update the selected weapon slot, loaded ammo, HUD and player character weapon immediately after selection.
 - Disabled only the already-equipped weapon's button and improved touch hit-area behavior.
+
+
+## 2026-12-20 — Dedicated Owned Weapons page
+- Added a separate OWNED WEAPONS lobby page alongside the Weapon Store.
+- The collection filters out unowned weapons and provides a dedicated EQUIP button for every weapon the player owns.
+- Equipping from the collection refreshes the active weapon slot, ammo, HUD and held character weapon immediately.
+- ROYAL 420 remains hidden unless the player has its owner or admin-granted access.
+- Added an empty-collection message directing players to the Weapon Store.
