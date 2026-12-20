@@ -418,3 +418,12 @@ This document records project changes made with AI assistance.
 - Kept the main camera far plane and combat sight distance unchanged so the reduced scenery workload does not intentionally shorten player visibility.
 - Updated the player-side account restriction notice to show temporary ban time remaining and its expiry date; permanent bans now explicitly say they have no automatic expiry.
 - Performance and display behavior still require testing on physical Android devices.
+
+## 2026-12-20 — Whole-frame mobile performance governor
+
+- Extended adaptive mobile performance monitoring beyond renderer submission time to include the main gameplay update and render workload, so CPU-heavy bot simulation frames can also trigger the 30 FPS fallback and gradual resolution reduction.
+- Mobile DP/ESP overlay refresh is now throttled to 420 ms on low-power devices, reducing repeated 3D bounds projection and canvas drawing while retaining the overlay.
+- Reduced the separate lobby character preview refresh from 30 FPS to 24 FPS on mobile to leave more GPU time for gameplay and touch responsiveness.
+- The 45 FPS target and gradual recovery remain available when both frame and render workloads have sustained headroom.
+- Actual FPS, input latency, heat and battery use still need measurement on the target Android phone; zero lag is not guaranteed.
+- Game code commit: 1af9fdb5a647ffe97e130d0e92db8e31942d7757.
