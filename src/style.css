@@ -348,3 +348,6 @@
 
 /* Operator outfit store */
 .operator-skin-card{min-width:0}.operator-skin-preview{height:76px;display:grid;place-items:center;border:1px solid #ffffff2b;border-radius:7px;background:radial-gradient(circle at 50% 30%,var(--skin-accent),transparent 38%),linear-gradient(145deg,var(--skin-color),#10172a 78%);box-shadow:inset 0 0 22px #0008}.operator-skin-preview span{font-size:36px;color:#fff;text-shadow:0 2px 9px #000,0 0 15px var(--skin-accent)}
+
+/* Sweet-vibe armory finish */
+.weapon-card[data-weapon="heartshot"],.weapon-card[data-weapon="bloom"]{border-color:#ff78c766;background:linear-gradient(135deg,#30152f,#17172f 72%);box-shadow:inset 0 1px #ffffff12,0 0 18px #ff62b51c}.weapon-card[data-weapon="heartshot"] .weapon-art,.weapon-card[data-weapon="bloom"] .weapon-art{background:radial-gradient(ellipse at 50% 55%,#ff72c644,#17132c 76%);border-color:#ff8bd166}.weapon-card[data-weapon="sidekick"] .weapon-art{background:radial-gradient(ellipse at 50% 55%,#ff75c833,#10172b 76%)}.weapon-card[data-weapon="ranger"] .weapon-art{background:radial-gradient(ellipse at 50% 55%,#b6a0ff44,#10172b 76%)}.weapon-card[data-weapon="guardian"] .weapon-art{background:radial-gradient(ellipse at 50% 55%,#ffd36b33,#10172b 76%)}
