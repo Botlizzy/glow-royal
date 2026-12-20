@@ -1232,8 +1232,21 @@ function renderRegisteredUsers(){
   if(user.status==='banned'){addAction('LIFT BAN','active');addAction('SUSPEND','suspended');}
   else if(user.status==='suspended'){addAction('RESTORE ACCESS','active');addAction('BAN ACCOUNT','banned');}
   else{addAction('BAN ACCOUNT','banned');addAction('SUSPEND','suspended');}
+  const resetButton=document.createElement("button");resetButton.type="button";resetButton.className="secondary";resetButton.textContent="RESET PASSWORD";resetButton.onclick=()=>resetRegisteredPlayerPassword(user.player_uid,resetButton,row);actions.append(resetButton);
   row.append(info,actions);root.append(row);
  }
+}
+async function resetRegisteredPlayerPassword(playerUid,button,row){
+ if(!adminSession)return;
+ const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';const bytes=new Uint8Array(20);crypto.getRandomValues(bytes);const temporaryPassword=Array.from(bytes,value=>alphabet[value%alphabet.length]).join('');
+ if(!confirm('Reset the password for player UID '+playerUid+'? The player current password will stop working.'))return;
+ const previous=button.textContent;button.disabled=true;button.textContent='RESETTING…';
+ try{const data=await callAdmin({action:'user-password-reset',adminSession,playerUid,temporaryPassword});if(!data?.ok)throw new Error(data?.error||'Password reset was not confirmed.');
+  let panel=row.querySelector('.admin-reset-password-result');if(!panel){panel=document.createElement('div');panel.className='admin-reset-password-result';row.append(panel);}
+  panel.textContent='TEMPORARY PASSWORD (share privately): '+temporaryPassword;
+  const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='COPY PASSWORD';copy.onclick=async()=>{try{await navigator.clipboard.writeText(temporaryPassword);copy.textContent='COPIED';}catch{copy.textContent='COPY UNAVAILABLE';}};panel.append(document.createTextNode(' '),copy);
+  $('admin-result').textContent='Password reset for '+(data.player?.name||'UID '+playerUid)+'. Give the temporary password to the player privately.';
+ }catch(error){$('admin-result').textContent=error.message||'Could not reset player password.';}finally{button.disabled=false;button.textContent=previous;}
 }
 async function loadRegisteredUsers(){
  const root=$('admin-users-list');if(!adminSession||!root)return;root.textContent='Loading registered player accounts…';
