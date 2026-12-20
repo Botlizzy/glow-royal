@@ -396,6 +396,8 @@ function buildNaturalBattlefield(lowPower){
  scene.add(clumps);
 }
 let combatAccessFlags={sh:false,dp:false,royal420:false};
+const royal420RemoteAccessCache=new Map();
+function hasRemoteRoyal420Access(uid){const playerUid=String(uid||'').trim();if(!/^\\d{1,20}$/.test(playerUid))return false;if(playerUid===ROYAL_WEAPON_UID)return true;const cached=royal420RemoteAccessCache.get(playerUid);if(cached?.expiresAt>Date.now())return cached.allowed===true;if(cached?.promise)return false;const record={allowed:false,expiresAt:0,promise:null};record.promise=supabase.functions.invoke('admin-grant',{body:{action:'check-access',playerUid}}).then(({data,error})=>{record.allowed=!error&&data?.ok===true&&data.access?.royal420===true;record.expiresAt=Date.now()+3000;record.promise=null;}).catch(()=>{record.allowed=false;record.expiresAt=Date.now()+3000;record.promise=null;});royal420RemoteAccessCache.set(playerUid,record);return false;}
 let accountRestrictionCheckBusy=false;
 async function enforceAccountRestriction(){
  if(accountRestrictionCheckBusy||!playerProfile.uid||!navigator.onLine)return false;
@@ -818,7 +820,7 @@ function handleOnlineDuelMessage(message){
   const origin=new THREE.Vector3(message.origin.x,message.origin.y,message.origin.z),direction=new THREE.Vector3(message.direction.x,message.direction.y,message.direction.z).normalize();
   const target=player.position.clone().add(new THREE.Vector3(0,prone?.62:crouched?.86:.95,0)),offset=target.clone().sub(origin),along=offset.dot(direction),distance=offset.addScaledVector(direction,-along).length();
   const blocked=deployedWalls.some(w=>w.landed&&segmentHitsWall(w,origin,target));
-  if(!blocked&&along>0&&along<58&&distance<.95){const royalHit=message.weaponId==='royal420';let left=Math.max(8,Math.min(royalHit?420:70,Number(message.damage)||22));damageDealt+=left;if(shield){const used=Math.min(shield,left);shield-=used;left-=used;}hp=Math.max(0,hp-left);hud();friendsSystem?.sendGame({type:'health',health:hp,alive:hp>0});if(hp<=0)finish(false);}
+  if(!blocked&&along>0&&along<58&&distance<.95){const royalHit=message.weaponId==='royal420'&&hasRemoteRoyal420Access(message.playerUid);let left=Math.max(8,Math.min(royalHit?420:70,Number(message.damage)||22));damageDealt+=left;if(shield){const used=Math.min(shield,left);shield-=used;left-=used;}hp=Math.max(0,hp-left);hud();friendsSystem?.sendGame({type:'health',health:hp,alive:hp>0});if(hp<=0)finish(false);}
   return;
  }
  if(message.type==='health'){
