@@ -239,3 +239,6 @@ This document records project changes made with AI assistance.
 - Preserved the 49-bot Royale roster, player projectile checks, weapon damage, and match rules.
 - Device FPS and thermal performance still require validation on the target Android phone.
 - GitHub commit: `6a41e2154caddfea129f1948c9437054963296b7`.
+
+- Follow-up ESP optimisation: on low-power phones, refresh the DP overlay every 420 ms and clear its canvas only when the overlay becomes inactive, rather than clearing it on every rendered frame.
+- Follow-up GitHub commit: `b127157296e3eda0f08d4af4d7843fe456e69434`.
