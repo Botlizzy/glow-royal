@@ -177,3 +177,9 @@ This document records project changes made with AI assistance.
 - Reworked the weapon selection cards so each weapon's action button appears on a dedicated full-width row underneath its artwork and details.
 - Changed the mobile card layout to two balanced content columns with the equip/buy action spanning the full card width, preventing the action from being pushed off-screen on narrow displays.
 - Kept the existing ownership, purchase, UID permission and equip logic unchanged.
+
+
+## 2026-12-20 — Fix weapon equip actions
+- Made every weapon card display a dedicated EQUIP button (including weapons that need to be purchased first).
+- Fixed equip handling to update the selected weapon slot, loaded ammo, HUD and player character weapon immediately after selection.
+- Disabled only the already-equipped weapon's button and improved touch hit-area behavior.
