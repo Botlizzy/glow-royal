@@ -154,3 +154,12 @@ This document records project changes made with AI assistance.
 - Slowed bot target reacquisition and reduced low-power bot update frequency while keeping the existing bot roster and match rules.
 - GitHub commit: `eb4c2c0c5faea2b29e933ffb2c8b428f65d4aa67`.
 - Device FPS, memory use and thermal behaviour still require validation on the target Android phone.
+
+
+## 2026-12-20 — ESP performance, UID-exclusive weapon, and admin access clarity
+- Throttled the DP ESP overlay to 160 ms on standard devices and 260 ms on low-power devices instead of recalculating it every rendered frame.
+- Reused projection vectors, skipped targets beyond 80 world units and off-screen labels, and removed per-target screen-center tracer lines to reduce overlay CPU and allocations.
+- Added the ROYAL 420 mythic rifle exclusively for player UID 3932473785, with 420 base damage and free ownership for that UID. Other UIDs cannot see or equip it, and it is excluded from ordinary loot.
+- LAN shot messages carry weapon and sender UID metadata; incoming shot damage is capped at 70 normally and permits the 420 cap only for the matching UID and weapon identifier.
+- Clarified the existing Admin Console SH/DP access controls: grant either tool to any numeric player UID, choose temporary or permanent access, view active grants, and revoke access.
+- Device performance and multiplayer behaviour still require live testing.
