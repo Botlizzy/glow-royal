@@ -342,3 +342,12 @@ This document records project changes made with AI assistance.
 - Existing anonymous accounts keep their UID, profile, wallet and rankings when the owner creates a password. New accounts can continue as guests until they choose to set a password.
 - Supabase project: `rondbenzfxjchuwnxqfr` (ACTIVE_HEALTHY); Edge Function `player-account` deployed, version 1.
 - Password login requires Supabase Email/Password provider to be enabled. Full cross-device login and legacy-account migration still need an end-to-end test with a player-created password.
+
+
+## 2026-12-20 — Admin player password recovery
+
+- Added a password-reset action to each registered player row in the admin console. Admins can search by UID/name, confirm the reset, and generate a strong temporary password.
+- The admin panel displays the temporary password once after a successful reset and offers a copy action; the old password is invalidated. Passwords are not stored or retrievable in plaintext.
+- Added a server-side admin-session-protected action in the Supabase `admin-grant` Edge Function. It resolves the profile UID to its Supabase Auth user and updates the password through Supabase Admin Auth.
+- The player can use their UID and temporary password on another device, then should change it in Settings.
+- Requires an end-to-end test with a test player account; no player's password was reset during implementation.
