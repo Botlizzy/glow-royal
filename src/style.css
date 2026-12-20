@@ -351,3 +351,21 @@
 
 /* Sweet-vibe armory finish */
 .weapon-card[data-weapon="heartshot"],.weapon-card[data-weapon="bloom"]{border-color:#ff78c766;background:linear-gradient(135deg,#30152f,#17172f 72%);box-shadow:inset 0 1px #ffffff12,0 0 18px #ff62b51c}.weapon-card[data-weapon="heartshot"] .weapon-art,.weapon-card[data-weapon="bloom"] .weapon-art{background:radial-gradient(ellipse at 50% 55%,#ff72c644,#17132c 76%);border-color:#ff8bd166}.weapon-card[data-weapon="sidekick"] .weapon-art{background:radial-gradient(ellipse at 50% 55%,#ff75c833,#10172b 76%)}.weapon-card[data-weapon="ranger"] .weapon-art{background:radial-gradient(ellipse at 50% 55%,#b6a0ff44,#10172b 76%)}.weapon-card[data-weapon="guardian"] .weapon-art{background:radial-gradient(ellipse at 50% 55%,#ffd36b33,#10172b 76%)}
+
+/* Glow Royale lobby visual correction: midnight teal, cyan and royal gold */
+.lobby-panel{background:radial-gradient(ellipse at 50% 0%,#123c4b 0%,#0a1b2c 52%,#06111f 100%)!important;border-color:#54f4ef88!important;box-shadow:0 20px 70px #000e,0 0 42px #20dce333!important}
+.lobby-header{border-bottom-color:#54f4ef55!important}.lobby-header h1 span{color:#ffd36b!important;text-shadow:0 0 18px #ffd36b55!important}
+.lobby-online{color:#cfffff!important}.lobby-online i{background:#54f4ef!important;box-shadow:0 0 12px #54f4ef!important}
+.lobby-side-title{color:#7df9f0!important;border-bottom-color:#54f4ef55!important}
+.lobby-side-card{background:linear-gradient(115deg,#102d42,#0a1b2c)!important;border-color:#54f4ef55!important;border-left:3px solid #54f4ef!important;color:#efffff!important}
+.lobby-side-card small{color:#a8cbd5!important}.lobby-side-card:hover{background:linear-gradient(115deg,#17465a,#10243a)!important;border-color:#ffd36b!important}
+.lobby-play{background:linear-gradient(100deg,#16c9c4,#54f4ef 58%,#ffd36b)!important;color:#071b28!important;box-shadow:0 8px 24px #16c9c455!important}
+.lobby-side-note{color:#aaf8f1!important}.lobby-hero{border-color:#54f4ef99!important;background-image:linear-gradient(90deg,rgba(3,14,26,.7),rgba(4,22,34,.22)),url("../assets/art/lobby-city.png")!important;box-shadow:inset 0 0 65px #020b15d9,0 10px 35px #0009!important}
+.lobby-hero:before{background:radial-gradient(ellipse at 40% 70%,#54f4ef33,transparent 55%),radial-gradient(ellipse at 80% 85%,#ffd36b22,transparent 38%)!important}
+.lobby-hero-label b{color:#ffd36b!important}.lobby-ready{color:#cfffff!important;background:#06414bbb!important;border-color:#54f4ef99!important}
+.lobby-weapon-art{background:linear-gradient(120deg,#071b2bd9,#12394aa8)!important;border-color:#54f4ef66!important}
+.lobby-profile{color:#d8f5f6!important}.lobby-profile .copy-uid{border-color:#54f4ef88!important;background:#0b2b3b!important;color:#d7ffff!important}
+.lobby-profile b{color:#ffd36b!important}.lobby-rank-strip .rank-mini{border-color:#54f4ef66!important;background:linear-gradient(135deg,#102e42,#081827)!important}
+.lobby-avatar-canvas{z-index:2!important}.lobby-avatar{background:radial-gradient(ellipse at 50% 82%,#54f4ef38,transparent 60%)!important}
+.wall-skin-list .weapon-art,.skin-art{background:radial-gradient(ellipse at 50% 60%,#1a536455,#071421 78%)}
+@media(max-width:720px){.lobby-panel{border-radius:14px}}
