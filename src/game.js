@@ -903,8 +903,15 @@ function renderRegisteredUsers(){
 }
 async function loadRegisteredUsers(){
  const root=$('admin-users-list');if(!adminSession||!root)return;root.textContent='Loading registered player accounts…';
- try{const data=await callAdmin({action:'user-list',adminSession});if(!data?.ok)throw new Error(data?.error||'Could not load registered users.');registeredUsersCache=Array.isArray(data.entries)?data.entries:[];renderRegisteredUsers();}
- catch(error){root.textContent=error.message||'Could not load registered users.';}
+ try{
+  const data=await callAdmin({action:'user-list',adminSession});
+  if(!data?.ok)throw new Error(data?.error||'Could not load registered users.');
+  const rows=data.entries??data.players??data.profiles??data.users??[];
+  if(!Array.isArray(rows))throw new Error('The server returned an invalid registered-player list.');
+  registeredUsersCache=rows.map(user=>({player_uid:String(user.player_uid??user.uid??''),player_name:user.player_name??user.name??'Unnamed player',created_at:user.created_at??user.createdAt??null,status:user.status??'active',reason:user.reason??''})).filter(user=>user.player_uid);
+  renderRegisteredUsers();
+  $('admin-users-count').textContent=(data.total??registeredUsersCache.length)+' REGISTERED • '+registeredUsersCache.length+' SHOWN';
+ }catch(error){registeredUsersCache=[];$('admin-users-count').textContent='LIST ERROR';root.textContent=error.message||'Could not load registered users.';}
 }
 async function moderateRegisteredUser(playerUid,status,button){
  if(!adminSession)return;const previous=button.textContent;button.disabled=true;button.textContent='SAVING…';
@@ -928,7 +935,11 @@ function setAdminPanelView(isSignedIn){
 }
 async function callAdmin(body){
  const {data,error}=await supabase.functions.invoke('admin-grant',{body});
- if(error)throw error;
+ if(error){
+  let message=error.message||'Admin request failed.';
+  try{const response=error.context;if(response&&typeof response.json==='function'){const payload=await response.clone().json();if(payload?.error)message=payload.error;}}catch{}
+  throw new Error(message);
+ }
  if(data?.error)throw new Error(data.error);
  return data;
 }
