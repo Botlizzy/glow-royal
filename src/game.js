@@ -1018,5 +1018,6 @@ renderProfile();renderRankStrip();
 
 init();
 bootstrapPlayer();
+setInterval(()=>{if(playerProfile.uid&&navigator.onLine)enforceAccountRestriction();},20000);
 if(playerProfile.pendingSync&&navigator.onLine)syncPendingPlayer();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
