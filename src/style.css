@@ -489,3 +489,8 @@
  #hud .weapon-switch{grid-column:span 2}
  #hud .defense-wall-btn{right:220px}
 }
+
+
+/* Owned Weapons lobby page */
+.owned-weapons-empty{grid-column:1/-1;padding:22px;text-align:center;border:1px dashed rgba(84,244,239,.28);border-radius:14px;background:rgba(8,20,33,.55)}
+#owned-weapons-modal .weapon-equip-btn{width:100%;min-height:46px;touch-action:manipulation}
