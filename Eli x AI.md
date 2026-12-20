@@ -380,3 +380,11 @@ This document records project changes made with AI assistance.
 
 - Follow-up: Balanced is also the default on desktop-class devices unless a player selects another preset; the settings selector and actual renderer profile stay aligned.
 - Follow-up game commit: `d7c4ba65bfefbf1c7c2d072aa8425e880ca89637`.
+
+
+## 2026-12-20 — Free Fire-inspired lobby and friends rail
+
+- Reorganised the lobby into a three-column command layout: deployment and customization tools on the left, the operator showcase in the centre, and a dedicated friends panel on the right.
+- The right panel displays the live friend count and the existing friend list, with an invite action for each friend and a refresh control. The full Add / Manage Friends screen remains available for UID search, requests and incoming invitations.
+- Kept the existing private 1v1 invite flow and clearly labelled its invite action as 1V1; general squad/party invitations are not implemented by the existing friends backend yet.
+- Existing character showcase and lobby rendering are retained; visual and responsive layout still need testing on the target Android device.
