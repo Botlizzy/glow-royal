@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 // Conservative defaults for mobile GPUs. Visual quality can be raised manually.
 const PRESETS={
- low:{pixelRatio:.72,shadows:false,shadowMap:256,foliage:.2,post:false,far:84,anisotropy:1},
+ low:{pixelRatio:.58,shadows:false,shadowMap:256,foliage:.12,post:false,far:76,anisotropy:1},
  medium:{pixelRatio:.84,shadows:false,shadowMap:512,foliage:.38,post:false,far:112,anisotropy:2},
  high:{pixelRatio:.9,shadows:true,shadowMap:768,foliage:.7,post:false,far:145,anisotropy:4},
  ultra:{pixelRatio:1.05,shadows:true,shadowMap:1024,foliage:1,post:false,far:180,anisotropy:8}
