@@ -59,3 +59,12 @@ This document records project changes made with AI assistance.
 - Added an operator outfit store to the Vault: Shadow Operative (free/default), Crimson Strike, Arctic Phantom, Royal Gold, and Emerald Guard.
 - Added per-account ownership and equipped outfit persistence, coin purchases, and matching suit/accent recolours on the playable character and lobby preview.
 - GitHub commits: `4019112`, `18d1b24`, `6b2da56`, and `0750575`.
+
+
+## 2026-12-20 — Armory expansion and Sweet Vibes weapon collection
+- Expanded the Armory from four to ten weapons: Pulse Rifle, Viper SMG, Longshot DMR, Titan Shotgun, Pixie Sidearm, Comet Carbine, Sweetheart SR, Starfall Sniper, Bloom Blaster, and Guardian LMG.
+- Added generated vector weapon-card artwork for new weapon previews without external image dependencies.
+- Added shotgun spread/pellet behavior for Titan Shotgun and Bloom Blaster, including per-pellet damage and online shot messages.
+- Added the Sweetheart Pop pink weapon finish and updates to the held weapon when a weapon skin is equipped.
+- Added sweet pink/purple armory card styling while retaining the existing mobile layout and controls.
+- GitHub commits: `fd536e7`, `6eacbd6`, and `ef23306`.
