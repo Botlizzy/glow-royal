@@ -479,11 +479,11 @@ function moveBot(b,dx,dz){const nx=THREE.MathUtils.clamp(b.group.position.x+dx,-
 function updatePickups(){for(const p of pickups){if(p.taken)continue;p.group.rotation.y+=.018;p.group.position.y=.1+Math.sin(elapsed*2+p.group.position.x)*.12;if(p.group.position.distanceTo(player.position)<1.7){p.taken=true;p.group.visible=false;if(p.type==='shield'){shield=Math.min(100,shield+35);toast('SHIELD CELL +35');}else if(p.type==='grenade'){const added=inventory.addItem('grenade',1);toast(added.ok?'FRAG GRENADE +1':'BACKPACK FULL');}else{reserve+=30;inventory.addItem('ammo',30);toast('AMMO +30');}hud();}}}
 function updateZone(dt){
  const phases=[
-  {wait:45,shrink:35,radius:34,damage:2},
-  {wait:35,shrink:30,radius:23,damage:3},
-  {wait:30,shrink:25,radius:15,damage:4},
-  {wait:25,shrink:20,radius:9,damage:5},
-  {wait:15,shrink:15,radius:5,damage:6}
+  {wait:75,shrink:55,radius:96,damage:2},
+  {wait:60,shrink:45,radius:66,damage:4},
+  {wait:45,shrink:35,radius:40,damage:8},
+  {wait:30,shrink:25,radius:20,damage:16},
+  {wait:20,shrink:18,radius:6,damage:45}
  ];
  let phaseStart=0,phase=phases[phases.length-1],phaseIndex=phases.length-1;
  for(let i=0;i<phases.length;i++){const duration=phases[i].wait+phases[i].shrink;if(elapsed<phaseStart+duration){phase=phases[i];phaseIndex=i;break;}phaseStart+=duration;}
@@ -514,7 +514,8 @@ function updateZone(dt){
  ui.zone.textContent=phaseIndex>=phases.length-1&&elapsed>=shrinkEnd?'FINAL ZONE':`ZONE ${String(phaseIndex+1).padStart(2,'0')} • ${shrinking?'SHRINKING':clockText}`;
  const outside=Math.hypot(player.position.x-zoneCenterX,player.position.z-zoneCenterZ)>zoneRadius;
  ui.warning.classList.toggle('hidden',!outside);
- if(outside){hp=Math.max(0,hp-dt*phase.damage);if(hp<=0)finish(false);hud();}
+ let botZoneDeaths=0;for(const bot of bots){if(!bot.alive||bot.dropState==='plane')continue;if(Math.hypot(bot.group.position.x-zoneCenterX,bot.group.position.z-zoneCenterZ)>zoneRadius){bot.hp-=dt*phase.damage;if(bot.hp<=0){bot.alive=false;bot.group.visible=false;scene.remove(bot.group);spawnLoot(bot.group.position.clone());botZoneDeaths++;}}}
+ if(outside){hp=Math.max(0,hp-dt*phase.damage);if(hp<=0)finish(false);hud();}else if(botZoneDeaths)hud();
 }
 function hud(){updateWeaponButtons();$('grenade-count').textContent='∞';$('wall-count').textContent=deployedWalls.length;ui.hp.style.width=`${Math.max(0,Math.min(100,hp/2))}%`;ui.hpText.textContent=Math.max(0,Math.ceil(hp));ui.shield.style.width=`${shield}%`;ui.shieldText.textContent=Math.ceil(shield);ui.ammo.textContent=ammo;const networkAlive=lan.active?[...lan.remotePlayers.values()].filter(p=>p.alive).length:0;ui.alive.textContent=`ALIVE ${String((hp>0?1:0)+bots.filter(b=>b.alive).length+networkAlive).padStart(2,'0')}`;$('hud-tokens').textContent=Number(playerProfile?.tokens||0).toLocaleString();}
 function finish(win){if(ended)return;if(lan.active&&!win)friendsSystem?.sendGame({type:'health',health:0,alive:false});clearDropVisuals();if(!playerProfile.claimed.includes('match')){}if(kills>=3&&!playerProfile.claimed.includes('elims')){}updateRankedResult(win);ended=true;running=false;ui.hud.classList.add('hidden');ui.end.classList.remove('hidden');$('end-title').textContent=matchPlaylist==='duel'?(win?'1V1 VICTORY':'1V1 DEFEAT'):(win?'VICTORY':'ELIMINATED');$('end-copy').textContent=matchPlaylist==='duel'?(win?`You defeated your friend! Eliminations: ${kills}. Well played!`:`Your friend won this 1v1. Eliminations: ${kills}. Rematch?`):(win?`Arena secured. Eliminations: ${kills} • Survival: ${Math.floor(elapsed/60)}m ${Math.floor(elapsed%60)}s.`:`You scored ${kills} eliminations • Survival: ${Math.floor(elapsed/60)}m ${Math.floor(elapsed%60)}s. Try another drop.`);const rankBox=$('match-rank-result');if(rankBox){rankBox.classList.toggle('hidden',!lastRankResult);if(lastRankResult){const r=lastRankResult;rankBox.innerHTML='<div class="rank-result-kicker">'+r.playlist+' • RANKED RESULT</div><div class="rank-result-main"><b>'+r.after.tier+'</b><strong>'+(r.delta>=0?'+':'')+r.delta+' RP</strong></div><div class="rank-result-points">'+r.after.points+' RANK POINTS</div><div class="rank-progress"><i style="width:'+r.after.progress+'%"></i></div><small>'+(r.after.next===null?'TOP TIER REACHED':(r.after.next-r.after.points)+' RP TO '+rankTiers.find(t=>t.min===r.after.next).name)+'</small>';} } $('again-btn').textContent=matchPlaylist==='duel'?'REMATCH 1V1':'PLAY AGAIN • '+(matchRanked?'RANKED':'CASUAL');}
