@@ -131,7 +131,8 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
       .on('presence', { event: 'sync' }, () => {
         const count = Object.keys(duelChannel.presenceState()).length;
         const label = $('friends-duel-status');
-        if (label) label.textContent = 'PLAYERS CONNECTED: ' + count + '/2';
+        if (label) label.textContent = 'PLAYERS CONNECTED: ' + count + (lobbyKind === 'party' ? '/4' : '/2');
+        if (lobbyKind === 'party' && count >= 4) status('Team lobby full (4/4). You can choose the mode and start.');
         if (count >= 2 && isHost) revealStartButton();
       });
     await new Promise((resolve, reject) => {
@@ -147,12 +148,26 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     $('friends-duel-start')?.classList.add('hidden'); // Reveal only after the guest accepts or joins presence.
     $('friends-party-controls')?.classList.toggle('hidden', lobbyKind !== 'party');
     const roomHeading = $('friends-duel-room')?.querySelector('.friends-section-head b');
-    if (roomHeading) roomHeading.textContent = lobbyKind === 'party' ? 'TEAM PARTY LOBBY' : 'PRIVATE 1V1 LOBBY';
+    if (roomHeading) roomHeading.textContent = lobbyKind === 'party' ? 'TEAM PARTY LOBBY · UP TO 4 PLAYERS' : 'PRIVATE 1V1 LOBBY';
     const startButton = $('friends-duel-start');
     if (startButton) startButton.textContent = lobbyKind === 'party' ? 'START TEAM MATCH' : 'START 1V1 MATCH';
     const code = $('friends-duel-code'); if (code) code.textContent = roomKey.slice(0, 8).toUpperCase();
     const label = $('friends-duel-status'); if (label) label.textContent = 'Waiting for your friend…';
   };
+  async function sendPartyInvite(friend) {
+    if (!friend?.friend_user_id) throw new Error('Could not identify this friend.');
+    let roomKey = duelRoomKey;
+    const isExistingHostParty = !!duelChannel && isHost && lobbyKind === 'party';
+    if (!isExistingHostParty) {
+      roomKey = crypto.randomUUID();
+      await setDuel(roomKey, true, friend, 'party');
+    } else {
+      const count = Object.keys(duelChannel.presenceState()).length;
+      if (count >= 4) throw new Error('Your team lobby is full. Maximum team size is 4 players.');
+    }
+    await broadcastUser(friend.friend_user_id, 'party_invite', { roomKey, playerName, playerUid, senderUserId: userId });
+  }
+
   let queueChannel = null, queueMode = '', queueRanked = false, queuePairing = false;
   const cancelMatchmaking = async () => {
     queuePairing = false;
@@ -251,12 +266,13 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
           try { await broadcastUser(f.friend_user_id, 'lobby_invite', { roomKey, playerName, playerUid }); } catch (notifyError) { console.warn('Invite saved; live alert unavailable:', notifyError); }
           status('1v1 invitation sent to ' + f.player_name + '.');
         } catch (error) { status(error.message || 'Could not send invite.'); invite.disabled = false; } };
-        const teamInvite = document.createElement('button'); teamInvite.className = 'primary'; teamInvite.textContent = 'INVITE TEAM';
+        const teamInvite = document.createElement('button'); teamInvite.className = 'primary'; teamInvite.textContent = lobbyKind === 'party' && isHost && duelChannel ? 'ADD TO TEAM' : 'INVITE TEAM';
+        teamInvite.disabled = lobbyKind === 'party' && isHost && duelChannel && Object.keys(duelChannel.presenceState()).length >= 4;
         teamInvite.onclick = async () => { teamInvite.disabled = true; try {
-          const roomKey = crypto.randomUUID(); await setDuel(roomKey, true, f, 'party');
-          await broadcastUser(f.friend_user_id, 'party_invite', { roomKey, playerName, playerUid, senderUserId: userId });
-          status('Team invitation sent to ' + f.player_name + '. Choose Battle Royale or Team Clash after they join.');
-        } catch (error) { status(error.message || 'Could not send team invitation.'); teamInvite.disabled = false; await leaveDuel(); } };
+          await sendPartyInvite(f);
+          teamInvite.textContent = 'INVITED';
+          status('Team invitation sent to ' + f.player_name + '. You can add up to 3 friends, then choose a team mode and start.');
+        } catch (error) { status(error.message || 'Could not send team invitation.'); teamInvite.disabled = false; } };
         actions.append(invite, teamInvite); row.append(info, actions); friendRoot.append(row);
       }
 
@@ -363,7 +379,8 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   $('friends-duel-start').onclick = async () => {
     if (!duelChannel || !isHost) return;
     const count = Object.keys(duelChannel.presenceState()).length;
-    if (count < 2) { status('Your friend has not joined yet. Keep the lobby open while they connect.'); return; }
+    if (count < 2) { status('At least one invited player must join before you can start.'); return; }
+    if (lobbyKind === 'party' && count > 4) { status('Team size is limited to 4 players.'); return; }
     const mode = lobbyKind === 'party' ? ($('friends-party-mode')?.value || 'royale') : 'duel';
     const ranked = lobbyKind === 'party' ? !!$('friends-party-ranked')?.checked : false;
     const payload = { roomKey: duelRoomKey, mode, ranked, party: lobbyKind === 'party' };
