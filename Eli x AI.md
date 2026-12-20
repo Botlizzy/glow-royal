@@ -405,3 +405,10 @@ This document records project changes made with AI assistance.
 - Suspensions remain permanent unless manually restored, preserving existing suspension behaviour.
 - Added expiry information to the registered-player admin list.
 - Source commits: 3a95abe1aff39f32a7b1467e4bce96984e1ba7e0, 87634626ecf691366d26d727ad53579e34bc842a, a9cbfabc5192639f1df2b18733e3ad105547c469.
+
+## 2026-12-20 — Maximum-graphics performance optimization
+- Changed the main WebGL renderer preference from low-power to high-performance so supported mobile GPUs can use their faster rendering path.
+- Connected adaptive mobile render resolution to the selected graphics preset instead of capping every mobile preset at the Balanced resolution.
+- Expanded adaptive resolution recovery range and made it step down gradually under sustained rendering pressure, preserving the selected visual preset while scaling pixel workload dynamically.
+- Capped the separate lobby character preview renderer at 30 FPS so it does not compete with the main scene for GPU time while the lobby is open.
+- This is a performance optimization, not a guarantee of zero lag; actual results still require testing on the target Android device.
