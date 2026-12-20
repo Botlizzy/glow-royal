@@ -124,3 +124,12 @@ This document records project changes made with AI assistance.
 - Tuned lobby renderer for sRGB output, ACES tone mapping and soft shadows; retained the same player rig for the lobby and bots.
 - Important limitation: these are in-engine procedural textures and geometry, not newly imported photorealistic scanned assets or a third-party rigged soldier GLB. A truly AAA asset pass still requires licensed external rigged models and authored PBR texture sets.
 - GitHub commits: `893abc33e1ed0712e9116f9cf8d855e36635f166`, `3b735c4d070506778b2439c2faccc723720217f0`.
+
+
+## 2026-12-20 — Modular AAA mobile rendering foundation
+- Added `src/rendering/mobile-renderer.js` with shared Low/Medium/High/Ultra renderer profiles, adaptive pixel-ratio caps, shadow-map policy, ACES filmic tone mapping and sRGB output.
+- Added PBR material factories for weapon metal, operator cloth, armour and foliage, plus an animated Fresnel glow-wall shader.
+- Integrated the rendering profiles into the match and lobby renderers and exposed `window.GlowRendering.setQuality('low'|'medium'|'high'|'ultra')` for runtime graphics selection.
+- Added `docs/AAA-MOBILE-RENDERING.md` covering PBR map standards, weapon/character/foliage/terrain/water/glow-wall shader plans, lighting/post-processing, lobby art direction, LOD budgets, combat VFX, HUD, quality targets, offline/LAN constraints and acceptance checklist.
+- Important scope note: this is the modular rendering foundation and technical-art specification. It does not by itself add photogrammetry assets, a new skinned AAA operator, full texture packs, SSAO/bloom, cascaded shadows, ASTC packaging, GPU-instanced foliage, or all weapon animation/VFX systems. Those remain staged asset/rendering work and must be device-tested.
+- GitHub commits: `c71bb64a3a3eff4f4c8f5641abbc02516d7bc2c0`, `8c34ae83b4cdac761802cb2f5d42c0f814efcd12`, `87ccd70609e85faaf0c9c84d702cf433bc1b540e`.
