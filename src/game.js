@@ -277,6 +277,13 @@ async function enforceAccountRestriction(){
   const restricted=data.status==='banned'||data.status==='suspended';
   $('account-restriction').classList.toggle('hidden',!restricted);
   if(restricted){
+   // Immediately terminate any live match or online room before showing the restriction screen.
+   if(running||lan.active||lan.socket||onlineDuelChannel){
+    if(lan.socket||onlineDuelChannel||lan.active)leaveLan();
+    running=false;paused=false;ended=true;fireHeld=false;sprintHeld=false;
+    ui.hud.classList.add('hidden');ui.pause.classList.add('hidden');ui.end.classList.add('hidden');
+    ui.overlay.classList.add('hidden');$('identity-screen').classList.add('hidden');
+   }
    $('account-restriction-title').textContent=data.status==='banned'?'ACCOUNT BANNED':'ACCOUNT SUSPENDED';
    $('account-restriction-message').textContent=data.status==='banned'?'There are abnormal activities in your account and it is banned.':'Your account has been suspended by Glow Royale administration.';
    $('account-restriction-reason').textContent=data.reason?'Reason: '+data.reason:'Contact Glow Royale support if you believe this is a mistake.';
@@ -1018,6 +1025,6 @@ renderProfile();renderRankStrip();
 
 init();
 bootstrapPlayer();
-setInterval(()=>{if(playerProfile.uid&&navigator.onLine)enforceAccountRestriction();},20000);
+setInterval(()=>{if(playerProfile.uid&&navigator.onLine)enforceAccountRestriction();},2000);
 if(playerProfile.pendingSync&&navigator.onLine)syncPendingPlayer();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
