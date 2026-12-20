@@ -33,9 +33,14 @@ Deno.serve(async(req:Request)=>{
   if(action==="check-account-status"){
    const playerUid=String(body.playerUid||"").trim(),authorization=req.headers.get("Authorization")||"",accessToken=authorization.startsWith("Bearer ")?authorization.slice(7).trim():"";
    if(!/^[0-9]{1,20}$/.test(playerUid)||!accessToken)return reply({error:"A valid signed-in player session is required."},401);
-   const {data:authData,error:authError}=await admin.auth.getUser(accessToken);
-   if(authError||!authData?.user)return reply({error:"Player session could not be verified."},401);
-   const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid").eq("id",authData.user.id).maybeSingle();
+   // Verify the signed JWT locally, then load the authoritative Auth user by its verified subject.
+   // This avoids the session-dependent /auth/v1/user lookup that can reject valid anonymous guest sessions.
+   const {data:claimsData,error:claimsError}=await admin.auth.getClaims(accessToken);
+   const verifiedUserId=String(claimsData?.claims?.sub||"");
+   if(claimsError||!verifiedUserId)return reply({error:"Player session could not be verified."},401);
+   const {data:authData,error:authError}=await admin.auth.admin.getUserById(verifiedUserId);
+   if(authError||!authData?.user||authData.user.id!==verifiedUserId)return reply({error:"Player account could not be verified."},401);
+   const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid").eq("id",verifiedUserId).maybeSingle();
    if(profileError||!profile||profile.player_uid!==playerUid)return reply({error:"Player UID does not match this signed-in account."},403);
    const {data:restriction,error:restrictionError}=await admin.from("glow_account_moderation").select("status,reason").eq("player_uid",playerUid).maybeSingle();
    if(restrictionError)return reply({error:"Could not verify account status."},500);
