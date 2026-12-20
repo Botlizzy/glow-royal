@@ -1,4 +1,4 @@
-export function createFriendsSystem({ supabase, userId, playerUid, playerName, onDuelReady, onDuelLeft, onStartMatch, onGameMessage }) {
+export function createFriendsSystem({ supabase, userId, playerUid, playerName, onDuelReady, onDuelLeft, onStartMatch, onGameMessage, isInMatch, onLeaveMatch }) {
   const $ = id => document.getElementById(id);
   let userChannel = null;
   let duelChannel = null;
@@ -10,12 +10,51 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   let refreshInProgress = false;
   let knownInviteIds = new Set();
   let knownFriendRequestIds = new Set();
+  let dismissedInviteIds = new Set();
+  let activeInvitePrompt = null;
   let matchStartHandled = false;
   let matchStartAcked = false;
   let matchStartRetryTimer = null;
 
   const status = message => { const el = $('friends-status'); if (el) el.textContent = message; };
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const removeInvitePrompt = () => { activeInvitePrompt?.remove(); activeInvitePrompt = null; };
+  const showInvitePrompt = invite => {
+    if (activeInvitePrompt || dismissedInviteIds.has(invite.invite_id)) return;
+    const box = document.createElement('section');
+    box.className = 'match-invite-prompt';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Incoming 1v1 invitation');
+    const heading = document.createElement('b'); heading.textContent = '1V1 INVITATION';
+    const message = document.createElement('p'); message.textContent = (invite.player_name || 'Your friend') + ' wants you to join a 1v1. Accepting will leave your current match.';
+    const actions = document.createElement('div'); actions.className = 'match-invite-actions';
+    const accept = document.createElement('button'); accept.className = 'primary'; accept.textContent = 'ACCEPT';
+    const reject = document.createElement('button'); reject.className = 'secondary'; reject.textContent = 'REJECT';
+    accept.onclick = async () => {
+      accept.disabled = true; reject.disabled = true;
+      try {
+        const result = await call('glow_respond_lobby_invite', { p_invite_id: invite.invite_id, p_accept: true });
+        removeInvitePrompt();
+        if (isInMatch?.()) await onLeaveMatch?.();
+        await setDuel(result[0].room_key, false, { player_name: invite.player_name, player_uid: invite.player_uid, friend_user_id: invite.sender_user_id });
+        await duelChannel.send({ type: 'broadcast', event: 'accepted', payload: { friend: { player_name: playerName, player_uid: playerUid } } });
+        status('Joined ' + invite.player_name + '’s duel lobby. Your previous match was left.');
+        await refresh();
+      } catch (error) { status(error.message || 'Could not join lobby.'); accept.disabled = false; reject.disabled = false; }
+    };
+    reject.onclick = async () => {
+      accept.disabled = true; reject.disabled = true;
+      try {
+        await call('glow_respond_lobby_invite', { p_invite_id: invite.invite_id, p_accept: false });
+        dismissedInviteIds.add(invite.invite_id);
+        removeInvitePrompt();
+        status('Invitation rejected. Your current match continues.');
+        await refresh();
+      } catch (error) { status(error.message || 'Could not reject invitation.'); accept.disabled = false; reject.disabled = false; }
+    };
+    actions.append(accept, reject); box.append(heading, message, actions);
+    document.body.append(box); activeInvitePrompt = box;
+  };
   const call = async (name, args = {}) => {
     const { data, error } = await supabase.rpc(name, args);
     if (error) throw error;
@@ -222,7 +261,11 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
       const hasNewInvite = pendingInvites.some(invite => !knownInviteIds.has(invite.invite_id));
       knownInviteIds = incomingIds;
       const inviteRoot = $('friends-invites'); inviteRoot.replaceChildren();
-      if (hasNewInvite) { $('friends-modal')?.classList.remove('hidden'); status('You have a new 1v1 invitation. Tap JOIN to enter.'); }
+      if (hasNewInvite) { status('You have a new 1v1 invitation.'); }
+      if (isInMatch?.()) {
+        const nextInvite = pendingInvites.find(invite => !dismissedInviteIds.has(invite.invite_id));
+        if (nextInvite) showInvitePrompt(nextInvite);
+      } else if (hasNewInvite) { $('friends-modal')?.classList.remove('hidden'); }
       if (!pendingInvites.length) inviteRoot.innerHTML = '<p class="friends-empty">No lobby invitations.</p>';
       for (const invite of pendingInvites) {
         const row = document.createElement('div'); row.className = 'friends-row';
@@ -230,7 +273,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         info.innerHTML = '<b>' + safe(invite.player_name) + ' invited you to 1v1</b><small>UID ' + safe(invite.player_uid) + '</small>';
         const actions = document.createElement('div'); actions.className = 'friends-actions';
         const accept = document.createElement('button'); accept.className = 'primary'; accept.textContent = 'JOIN';
-        accept.onclick = async () => { accept.disabled = true; try { const result = await call('glow_respond_lobby_invite', { p_invite_id: invite.invite_id, p_accept: true }); await setDuel(result[0].room_key, false, { player_name: invite.player_name, player_uid: invite.player_uid, friend_user_id: invite.sender_user_id }); await duelChannel.send({ type: 'broadcast', event: 'accepted', payload: { friend: { player_name: playerName, player_uid: playerUid } } }); status('Joined ' + invite.player_name + '’s duel lobby.'); await refresh(); } catch (error) { status(error.message || 'Could not join lobby.'); accept.disabled = false; } };
+        accept.onclick = async () => { accept.disabled = true; try { const result = await call('glow_respond_lobby_invite', { p_invite_id: invite.invite_id, p_accept: true }); if (isInMatch?.()) await onLeaveMatch?.(); await setDuel(result[0].room_key, false, { player_name: invite.player_name, player_uid: invite.player_uid, friend_user_id: invite.sender_user_id }); await duelChannel.send({ type: 'broadcast', event: 'accepted', payload: { friend: { player_name: playerName, player_uid: playerUid } } }); status('Joined ' + invite.player_name + '’s duel lobby.'); await refresh(); } catch (error) { status(error.message || 'Could not join lobby.'); accept.disabled = false; } };
         const decline = document.createElement('button'); decline.className = 'secondary'; decline.textContent = 'DECLINE';
         decline.onclick = async () => { try { await call('glow_respond_lobby_invite', { p_invite_id: invite.invite_id, p_accept: false }); await refresh(); } catch (error) { status(error.message); } };
         actions.append(accept, decline); row.append(info, actions); inviteRoot.append(row);
@@ -242,7 +285,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   userChannel = supabase.channel('glow-user:' + userId, { config: { broadcast: { self: false } } })
     .on('broadcast', { event: 'friend_request' }, async () => { status('New friend request received.'); await refresh(); })
     .on('broadcast', { event: 'friend_request_update' }, async ({ payload }) => { status(payload?.accepted ? 'Your friend request was accepted.' : 'Your friend request was declined.'); await refresh(); })
-    .on('broadcast', { event: 'lobby_invite' }, async ({ payload }) => { status((payload?.playerName || 'A friend') + ' invited you to a 1v1 lobby.'); await refresh(); $('friends-modal')?.classList.remove('hidden'); })
+    .on('broadcast', { event: 'lobby_invite' }, async ({ payload }) => { status((payload?.playerName || 'A friend') + ' invited you to a 1v1 lobby.'); await refresh(); if (!isInMatch?.()) $('friends-modal')?.classList.remove('hidden'); })
     .subscribe(state => {
       if (state === 'SUBSCRIBED') refresh();
       else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') status('Live invite alerts reconnecting. Pending invitations will still be checked automatically.');
@@ -310,6 +353,6 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     leaveDuel,
     sendGame: payload => duelChannel?.send({ type: 'broadcast', event: 'game', payload: { ...payload, id: userId, name: playerName } }),
     setGameHandler: handler => { onGameMessage = handler; },
-    close: async () => { if (refreshTimer) clearInterval(refreshTimer); if (matchStartRetryTimer) clearInterval(matchStartRetryTimer); refreshTimer = null; matchStartRetryTimer = null; if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
+    close: async () => { removeInvitePrompt(); if (refreshTimer) clearInterval(refreshTimer); if (matchStartRetryTimer) clearInterval(matchStartRetryTimer); refreshTimer = null; matchStartRetryTimer = null; if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
   };
 }
