@@ -6,6 +6,8 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   let isHost = false;
   let acceptedFriend = null;
   let friends = [];
+  let refreshTimer = null;
+  let refreshInProgress = false;
 
   const status = message => { const el = $('friends-status'); if (el) el.textContent = message; };
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -115,6 +117,8 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   };
 
   const refresh = async () => {
+    if (refreshInProgress) return;
+    refreshInProgress = true;
     try {
       const [friendRows, requests, invites] = await Promise.all([
         call('glow_list_friends'), call('glow_list_pending_friend_requests'), call('glow_list_pending_lobby_invites')
@@ -135,8 +139,11 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
             const roomKey = crypto.randomUUID();
             await setDuel(roomKey, true, f);
             await call('glow_send_lobby_invite', { p_receiver_user_id: f.friend_user_id, p_room_key: roomKey });
-            await broadcastUser(f.friend_user_id, 'lobby_invite', { roomKey, playerName, playerUid });
-            status('1v1 invitation sent to ' + f.player_name + '. Waiting for acceptance…');
+            // The database invite is durable. Broadcast is best-effort because a
+            // temporary Realtime failure must not turn a successfully saved invite
+            // into a false "send failed" message.
+            try { await broadcastUser(f.friend_user_id, 'lobby_invite', { roomKey, playerName, playerUid }); } catch (notifyError) { console.warn('Invite saved; live alert unavailable:', notifyError); }
+            status('1v1 invitation sent to ' + f.player_name + '. It will appear in their incoming invites.');
           } catch (error) { status(error.message || 'Could not send invite.'); invite.disabled = false; }
         };
         row.append(info, invite); friendRoot.append(row);
@@ -171,13 +178,24 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         actions.append(accept, decline); row.append(info, actions); inviteRoot.append(row);
       }
     } catch (error) { status(error.message || 'Could not load friends.'); }
+    finally { refreshInProgress = false; }
   };
 
   userChannel = supabase.channel('glow-user:' + userId, { config: { broadcast: { self: false } } })
     .on('broadcast', { event: 'friend_request' }, async () => { status('New friend request received.'); await refresh(); })
     .on('broadcast', { event: 'friend_request_update' }, async ({ payload }) => { status(payload?.accepted ? 'Your friend request was accepted.' : 'Your friend request was declined.'); await refresh(); })
     .on('broadcast', { event: 'lobby_invite' }, async ({ payload }) => { status((payload?.playerName || 'A friend') + ' invited you to a 1v1 lobby.'); await refresh(); $('friends-modal')?.classList.remove('hidden'); })
-    .subscribe();
+    .subscribe(state => {
+      if (state === 'SUBSCRIBED') refresh();
+      else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') status('Live invite alerts reconnecting. Pending invitations will still be checked automatically.');
+    });
+
+  // Realtime broadcasts are only a fast alert, not the source of truth. Poll the
+  // authenticated player's pending-invite RPC so invites arrive even if a
+  // broadcast is missed, the app reconnects, or the recipient opens later.
+  refreshTimer = setInterval(() => {
+    if (!document.hidden) refresh();
+  }, 5000);
 
   $('friends-search-form').addEventListener('submit', async event => {
     event.preventDefault();
@@ -225,6 +243,6 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     leaveDuel,
     sendGame: payload => duelChannel?.send({ type: 'broadcast', event: 'game', payload: { ...payload, id: userId, name: playerName } }),
     setGameHandler: handler => { onGameMessage = handler; },
-    close: async () => { if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
+    close: async () => { if (refreshTimer) clearInterval(refreshTimer); refreshTimer = null; if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
   };
 }
