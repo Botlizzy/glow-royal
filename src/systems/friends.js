@@ -8,6 +8,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   let friends = [];
   let refreshTimer = null;
   let refreshInProgress = false;
+  let knownInviteIds = new Set();
 
   const status = message => { const el = $('friends-status'); if (el) el.textContent = message; };
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -164,9 +165,14 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         row.append(info, actions); requestRoot.append(row);
       }
 
+      const pendingInvites = invites || [];
+      const incomingIds = new Set(pendingInvites.map(invite => invite.invite_id));
+      const hasNewInvite = pendingInvites.some(invite => !knownInviteIds.has(invite.invite_id));
+      knownInviteIds = incomingIds;
       const inviteRoot = $('friends-invites'); inviteRoot.replaceChildren();
-      if (!invites?.length) inviteRoot.innerHTML = '<p class="friends-empty">No lobby invitations.</p>';
-      for (const invite of invites || []) {
+      if (hasNewInvite) { $('friends-modal')?.classList.remove('hidden'); status('You have a new 1v1 invitation. Tap JOIN to enter.'); }
+      if (!pendingInvites.length) inviteRoot.innerHTML = '<p class="friends-empty">No lobby invitations.</p>';
+      for (const invite of pendingInvites) {
         const row = document.createElement('div'); row.className = 'friends-row';
         const info = document.createElement('div'); info.className = 'friends-person';
         info.innerHTML = '<b>' + safe(invite.player_name) + ' invited you to 1v1</b><small>UID ' + safe(invite.player_uid) + '</small>';
