@@ -152,8 +152,9 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     if (refreshInProgress) return;
     refreshInProgress = true;
     try {
-      const [friendRows, requests, invites] = await Promise.all([
-        call('glow_list_friends'), call('glow_list_pending_friend_requests'), call('glow_list_pending_lobby_invites')
+      const [friendRows, requests, sentRequests, invites] = await Promise.all([
+        call('glow_list_friends'), call('glow_list_pending_friend_requests'),
+        call('glow_list_sent_friend_requests'), call('glow_list_pending_lobby_invites')
       ]);
       friends = friendRows || [];
       const friendRoot = $('friends-list');
@@ -194,6 +195,18 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
           actions.append(button);
         }
         row.append(info, actions); requestRoot.append(row);
+      }
+
+      const sentRoot = $('friends-sent-requests');
+      if (sentRoot) {
+        sentRoot.replaceChildren();
+        if (!sentRequests?.length) sentRoot.innerHTML = '<p class="friends-empty">No pending sent requests.</p>';
+        for (const request of sentRequests || []) {
+          const row = document.createElement('div'); row.className = 'friends-row';
+          const info = document.createElement('div'); info.className = 'friends-person';
+          info.innerHTML = '<b>' + safe(request.player_name) + '</b><small>UID ' + safe(request.player_uid) + ' · REQUEST SENT</small>';
+          row.append(info); sentRoot.append(row);
+        }
       }
 
       const pendingInvites = invites || [];
