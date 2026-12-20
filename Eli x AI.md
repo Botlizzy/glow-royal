@@ -214,3 +214,11 @@ This document records project changes made with AI assistance.
 - Slightly raised low/medium mobile render pixel-ratio presets and view distance while keeping mobile shadows disabled and foliage reduced to balance clarity and performance.
 - Bumped the service-worker cache version so Netlify/Vercel clients fetch the updated UI and game code.
 - Existing match, weapon damage, bot logic, accounts, Supabase integration and LAN code were not intentionally changed. Device FPS and scope behaviour require live testing.
+
+
+## 2026-12-20 — Netlify Vite production build configuration
+
+- Added `netlify.toml` to run `npm run build`, publish the Vite `dist` directory, and use Node.js 20 for production builds.
+- Added an SPA fallback rewrite to `index.html` for client-side routes.
+- Diagnosis: recent Netlify edge request logs showed the production page requesting raw `/src/game.js` and `/src/style.css`, rather than built assets. This is consistent with publishing the source tree instead of Vite's generated `dist` output.
+- Netlify must perform a Git-connected build using this configuration; a raw source upload does not execute the Vite build.
