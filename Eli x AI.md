@@ -106,3 +106,12 @@ This document records project changes made with AI assistance.
 - Added weapon-specific silhouettes for sidearm, carbine, shotgun, sniper and LMG categories while preserving weapon names, damage, prices, ownership and buy/equip logic.
 - Upgraded the armory cards with larger weapon previews, deeper lighting/shadows, refined spacing and mobile-responsive sizing.
 - GitHub commits: `5633e2132893267c501f986c2c5b3ee478f43694`, `4cb22d1bbbec2c8d6aaebdbd3b8081c08c5b118f`.
+
+
+## 2026-12-20 — Third-person battle graphics and combat HUD refresh
+- Tightened the over-the-shoulder camera framing and field of view so the operator occupies more of the screen during ground combat.
+- Increased mobile render resolution and enabled a reduced-resolution real-time shadow map on mobile, with brighter natural lighting and softer distance fog.
+- Added tactical field details to the shared player/bot operator model: plate-carrier webbing, extra pouches, shoulder protection, backpack roll, side kit, reinforced knee guards and boot soles. Bots continue to use the same player character builder and equipped operator skin.
+- Added a live tactical minimap showing buildings, the safe-zone ring, the player heading and nearby landed bots, plus a kill counter.
+- Reworked the mobile HUD toward a battle-royale layout: compact match counters, minimap, clearer health/shield bars, left movement joystick, right-side action cluster, prominent fire control and cleaner weapon/ammo panel.
+- GitHub commits: `6aca4d029464feb2cc928e066051188b4d3f0666`, `e1a89f42cdee6d790c004ecd0d4a453ad4cee74f`, `88a78eefb21fdac0428a52539bca0b4f99c08bc0`, `a646d498590dd90bcbd0514c60ea30be670e73d6`.
