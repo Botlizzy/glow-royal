@@ -541,3 +541,11 @@ This document records project changes made with AI assistance.
 - Strong performances can earn meaningful RP even in a loss; poor performances no longer receive the same reward as high-impact matches.
 - Rank results continue to update the selected playlist ranking only.
 - Requires gameplay testing across different kill counts, damage totals, survival times, and rank tiers; production deployment is not verified.
+
+
+## 2026-12-21 — Admin rank selection and rank-save diagnostics
+
+- Replaced the admin rank-point amount field with a rank-name selector. Admins can enter a UID, choose the playlist, then assign Gold, Master, Heroic, Grandmaster, or a Grandmaster star tier directly.
+- Extended ranked tier definitions consistently in the player UI and server-side rank handler.
+- Hardened rank updates by requesting the updated profile row back from Supabase, detecting zero-row updates, and returning the underlying database error rather than the previous generic save-failed message.
+- Deployed the updated admin-grant Edge Function; production client UI still requires deployment before the new rank selector appears.
