@@ -445,3 +445,12 @@ This document records project changes made with AI assistance.
 - Moved the generated password into a prominent, full-width result panel at the top of the registered-player list, with the UID, explicit login instructions and a copy button; added a clipboard fallback for browsers that block the Clipboard API.
 - Only the Vercel deployment is requested for this repair. The updated Edge Function must also be deployed to Supabase for the password reset action to work; Vercel hosts the client UI and cannot deploy that backend function by itself.
 - Source updates and production verification pending.
+
+
+## 2026-12-20 — Compact narrow-screen Android layout (360 DPI request)
+
+- Added narrow-screen touch-device responsive overrides for 430px and 360px CSS viewport widths.
+- Reduced lobby panel width/padding, three-column side spacing, card dimensions, typography and menu gaps so the lobby fits narrow phone viewports without horizontal overflow.
+- Reduced modal, admin, friends, inventory, weapon-card and queue-panel padding/widths; tightened combat HUD control footprints and repositioned touch controls for narrow screens.
+- These are viewport-width responsive rules; Android's 360 DPI setting is physical density and does not directly equal CSS viewport width. Verify on the user's Oppo at its actual display/zoom settings before claiming perfect fit.
+- Vercel-only deployment requested; Netlify intentionally not deployed.
