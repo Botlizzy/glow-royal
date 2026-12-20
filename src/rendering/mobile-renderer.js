@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 
-// Conservative defaults for mobile GPUs. Visual quality can be raised manually.
+// Conservative defaults for mobile GPUs. Balanced is the recommended starting point.
 const PRESETS={
  low:{pixelRatio:.58,shadows:false,shadowMap:256,foliage:.12,post:false,far:76,anisotropy:1},
+ balanced:{pixelRatio:.78,shadows:false,shadowMap:384,foliage:.25,post:false,far:98,anisotropy:2},
  medium:{pixelRatio:.84,shadows:false,shadowMap:512,foliage:.38,post:false,far:112,anisotropy:2},
  high:{pixelRatio:.9,shadows:true,shadowMap:768,foliage:.7,post:false,far:145,anisotropy:4},
  ultra:{pixelRatio:1.05,shadows:true,shadowMap:1024,foliage:1,post:false,far:180,anisotropy:8}
