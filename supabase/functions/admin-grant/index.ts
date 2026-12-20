@@ -31,7 +31,7 @@ Deno.serve(async(req:Request)=>{
    return reply({ok:true,serverNow:new Date().toISOString(),expiresAt:data?.expires_at||null,access:{sh:valid&&data.sh_enabled===true,dp:valid&&data.dp_enabled===true}});
   }
   if(action==="check-account-status"){
-   const playerUid=String(body.playerUid||"").trim(),authorization=req.headers.get("Authorization")||"",accessToken=authorization.replace(/^Bearer\\s+/i,"");
+   const playerUid=String(body.playerUid||"").trim(),authorization=req.headers.get("Authorization")||"",accessToken=authorization.startsWith("Bearer ")?authorization.slice(7).trim():"";
    if(!/^[0-9]{1,20}$/.test(playerUid)||!accessToken)return reply({error:"A valid signed-in player session is required."},401);
    const {data:authData,error:authError}=await admin.auth.getUser(accessToken);
    if(authError||!authData?.user)return reply({error:"Player session could not be verified."},401);
