@@ -527,3 +527,30 @@
 .account-password-form{max-width:100%;margin:12px 0}
 .account-password-form input{box-sizing:border-box}
 .account-security-panel .setting-help{display:block}
+
+
+/* Free Fire-inspired social lobby: operator centre stage, friends-only right rail. */
+.lobby-layout{grid-template-columns:minmax(180px,.82fr) minmax(320px,1.72fr) minmax(205px,.9fr);gap:clamp(8px,1.1vw,16px)}
+.lobby-side-left{scrollbar-width:thin;scrollbar-color:#54f4ef55 transparent}
+.lobby-customize-title{margin-top:5px}
+.lobby-hero{grid-template-columns:minmax(0,1fr);justify-items:center;background-position:center 58%}
+.lobby-hero .lobby-avatar{grid-column:1;grid-row:1;width:100%;height:min(62vh,520px);min-height:270px;justify-self:center;align-self:end}
+.lobby-hero .lobby-loadout{position:absolute;z-index:3;right:12px;bottom:12px;max-width:42%;padding:10px 12px;border:1px solid #54f4ef66;border-radius:8px;background:linear-gradient(120deg,#061321d9,#061321f2);backdrop-filter:blur(5px)}
+.lobby-friends-panel{gap:9px;padding:7px 5px;overflow:hidden;border:1px solid #54f4ef55;border-radius:10px;background:linear-gradient(160deg,#0b1e30eF,#071321eF)}
+.lobby-friends-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 5px 8px;border-bottom:1px solid #54f4ef44}
+.lobby-friends-heading .lobby-side-title{padding:4px 0;border:0}
+.lobby-friends-total{padding:4px 0;color:#a8cbd5;font:800 10px Orbitron;letter-spacing:1px}
+.lobby-friends-total b{color:#ffd36b;font-size:17px;margin-right:4px}
+.lobby-friends-refresh{width:34px;height:34px;margin:0;border:1px solid #54f4ef66;border-radius:8px;background:#102d42;color:#cfffff;font-size:21px}
+.lobby-friends-hint{margin:0;padding:2px 5px;color:#9cb9c8;font-size:10px;line-height:1.45}
+.lobby-friends-list{flex:1;min-height:80px;max-height:none;overflow:auto;align-content:start;padding:2px}
+.lobby-friends-list .friends-row{align-items:center;flex-direction:column;gap:7px;padding:10px;background:linear-gradient(110deg,#102a3c,#0b1a2a);border-color:#54f4ef35}
+.lobby-friends-list .friends-person{width:100%;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:8px}
+.lobby-friends-list .friends-person:before{content:'●';display:grid;place-items:center;width:25px;height:25px;border:1px solid #54f4ef66;border-radius:50%;color:#6effc0;font-size:9px;box-shadow:0 0 10px #54f4ef22}
+.lobby-friends-list .friends-person b{font-size:10px}
+.lobby-friends-list .friends-person small{grid-column:2}
+.lobby-friends-list .friends-row>button{width:100%;min-height:34px;margin:0;background:linear-gradient(90deg,#087e83,#1ac6bd);border-color:#64fff0;color:#041c25;font:900 9px Orbitron;letter-spacing:.5px}
+.lobby-friends-list .friends-empty{padding:14px 8px;text-align:center;line-height:1.6}
+.lobby-manage-friends{margin-top:auto;min-height:48px;text-align:left}
+@media(max-width:760px){.lobby-layout{grid-template-columns:minmax(105px,.72fr) minmax(150px,1.25fr) minmax(112px,.8fr);gap:4px}.lobby-friends-panel{padding:4px 3px;gap:5px}.lobby-friends-heading{padding:2px}.lobby-friends-total{font-size:8px}.lobby-friends-total b{font-size:14px}.lobby-friends-hint{font-size:8px}.lobby-friends-list .friends-row{padding:6px;gap:5px}.lobby-friends-list .friends-person b{font-size:8px}.lobby-friends-list .friends-person small{font-size:8px}.lobby-friends-list .friends-row>button{min-height:29px;padding:6px;font-size:8px}.lobby-manage-friends{font-size:8px;padding:6px}.lobby-manage-friends small{font-size:7px}.lobby-hero .lobby-avatar{height:48vh;min-height:180px}.lobby-hero .lobby-loadout{right:5px;bottom:5px;max-width:48%;padding:6px}}
+@media(max-height:520px){.lobby-layout{grid-template-columns:minmax(145px,.82fr) minmax(280px,1.7fr) minmax(180px,.9fr)}.lobby-friends-panel{gap:5px}.lobby-friends-list .friends-row{padding:6px}.lobby-hero .lobby-avatar{height:53vh;min-height:160px}}
