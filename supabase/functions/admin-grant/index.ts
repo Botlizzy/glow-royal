@@ -28,7 +28,7 @@ Deno.serve(async(req:Request)=>{
    const {data,error}=await admin.from("glow_combat_access").select("sh_enabled,dp_enabled,expires_at").eq("player_uid",playerUid).maybeSingle();
    if(error)return reply({error:"Could not verify player tool access."},500);
    const valid=!!data&&(!data.expires_at||new Date(data.expires_at).getTime()>Date.now());
-   return reply({ok:true,access:{sh:valid&&data.sh_enabled===true,dp:valid&&data.dp_enabled===true}});
+   return reply({ok:true,serverNow:new Date().toISOString(),expiresAt:data?.expires_at||null,access:{sh:valid&&data.sh_enabled===true,dp:valid&&data.dp_enabled===true}});
   }
   const bootstrapPassword=Deno.env.get("GLOW_ADMIN_PASSWORD")||"";
   const {data:saved,error:readError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).maybeSingle();
@@ -75,9 +75,11 @@ Deno.serve(async(req:Request)=>{
   if(action==="access-grant"){
    const playerUid=String(body.playerUid||"").trim(),shEnabled=body.shEnabled===true,dpEnabled=body.dpEnabled===true,duration=String(body.duration||"permanent");
    if(!/^[0-9]{1,20}$/.test(playerUid)||(!shEnabled&&!dpEnabled))return reply({error:"Enter a valid UID and select at least one tool."},400);
-   const durationMs={"1h":3600000,"2h":7200000,"1d":86400000,"2d":172800000,"permanent":null};
-   if(!Object.prototype.hasOwnProperty.call(durationMs,duration))return reply({error:"Choose a valid access duration."},400);
-   const expiresAt=durationMs[duration]===null?null:new Date(Date.now()+durationMs[duration]).toISOString();
+   const durationMs={"1m":60000,"5m":300000,"10m":600000,"1h":3600000,"2h":7200000,"1d":86400000,"2d":172800000,"permanent":null};
+   let lifetimeMs=durationMs[duration];
+   if(duration==="custom"){const amount=Number(body.customAmount),unit=String(body.customUnit||"");const multiplier={minutes:60000,hours:3600000,days:86400000}[unit];if(!Number.isSafeInteger(amount)||amount<1||amount>525600||!multiplier)return reply({error:"Choose a valid custom duration (1 to 525600 minutes, or equivalent hours/days)."},400);lifetimeMs=amount*multiplier;}
+   else if(!Object.prototype.hasOwnProperty.call(durationMs,duration))return reply({error:"Choose a valid access duration."},400);
+   const expiresAt=lifetimeMs===null?null:new Date(Date.now()+lifetimeMs).toISOString();
    const {data,error}=await admin.from("glow_combat_access").upsert({player_uid:playerUid,sh_enabled:shEnabled,dp_enabled:dpEnabled,expires_at:expiresAt,granted_by:"admin",granted_at:new Date().toISOString()},{onConflict:"player_uid"}).select("player_uid,sh_enabled,dp_enabled,expires_at").single();
    if(error)return reply({error:"Could not grant tool access."},500);
    return reply({ok:true,entry:data});
