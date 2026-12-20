@@ -167,15 +167,15 @@
 #hud-edit-toggle.active{background:#72551d;border-color:#ffe08a;color:#fff2c4}
 @media(pointer:coarse){.combat-controls .action-btn{min-width:53px;min-height:50px;padding:5px 7px}.control-glyph{font-size:19px}}
 
-#crosshair{width:34px;height:34px;border:0;border-radius:0;display:grid;place-items:center;font-size:0;color:#fff;filter:drop-shadow(0 1px 3px #07111b);pointer-events:none}
+#crosshair{width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;font-size:0;color:#fff;filter:drop-shadow(0 1px 3px #07111b);pointer-events:none}
 #crosshair .crosshair-glyph{display:none}
-.reticle-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 4px #15202b}
-.reticle-arm{position:absolute;width:8px;height:2px;background:#fff;border-radius:2px;box-shadow:0 0 3px #07111b}
-.reticle-arm.top{top:0;left:50%;transform:translateX(-50%) rotate(90deg)}
-.reticle-arm.bottom{bottom:0;left:50%;transform:translateX(-50%) rotate(90deg)}
-.reticle-arm.left{left:0;top:50%;transform:translateY(-50%)}
-.reticle-arm.right{right:0;top:50%;transform:translateY(-50%)}
-#crosshair:after{content:none}
+.reticle-dot{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 4px #15202b}
+.reticle-arm{position:absolute;width:5px;height:1.5px;background:#fff;border-radius:2px;box-shadow:0 0 3px #07111b}
+.reticle-arm.top{top:3px;left:50%;transform:translateX(-50%) rotate(90deg)}
+.reticle-arm.bottom{bottom:3px;left:50%;transform:translateX(-50%) rotate(90deg)}
+.reticle-arm.left{left:3px;top:50%;transform:translateY(-50%)}
+.reticle-arm.right{right:3px;top:50%;transform:translateY(-50%)}
+#crosshair:after{content:'';position:absolute;inset:8px;border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 4px #07111b;pointer-events:none}
 #crosshair .reload-progress{position:absolute;inset:-9px;border-radius:50%;pointer-events:none}
 
 #crosshair{top:50%}
