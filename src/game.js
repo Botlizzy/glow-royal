@@ -651,7 +651,7 @@ function updateRankedResult(win){
  playerProfile.rankings[key]=next;saveProfile();lastRankResult={playlist:playlistNames[key],delta,before:rankInfo(old),after:rankInfo(next),win,kills,damageDealt:Math.round(damageDealt)};
  supabase.auth.getSession().then(({data})=>{const userId=data?.session?.user?.id;if(userId)supabase.from('glow_profiles').update({rankings:playerProfile.rankings}).eq('id',userId).then(({error})=>{if(error)console.warn('Rank sync failed:',error.message);});}).catch(error=>console.warn('Rank sync unavailable:',error));
 }
-function renderRankStrip(){const el=$('lobby-rank-strip');if(!el)return;el.innerHTML='';for(const key of ['lone','clash','royale']){const info=rankInfo(Number(playerProfile.rankings[key]||0)),card=document.createElement('div');card.className='rank-mini';card.innerHTML='<span>'+playlistNames[key]+'</span><b>'+info.tier+'</b><small>'+info.points+' RP</small>';el.append(card);}}
+function renderRankStrip(){for(const key of ['lone','clash','royale']){const info=rankInfo(Number(playerProfile.rankings[key]||0)),label=$('rank-'+key);if(label)label.textContent=info.tier+' • '+info.points+' RP';}const el=$('lobby-rank-strip');if(!el)return;el.innerHTML='';for(const key of ['lone','clash','royale']){const info=rankInfo(Number(playerProfile.rankings[key]||0)),card=document.createElement('div');card.className='rank-mini';card.innerHTML='<span>'+playlistNames[key]+'</span><b>'+info.tier+'</b><small>'+info.points+' RP</small>';el.append(card);}}
 function openModeSelect(){ $('room-code').classList.add('hidden');renderRankStrip();openModal('mode-modal');}
 function choosePlaylist(key,ranked){
  matchPlaylist=key;matchRanked=ranked;$('mode-modal').classList.add('hidden');startGame();
