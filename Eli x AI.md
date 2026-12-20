@@ -436,3 +436,12 @@ This document records project changes made with AI assistance.
 - Game code commit: da4ef14c60d53118beb27e972670497a040c8e08.
 - Styling commit: a0150e3d6e18cf5fd90f7cc64320620be5fe822d.
 - Physical testing on multiple DPI settings is still required.
+
+
+## 2026-12-20 — Repair admin-generated player password reset
+
+- Found the root cause: the admin UI called `user-password-reset`, but the deployed `admin-grant` Edge Function had no handler for that action, so no password update was being performed.
+- Added a server-side, admin-session-protected handler that resolves the registered UID to its Supabase Auth user and updates the password through Supabase Admin Auth; it returns success only after the update succeeds.
+- Moved the generated password into a prominent, full-width result panel at the top of the registered-player list, with the UID, explicit login instructions and a copy button; added a clipboard fallback for browsers that block the Clipboard API.
+- Only the Vercel deployment is requested for this repair. The updated Edge Function must also be deployed to Supabase for the password reset action to work; Vercel hosts the client UI and cannot deploy that backend function by itself.
+- Source updates and production verification pending.
