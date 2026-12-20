@@ -222,3 +222,10 @@ This document records project changes made with AI assistance.
 - Added an SPA fallback rewrite to `index.html` for client-side routes.
 - Diagnosis: recent Netlify edge request logs showed the production page requesting raw `/src/game.js` and `/src/style.css`, rather than built assets. This is consistent with publishing the source tree instead of Vite's generated `dist` output.
 - Netlify must perform a Git-connected build using this configuration; a raw source upload does not execute the Vite build.
+
+
+## 2026-12-20 — Mobile scope, multi-touch firing, and right-side HUD layout
+- Connected the scope control to the in-match aim toggle and kept its control available while the player moves or jumps.
+- Changed touch firing to track the specific fire pointer, so touching the scope or another HUD control with a second finger does not cancel an ongoing shot. The player can scope and fire simultaneously while moving/jumping.
+- Reorganized mobile combat actions into a compact right-side two-column cluster; placed scope directly beside the fire button and retained the movement joystick on the left. Added a narrower-screen layout.
+- Gameplay and device-level multi-touch behaviour still need testing on the target phone.
