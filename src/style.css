@@ -519,3 +519,11 @@
  #hud .scope-btn{width:48px;height:48px;min-width:48px;min-height:48px}
  #hud .shoot-btn{width:62px;height:62px;min-width:62px;min-height:62px}
 }
+
+/* UID + password account security */
+.identity-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px auto;max-width:390px}
+.identity-mode-tabs .scope-option{font-size:9px;padding:11px 5px}
+.account-security-panel{border:1px solid #54f4ef44;border-radius:12px;padding:14px;margin:16px 0;background:#08172a88}
+.account-password-form{max-width:100%;margin:12px 0}
+.account-password-form input{box-sizing:border-box}
+.account-security-panel .setting-help{display:block}
