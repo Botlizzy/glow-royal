@@ -29,9 +29,10 @@ Deno.serve(async(req:Request)=>{
    if(authError||!user)return reply({ok:true,access:{sh:false,dp:false}});
    const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid").eq("id",user.id).maybeSingle();
    if(profileError||String(profile?.player_uid||"")!==playerUid)return reply({ok:true,access:{sh:false,dp:false}});
-   const {data,error}=await admin.from("glow_combat_access").select("sh_enabled,dp_enabled").eq("player_uid",playerUid).maybeSingle();
+   const {data,error}=await admin.from("glow_combat_access").select("sh_enabled,dp_enabled,expires_at").eq("player_uid",playerUid).maybeSingle();
    if(error)return reply({error:"Could not verify player tool access."},500);
-   return reply({ok:true,access:{sh:data?.sh_enabled===true,dp:data?.dp_enabled===true}});
+   const valid=!data?.expires_at||new Date(data.expires_at).getTime()>Date.now();
+   return reply({ok:true,access:{sh:valid&&data?.sh_enabled===true,dp:valid&&data?.dp_enabled===true}});
   }
   const bootstrapPassword=Deno.env.get("GLOW_ADMIN_PASSWORD")||"";
   const {data:saved,error:readError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).maybeSingle();
@@ -71,14 +72,17 @@ Deno.serve(async(req:Request)=>{
   if(!saved||session.cv!==saved.updated_at)return reply({error:"Admin session was revoked. Sign in again."},401);
   if(action==="verify")return reply({ok:true,expiresInDays:30});
   if(action==="access-list"){
-   const {data,error}=await admin.from("glow_combat_access").select("player_uid,sh_enabled,dp_enabled,granted_at").order("granted_at",{ascending:false}).limit(100);
+   const {data,error}=await admin.from("glow_combat_access").select("player_uid,sh_enabled,dp_enabled,granted_at,expires_at").order("granted_at",{ascending:false}).limit(100);
    if(error)return reply({error:"Could not load tool access list."},500);
    return reply({ok:true,entries:data||[]});
   }
   if(action==="access-grant"){
-   const playerUid=String(body.playerUid||"").trim(),shEnabled=body.shEnabled===true,dpEnabled=body.dpEnabled===true;
+   const playerUid=String(body.playerUid||"").trim(),shEnabled=body.shEnabled===true,dpEnabled=body.dpEnabled===true,duration=String(body.duration||"permanent");
    if(!/^[0-9]{1,20}$/.test(playerUid)||(!shEnabled&&!dpEnabled))return reply({error:"Enter a valid UID and select at least one tool."},400);
-   const {data,error}=await admin.from("glow_combat_access").upsert({player_uid:playerUid,sh_enabled:shEnabled,dp_enabled:dpEnabled,granted_by:"admin",granted_at:new Date().toISOString()},{onConflict:"player_uid"}).select("player_uid,sh_enabled,dp_enabled").single();
+   const durationMs={"1h":3600000,"2h":7200000,"1d":86400000,"2d":172800000,"permanent":null};
+   if(!Object.prototype.hasOwnProperty.call(durationMs,duration))return reply({error:"Choose a valid access duration."},400);
+   const expiresAt=durationMs[duration]===null?null:new Date(Date.now()+durationMs[duration]).toISOString();
+   const {data,error}=await admin.from("glow_combat_access").upsert({player_uid:playerUid,sh_enabled:shEnabled,dp_enabled:dpEnabled,expires_at:expiresAt,granted_by:"admin",granted_at:new Date().toISOString()},{onConflict:"player_uid"}).select("player_uid,sh_enabled,dp_enabled,expires_at").single();
    if(error)return reply({error:"Could not grant tool access."},500);
    return reply({ok:true,entry:data});
   }
