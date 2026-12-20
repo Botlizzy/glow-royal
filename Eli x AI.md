@@ -115,3 +115,12 @@ This document records project changes made with AI assistance.
 - Added a live tactical minimap showing buildings, the safe-zone ring, the player heading and nearby landed bots, plus a kill counter.
 - Reworked the mobile HUD toward a battle-royale layout: compact match counters, minimap, clearer health/shield bars, left movement joystick, right-side action cluster, prominent fire control and cleaner weapon/ammo panel.
 - GitHub commits: `6aca4d029464feb2cc928e066051188b4d3f0666`, `e1a89f42cdee6d790c004ecd0d4a453ad4cee74f`, `88a78eefb21fdac0428a52539bca0b4f99c08bc0`, `a646d498590dd90bcbd0514c60ea30be670e73d6`.
+
+
+## 2026-12-20 — Realism pass: operator materials and 3D lobby base
+- Added generated PBR-style fabric, armor and rubber surface maps for the shared articulated operator rig; updated helmet and visor to clear-coated physical materials with metallic hardware.
+- Added textured concrete and roof surfaces plus framed, mullioned reflective windows to battlefield buildings.
+- Built a 3D military-base lobby backdrop with hangar facade, lit windows, shipping containers, guard tower, floodlights, supply crates and transport-aircraft silhouette around the existing operator stage.
+- Tuned lobby renderer for sRGB output, ACES tone mapping and soft shadows; retained the same player rig for the lobby and bots.
+- Important limitation: these are in-engine procedural textures and geometry, not newly imported photorealistic scanned assets or a third-party rigged soldier GLB. A truly AAA asset pass still requires licensed external rigged models and authored PBR texture sets.
+- GitHub commits: `893abc33e1ed0712e9116f9cf8d855e36635f166`, `3b735c4d070506778b2439c2faccc723720217f0`.
