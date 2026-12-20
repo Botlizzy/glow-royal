@@ -495,3 +495,5 @@ This document records project changes made with AI assistance.
 - Added a party-match flag to prevent friendly-fire damage from the invited teammate. Each player's ranked result is still recorded to their own profile.
 - Team invites are currently live-session Realtime invitations and require the friend to be online. This is a two-player party, not a full multi-member squad; authoritative online matchmaking, AI squadmates, and two-device end-to-end testing remain outstanding.
 - Source commit: pending.
+
+- Follow-up commit: `55f88c7b41d8c8efe5463120b8c57a60ca668013` enables local AI opponents in each player's party match, while the invited human teammate remains visible and protected from friendly fire. The AI opponents are client-local rather than a shared server-authoritative bot population.
