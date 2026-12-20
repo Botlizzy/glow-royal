@@ -144,7 +144,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     });
     onDuelReady?.({ channel: duelChannel, roomKey, isHost, friend: acceptedFriend });
     $('friends-duel-room')?.classList.remove('hidden');
-    $('friends-duel-start')?.classList.toggle('hidden', !host);
+    $('friends-duel-start')?.classList.add('hidden'); // Reveal only after the guest accepts or joins presence.
     $('friends-party-controls')?.classList.toggle('hidden', lobbyKind !== 'party');
     const roomHeading = $('friends-duel-room')?.querySelector('.friends-section-head b');
     if (roomHeading) roomHeading.textContent = lobbyKind === 'party' ? 'TEAM PARTY LOBBY' : 'PRIVATE 1V1 LOBBY';
