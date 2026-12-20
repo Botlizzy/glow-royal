@@ -396,3 +396,12 @@ This document records project changes made with AI assistance.
 - Simulation delta continues to account for elapsed time across skipped frames, with the existing safety cap retained.
 - This is adaptive load control, not a guarantee of higher FPS; actual smoothness and thermal behaviour need testing on the target Android device.
 - Source commit: 9fe3bff4d5da2040d8ffea8f62b9e4ec1854a23f.
+
+## 2026-12-20 — Configurable account ban duration
+
+- Added admin ban-duration choices: 1 day, 2 days, 3 days, 1 week (7 days), or permanent.
+- Timed bans store a server-side expiry timestamp and automatically restore account access when the expiry passes.
+- Kept the existing LIFT BAN / restore controls; admins can still revoke a ban immediately regardless of its selected duration.
+- Suspensions remain permanent unless manually restored, preserving existing suspension behaviour.
+- Added expiry information to the registered-player admin list.
+- Source commits: 3a95abe1aff39f32a7b1467e4bce96984e1ba7e0, 87634626ecf691366d26d727ad53579e34bc842a, a9cbfabc5192639f1df2b18733e3ad105547c469.
