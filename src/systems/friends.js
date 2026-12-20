@@ -64,6 +64,51 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     const code = $('friends-duel-code'); if (code) code.textContent = roomKey.slice(0, 8).toUpperCase();
     const label = $('friends-duel-status'); if (label) label.textContent = 'Waiting for your friend…';
   };
+  let queueChannel = null, queueMode = '', queueRanked = false, queuePairing = false;
+  const cancelMatchmaking = async () => {
+    queuePairing = false;
+    if (queueChannel) await supabase.removeChannel(queueChannel);
+    queueChannel = null; queueMode = '';
+  };
+  const findMatch = async (mode, ranked = false) => {
+    await cancelMatchmaking();
+    if (duelChannel) await leaveDuel();
+    queueMode = mode; queueRanked = !!ranked; queuePairing = false;
+    const topic = 'glow-match:' + mode + ':' + (ranked ? 'ranked' : 'casual');
+    const channel = supabase.channel(topic, { config: { presence: { key: userId } } });
+    queueChannel = channel;
+    const tryPair = async () => {
+      if (queuePairing || queueChannel !== channel) return;
+      const members = Object.entries(channel.presenceState()).flatMap(([key, rows]) => (rows || []).map(row => ({ id: key, ...row })));
+      const unique = [...new Map(members.map(member => [member.id, member])).values()].sort((a,b) => a.id.localeCompare(b.id));
+      if (unique.length < 2) { status('Searching ' + mode.toUpperCase() + ' ' + (ranked ? 'RANKED' : 'CASUAL') + ' — waiting for another player…'); return; }
+      const pair = unique.slice(0,2);
+      if (!pair.some(member => member.id === userId)) return;
+      queuePairing = true;
+      const host = pair[0].id === userId;
+      const opponent = pair.find(member => member.id !== userId);
+      const roomKey = 'mm-' + mode + '-' + (ranked ? 'r' : 'c') + '-' + pair.map(member => member.id.replace(/-/g,'').slice(0,12)).join('-');
+      try {
+        await supabase.removeChannel(channel); if (queueChannel === channel) queueChannel = null;
+        await setDuel(roomKey, host, { player_name: opponent?.name || 'Online Runner', player_uid: opponent?.uid || '' });
+        status('Opponent found! Preparing your match…');
+        if (host) setTimeout(async () => {
+          if (!duelChannel) return;
+          await duelChannel.send({ type: 'broadcast', event: 'start', payload: { roomKey, mode, ranked } });
+        }, 1100);
+      } catch (error) { queuePairing = false; status(error.message || 'Could not connect to your opponent.'); }
+    };
+    channel.on('presence', { event: 'sync' }, tryPair).on('presence', { event: 'join' }, tryPair);
+    await new Promise((resolve, reject) => channel.subscribe(async state => {
+      if (state === 'SUBSCRIBED') {
+        await channel.track({ uid: playerUid, name: playerName, mode, ranked, joined_at: new Date().toISOString() });
+        status('Searching ' + mode.toUpperCase() + ' ' + (ranked ? 'RANKED' : 'CASUAL') + ' for an online player…');
+        resolve();
+      } else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') reject(new Error('Matchmaking connection failed. Check your internet and try again.'));
+    }));
+    await tryPair();
+    return { cancel: cancelMatchmaking };
+  };
   const leaveDuel = async () => {
     if (duelChannel) await supabase.removeChannel(duelChannel);
     duelChannel = null; duelRoomKey = ''; isHost = false; $('friends-duel-room')?.classList.add('hidden'); onDuelLeft?.();
@@ -172,10 +217,12 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
 
   return {
     refresh,
+    findMatch,
+    cancelMatchmaking,
     getDuelChannel: () => duelChannel,
     leaveDuel,
     sendGame: payload => duelChannel?.send({ type: 'broadcast', event: 'game', payload: { ...payload, id: userId, name: playerName } }),
     setGameHandler: handler => { onGameMessage = handler; },
-    close: async () => { if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
+    close: async () => { if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
   };
 }
