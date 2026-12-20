@@ -377,3 +377,10 @@
 .lobby-hero .lobby-avatar-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
 .lobby-hero .lobby-avatar #lobby-operator{display:none!important;}
 @media(max-width:760px){.lobby-hero .lobby-avatar{min-height:210px;height:34vh;}}
+
+
+/* Articulated lobby operator now mirrors the selected in-match character. */
+.lobby-hero .lobby-avatar-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.lobby-hero .lobby-avatar{position:relative;min-height:260px;background:radial-gradient(ellipse at 50% 88%,rgba(84,244,239,.30),rgba(255,79,163,.10) 35%,transparent 65%);}
+.lobby-hero .lobby-avatar:after{content:'';position:absolute;z-index:-1;left:8%;right:8%;bottom:2%;height:16%;border-radius:50%;background:radial-gradient(ellipse,rgba(84,244,239,.28),rgba(255,79,163,.12) 42%,transparent 72%);filter:blur(8px);pointer-events:none;}
+@media(max-width:760px){.lobby-hero .lobby-avatar{min-height:220px;height:34vh;}}
