@@ -494,6 +494,6 @@ This document records project changes made with AI assistance.
 - Added a team lobby leader control for Frontier Royale or Team Clash, with a Ranked toggle. The leader broadcasts the selected mode so both clients enter the same playlist.
 - Added a party-match flag to prevent friendly-fire damage from the invited teammate. Each player's ranked result is still recorded to their own profile.
 - Team invites are currently live-session Realtime invitations and require the friend to be online. This is a two-player party, not a full multi-member squad; authoritative online matchmaking, AI squadmates, and two-device end-to-end testing remain outstanding.
-- Source commit: pending.
+- Source commits: `3d0eee15f2e815eb980ad78a1fbb2eb1869398c7`, `55f88c7b41d8c8efe5463120b8c57a60ca668013`, `96d1b4ef8cb2da3847399740e45c4b9898bacea1`, and `8dd9c4c0095375e72c04c27c98d03d1ab37b0697`.
 
 - Follow-up commit: `55f88c7b41d8c8efe5463120b8c57a60ca668013` enables local AI opponents in each player's party match, while the invited human teammate remains visible and protected from friendly fire. The AI opponents are client-local rather than a shared server-authoritative bot population.
