@@ -23,16 +23,12 @@ Deno.serve(async(req:Request)=>{
   if(action==="check-access"){
    const playerUid=String(body.playerUid||"").trim();
    if(!/^[0-9]{1,20}$/.test(playerUid))return reply({error:"Invalid player UID."},400);
-   const authorization=req.headers.get("Authorization")||"",jwt=authorization.replace(/^Bearer\\s+/i,"");
-   if(!jwt)return reply({ok:true,access:{sh:false,dp:false}});
-   const {data:{user},error:authError}=await admin.auth.getUser(jwt);
-   if(authError||!user)return reply({ok:true,access:{sh:false,dp:false}});
-   const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid").eq("id",user.id).maybeSingle();
-   if(profileError||String(profile?.player_uid||"")!==playerUid)return reply({ok:true,access:{sh:false,dp:false}});
+   // Glow Royale player profiles currently use a local UID identity rather than Supabase Auth.
+   // Resolve the UID directly; return only feature booleans, never the access row or admin data.
    const {data,error}=await admin.from("glow_combat_access").select("sh_enabled,dp_enabled,expires_at").eq("player_uid",playerUid).maybeSingle();
    if(error)return reply({error:"Could not verify player tool access."},500);
-   const valid=!data?.expires_at||new Date(data.expires_at).getTime()>Date.now();
-   return reply({ok:true,access:{sh:valid&&data?.sh_enabled===true,dp:valid&&data?.dp_enabled===true}});
+   const valid=!!data&&(!data.expires_at||new Date(data.expires_at).getTime()>Date.now());
+   return reply({ok:true,access:{sh:valid&&data.sh_enabled===true,dp:valid&&data.dp_enabled===true}});
   }
   const bootstrapPassword=Deno.env.get("GLOW_ADMIN_PASSWORD")||"";
   const {data:saved,error:readError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).maybeSingle();
