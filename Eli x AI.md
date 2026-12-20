@@ -163,3 +163,11 @@ This document records project changes made with AI assistance.
 - LAN shot messages carry weapon and sender UID metadata; incoming shot damage is capped at 70 normally and permits the 420 cap only for the matching UID and weapon identifier.
 - Clarified the existing Admin Console SH/DP access controls: grant either tool to any numeric player UID, choose temporary or permanent access, view active grants, and revoke access.
 - Device performance and multiplayer behaviour still require live testing.
+
+
+## 2026-12-20 — Admin-managed ROYAL 420 access
+- Added an independent ROYAL 420 permission checkbox to the Admin Console's UID access grant form.
+- Admins can grant the 420-damage rifle to any UID with the same temporary/custom/permanent expiry options as SH/DP, see it in the active permissions list, and revoke the UID's permissions.
+- Extended the secure admin Edge Function to read, list, grant and revoke the `royal420_enabled` permission using the existing protected admin session.
+- Player clients now check their own server-side permission before showing or equipping ROYAL 420; the original owner UID remains entitled.
+- Added database migration for the new permission column. Multiplayer clients accept the weapon identifier for the 420-damage cap; access to equip remains controlled by the server-verified player permission.
