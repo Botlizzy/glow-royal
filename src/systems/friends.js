@@ -9,6 +9,8 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   let refreshTimer = null;
   let refreshInProgress = false;
   let knownInviteIds = new Set();
+  let matchStartHandled = false;
+  let matchStartRetryTimer = null;
 
   const status = message => { const el = $('friends-status'); if (el) el.textContent = message; };
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,6 +34,9 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     if (duelChannel) await supabase.removeChannel(duelChannel);
     duelRoomKey = roomKey;
     isHost = host;
+    matchStartHandled = false;
+    if (matchStartRetryTimer) clearInterval(matchStartRetryTimer);
+    matchStartRetryTimer = null;
     acceptedFriend = friend || acceptedFriend;
     duelChannel = supabase.channel('glow-duel:' + roomKey, {
       config: { broadcast: { self: false }, presence: { key: userId } }
@@ -42,9 +47,16 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         $('friends-duel-start')?.classList.remove('hidden');
         status((acceptedFriend?.player_name || 'Your friend') + ' joined. Start the 1v1 when ready.');
       })
-      .on('broadcast', { event: 'start' }, ({ payload }) => {
-        status('1v1 match starting…');
+      .on('broadcast', { event: 'start' }, async ({ payload }) => {
+        if (matchStartHandled) return;
+        matchStartHandled = true;
+        status('Opponent found! Loading battlefield…');
         onStartMatch?.({ roomKey, friend: acceptedFriend, payload, host: isHost });
+        try { await duelChannel.send({ type: 'broadcast', event: 'start_ack', payload: { roomKey } }); } catch (error) { console.warn('Match start acknowledgement failed:', error); }
+      })
+      .on('broadcast', { event: 'start_ack' }, () => {
+        if (matchStartRetryTimer) clearInterval(matchStartRetryTimer);
+        matchStartRetryTimer = null;
       })
       .on('broadcast', { event: 'game' }, ({ payload }) => onGameMessage?.(payload))
       .on('presence', { event: 'sync' }, () => {
@@ -95,10 +107,26 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         await supabase.removeChannel(channel); if (queueChannel === channel) queueChannel = null;
         await setDuel(roomKey, host, { player_name: opponent?.name || 'Online Runner', player_uid: opponent?.uid || '' });
         status('Opponent found! Preparing your match…');
-        if (host) setTimeout(async () => {
-          if (!duelChannel) return;
-          await duelChannel.send({ type: 'broadcast', event: 'start', payload: { roomKey, mode, ranked } });
-        }, 1100);
+        if (host) {
+          // Retry the start signal until the guest confirms receipt. This avoids
+          // leaving either player on the matchmaking/cancel screen when the
+          // guest's duel channel subscribes slightly later.
+          let attempts = 0;
+          const sendStart = async () => {
+            if (!duelChannel || matchStartHandled || attempts >= 12) {
+              if (matchStartRetryTimer) clearInterval(matchStartRetryTimer);
+              matchStartRetryTimer = null;
+              return;
+            }
+            attempts++;
+            try { await duelChannel.send({ type: 'broadcast', event: 'start', payload: { roomKey, mode, ranked } }); }
+            catch (error) { console.warn('Match start signal retry:', error); }
+          };
+          await sendStart();
+          if (!matchStartHandled) matchStartRetryTimer = setInterval(sendStart, 500);
+          matchStartHandled = true;
+          onStartMatch?.({ roomKey, friend: acceptedFriend, payload: { roomKey, mode, ranked }, host: true });
+        }
       } catch (error) { queuePairing = false; status(error.message || 'Could not connect to your opponent.'); }
     };
     channel.on('presence', { event: 'sync' }, tryPair).on('presence', { event: 'join' }, tryPair);
@@ -215,8 +243,17 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
       const add = document.createElement('button'); add.className = 'primary'; add.textContent = 'SEND FRIEND REQUEST';
       add.onclick = async () => {
         add.disabled = true;
-        try { await call('glow_send_friend_request', { p_receiver_uid: player.player_uid }); if (player.friend_user_id) await broadcastUser(player.friend_user_id, 'friend_request', { playerUid }); result.textContent = 'Friend request sent to ' + player.player_name + '.'; }
-        catch (error) { result.textContent = error.message || 'Could not send request.'; add.disabled = false; }
+        try {
+          await call('glow_send_friend_request', { p_receiver_uid: player.player_uid });
+          // The request is persisted in Supabase. A Realtime alert is only a
+          // convenience; the recipient's periodic refresh will still receive it.
+          if (player.friend_user_id) {
+            try { await broadcastUser(player.friend_user_id, 'friend_request', { playerUid }); }
+            catch (notifyError) { console.warn('Friend request saved; live alert unavailable:', notifyError); }
+          }
+          result.textContent = 'Friend request sent to ' + player.player_name + '. They will see it in Friend Requests.';
+          await refresh();
+        } catch (error) { result.textContent = error.message || 'Could not send request.'; add.disabled = false; }
       };
       result.append(label, add);
     } catch (error) { result.textContent = error.message || 'Search failed.'; }
@@ -249,6 +286,6 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     leaveDuel,
     sendGame: payload => duelChannel?.send({ type: 'broadcast', event: 'game', payload: { ...payload, id: userId, name: playerName } }),
     setGameHandler: handler => { onGameMessage = handler; },
-    close: async () => { if (refreshTimer) clearInterval(refreshTimer); refreshTimer = null; if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
+    close: async () => { if (refreshTimer) clearInterval(refreshTimer); if (matchStartRetryTimer) clearInterval(matchStartRetryTimer); refreshTimer = null; matchStartRetryTimer = null; if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
   };
 }
