@@ -135,3 +135,12 @@ This document records project changes made with AI assistance.
 - GitHub commits: `c71bb64a3a3eff4f4c8f5641abbc02516d7bc2c0`, `8c34ae83b4cdac761802cb2f5d42c0f814efcd12`, `87ccd70609e85faaf0c9c84d702cf433bc1b540e`.
 
 - Follow-up correction: renamed the renderer-profile variable to avoid colliding with the existing player `renderProfile()` UI function, and restored the player profile refresh calls. This addresses the identifier collision found by the first GitHub build attempt; a fresh successful build has not yet been confirmed.
+
+
+## 2026-12-20 — Mobile lag and lightweight graphics pass
+- Changed touch-device graphics default to Low, with a conservative 0.62 base pixel ratio (further capped by device pixel ratio) and lower anisotropy/draw distance/foliage profile.
+- Reduced the mobile render resolution multiplier and switched mobile rendering to a low-power GPU preference.
+- Disabled real-time sun and lobby-operator shadows on mobile to reduce GPU shadow-pass cost; desktop shadow support remains available.
+- Reduced mobile bot AI/animation update frequency slightly while preserving the existing bot roster and gameplay logic.
+- Kept Medium/High/Ultra profiles available for devices with more GPU headroom.
+- Performance changes are committed; actual FPS and thermal behaviour still need validation on the target Android device.
