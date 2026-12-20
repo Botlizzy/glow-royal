@@ -566,3 +566,10 @@ This document records project changes made with AI assistance.
 - Added connected-player count and a four-player capacity check, and updated lobby copy to explain both match types.
 - GitHub source commit: `003dd14bb3d1732a9e7cd7d53771ee37fa112c7f`.
 - Requires live two-to-four-account testing. Vercel production deployment and verification are still pending.
+
+## 2026-12-21 — Repair friend-match start controls and live admin rank updates
+
+- Fixed a lobby initialization race where the host could receive the accepted-friend / presence signal before the start button was mounted, then hide the button afterward. The lobby now re-checks connected players after mounting and reveals **START 1V1 MATCH** or **START TEAM MATCH** when a second player is already present.
+- Kept the team mode and ranked controls visible for party lobbies and retained the four-player limit.
+- Added live rank synchronization for signed-in players: Supabase Realtime listens for updates to that player's `glow_profiles` row, and a four-second polling fallback covers missed Realtime events or reconnects. The rank strip updates without requiring a page refresh.
+- GitHub source changes are pending deployment and require two-account 1v1/team testing plus a live admin rank-change test.
