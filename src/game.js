@@ -16,7 +16,52 @@ const artAssets={
  skin:{havoc:new URL('../assets/art/skin-havoc-x-rifle.png',import.meta.url).href,arctic:new URL('../assets/art/skin-arctic-pulse-smg.png',import.meta.url).href,solar:new URL('../assets/art/skin-solar-flare-dmr.png',import.meta.url).href},
  wall:new URL('../assets/art/defense-wall.png',import.meta.url).href
 };
-function customWeaponArt(kind,accent='#55e8df',label='GLOW ROYALE'){const p={pistol:'M88 104h174l24 18h-66l-10 70h-48l-12-70H88z',carbine:'M40 100h335v26H40z M104 83h160v16H104z M145 126h44v55h-44z',shotgun:'M34 99h345v30H34z M72 80h65v22H72z M170 128h44v53h-44z',sniper:'M30 100h360v20H30z M115 77h160v22H115z M160 120h42v63h-42z',lmg:'M24 98h360v29H24z M92 76h190v22H92z M130 126h52v54h-52z'};const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220"><rect width="420" height="220" rx="18" fill="#091526"/><circle cx="210" cy="110" r="86" fill="'+accent+'" opacity=".17"/><path d="'+(p[kind]||p.carbine)+'" fill="#101d2b" stroke="'+accent+'" stroke-width="5" stroke-linejoin="round"/><path d="M30 153h360" stroke="'+accent+'" stroke-opacity=".4"/><text x="22" y="194" fill="#d9efff" font-family="Arial" font-size="12" letter-spacing="3">'+label+'</text></svg>';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);}
+function customWeaponArt(kind,accent='#55e8df',label='GLOW ROYALE'){
+ const shapes={
+  pistol:{stock:'M84 105h70l18 12h-6l-8 56h-38l-13-54H84z',body:'M145 88h102l20 17-10 30H151l-18-17z',barrel:'M239 91h102l12 13-8 13H251z',mag:'M169 131h35l-5 58h-28z',optic:'',grip:'M137 128l35 0-10 52h-30z'},
+  carbine:{stock:'M43 91h72v34H43l-20-12V101z',body:'M105 87h143l30 17-9 38H111l-20-20z',barrel:'M251 96h115l17 10-5 13H253z',mag:'M155 135h48l-5 61h-37z',optic:'M139 68h78v18h-78z',grip:'M119 130h36l-4 48h-26z'},
+  shotgun:{stock:'M35 93h82v42H35l-18-14V107z',body:'M108 89h158l22 19-14 35H112l-20-23z',barrel:'M260 96h113l20 12-5 14H260z',mag:'M175 136h44l-4 56h-36z',optic:'M145 73h54v15h-54z',grip:'M119 132h39l-5 49h-30z'},
+  sniper:{stock:'M30 94h89v38H30l-15-12v-15z',body:'M110 89h151l25 19-13 34H115l-18-23z',barrel:'M255 99h126l18 10-4 11H257z',mag:'M164 137h40l-3 53h-34z',optic:'M145 53h91v20h-91z',grip:'M117 131h35l-4 48h-28z'},
+  lmg:{stock:'M25 92h90v43H25l-16-13v-17z',body:'M108 87h164l28 19-13 38H112l-20-23z',barrel:'M268 98h107l20 12-5 13H270z',mag:'M157 136h58l-2 60h-50z',optic:'M143 67h75v18h-75z',grip:'M116 132h37l-4 48h-29z'}
+ };
+ const s=shapes[kind]||shapes.carbine;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220">
+ <defs>
+  <linearGradient id="bg" x2="0.9" y2="1"><stop stop-color="#14283b"/><stop offset=".55" stop-color="#081421"/><stop offset="1" stop-color="#050b14"/></linearGradient>
+  <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#9aabb8"/><stop offset=".18" stop-color="#536574"/><stop offset=".48" stop-color="#1d2a36"/><stop offset=".78" stop-color="#101923"/><stop offset="1" stop-color="#687887"/></linearGradient>
+  <linearGradient id="poly" x2="0.1" y2="1"><stop stop-color="#465563"/><stop offset=".35" stop-color="#202d39"/><stop offset="1" stop-color="#0b121b"/></linearGradient>
+  <linearGradient id="accent" x2="0" y2="1"><stop stop-color="${accent}"/><stop offset="1" stop-color="#263847"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+  <pattern id="grip" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0l7 7" stroke="#a8bac6" stroke-opacity=".22" stroke-width="1.5"/></pattern>
+ </defs>
+ <rect width="420" height="220" rx="17" fill="url(#bg)"/>
+ <ellipse cx="211" cy="169" rx="170" ry="18" fill="#000" opacity=".7" filter="url(#shadow)"/>
+ <ellipse cx="210" cy="115" rx="165" ry="70" fill="${accent}" opacity=".055"/>
+ <g stroke="#080e15" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="${s.stock}" fill="url(#poly)"/>
+  <path d="${s.body}" fill="url(#steel)"/>
+  <path d="${s.barrel}" fill="url(#steel)"/>
+  <path d="${s.mag}" fill="url(#poly)"/>
+  <path d="${s.grip}" fill="url(#poly)"/>
+ </g>
+ <path d="M${kind==='pistol'?'90 111h60':'34 101h75'}" stroke="#aab9c4" stroke-opacity=".35" stroke-width="3"/>
+ <path d="M${kind==='pistol'?'151 94h93':'112 94h142'}" stroke="#d7e2e9" stroke-opacity=".55" stroke-width="2"/>
+ <path d="${kind==='pistol'?'247 97h91':'256 101h110'}" stroke="#d7e2e9" stroke-opacity=".48" stroke-width="2"/>
+ <path d="${s.mag}" fill="url(#grip)" stroke="none" opacity=".85"/>
+ <path d="M${kind==='pistol'?'181 131h19':'163 136h40'}" stroke="#080d13" stroke-width="3"/>
+ <path d="M${kind==='pistol'?'185 135q-12 12 0 20':'178 139q-15 14 0 23'}" fill="none" stroke="#aebbc4" stroke-width="2"/>
+ <g fill="#101923" stroke="#8c9aa5" stroke-width="1.5"><circle cx="129" cy="105" r="3"/><circle cx="238" cy="108" r="3"/><circle cx="151" cy="125" r="2.5"/><circle cx="221" cy="125" r="2.5"/></g>
+ <path d="M${kind==='pistol'?'251 91h88':'253 96h122'}" stroke="#070c12" stroke-width="5"/>
+ <path d="M${kind==='pistol'?'342 96v25':'376 102v18'}" stroke="#080e15" stroke-width="5"/>
+ <path d="${s.optic||'M0 0'}" fill="url(#poly)" stroke="#080e15" stroke-width="4"/>
+ <path d="${s.optic||'M0 0'}" fill="none" stroke="${accent}" stroke-width="2" opacity=".8"/>
+ <g stroke="#dce8ef" stroke-opacity=".45" stroke-width="1.5"><path d="M115 83h122"/><path d="M120 145h120"/><path d="M${kind==='pistol'?'180 177h18':'168 184h28'}"/></g>
+ <path d="M32 202h356" stroke="${accent}" stroke-opacity=".55" stroke-width="2"/>
+ <text x="34" y="191" fill="#e6f3fa" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="2.2">${label}</text>
+ <text x="386" y="191" text-anchor="end" fill="${accent}" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.5">GR / ARMORY</text>
+ </svg>`;
+ return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+}
 const adminSessionStorageKey='glowRoyaleAdminSessionV1';
 let adminSession=localStorage.getItem(adminSessionStorageKey)||'';
 const loadingStarted=performance.now();
