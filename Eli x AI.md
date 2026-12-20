@@ -17,4 +17,6 @@ This document records project changes made with AI assistance.
 ## Deployment and verification
 
 - Database migration: `add_glow_account_moderation` (applied).
-- Frontend build and production deployment status to be recorded after CI/Vercel verification.
+- GitHub Actions frontend build: passed (`npm ci` and `npm run build`).
+- Supabase `admin-grant` Edge Function: deployed successfully as active version 15.
+- Production Vercel deployment: not completed. The GitHub Actions deploy job cannot authenticate because the repository's `VERCEL_TOKEN` secret is empty/missing; the job fails at `vercel pull --environment=production` before building or deploying. Add a valid Vercel token as the GitHub Actions repository secret `VERCEL_TOKEN`, then rerun the production deploy workflow.
