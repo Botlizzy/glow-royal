@@ -198,3 +198,11 @@ This document records project changes made with AI assistance.
 - Confirmed the latest manual Netlify deploy reused files from an earlier upload with the same commit, so it did not demonstrate that the current source was freshly built with the new environment values.
 - Recorded this diagnostic change to trigger a new Git-connected production build and verify whether the Supabase configuration is embedded in the fresh Vite bundle.
 - The permanent loading-screen issue remains unresolved until the fresh build and browser startup are verified.
+
+
+## 2026-12-20 — Mobile bot rendering and app cache refresh
+
+- Added a low-poly, shared-geometry bot visual path on low-power/mobile devices, replacing dozens of independently rendered character parts per bot with three shared meshes.
+- Kept fully articulated bot models on desktop; bot AI, health, weapons, damage, drop flow and match count are unchanged.
+- Bumped the service-worker shell cache version so clients discard the previous cached app shell and fetch the latest frontend files.
+- Intended to reduce mobile GPU draw-call load and prevent stale cached startup assets. Actual FPS and Netlify startup still require live-device verification.
