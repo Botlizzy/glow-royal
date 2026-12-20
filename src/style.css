@@ -661,3 +661,12 @@
   #hud .combat-controls .action-btn{width:39px;height:38px;min-width:39px;min-height:38px}
   #hud .shoot-btn{width:52px;height:52px;min-width:52px;min-height:52px}
 }
+
+
+/* Small non-blocking invite prompt: gameplay remains visible and interactive. */
+.match-invite-prompt{position:fixed;z-index:10000;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:min(310px,calc(100vw - 24px));padding:13px 14px;border:1px solid #58e7e4;border-radius:12px;background:linear-gradient(145deg,#102b40f5,#071321f5);box-shadow:0 12px 34px #0009,0 0 18px #48e8e455;pointer-events:auto;backdrop-filter:blur(12px)}
+.match-invite-prompt>b{display:block;color:#a9fbf5;font:800 11px Orbitron,sans-serif;letter-spacing:1.1px}
+.match-invite-prompt>p{margin:8px 0 11px;color:#edfaff;font-size:12px;line-height:1.45}
+.match-invite-actions{display:flex;gap:8px}
+.match-invite-actions button{flex:1;margin:0;padding:9px 10px;font-size:10px}
+@media(max-width:430px){.match-invite-prompt{top:max(8px,env(safe-area-inset-top));right:8px;width:min(270px,calc(100vw - 16px));padding:10px 11px}.match-invite-prompt>p{font-size:11px}.match-invite-actions button{padding:8px 7px}}
