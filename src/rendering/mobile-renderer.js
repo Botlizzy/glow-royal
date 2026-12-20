@@ -1,36 +1,41 @@
 import * as THREE from 'three';
 
+// Conservative defaults for mobile GPUs. Visual quality can be raised manually.
 const PRESETS={
- low:{pixelRatio:.75,shadows:false,shadowMap:512,foliage:0.35,post:false,far:95,anisotropy:2},
- medium:{pixelRatio:.9,shadows:true,shadowMap:768,foliage:.6,post:false,far:130,anisotropy:4},
- high:{pixelRatio:1,shadows:true,shadowMap:1024,foliage:1,post:false,far:180,anisotropy:8},
- ultra:{pixelRatio:1.25,shadows:true,shadowMap:1536,foliage:1.35,post:false,far:220,anisotropy:12}
+ low:{pixelRatio:.62,shadows:false,shadowMap:256,foliage:.2,post:false,far:78,anisotropy:1},
+ medium:{pixelRatio:.76,shadows:false,shadowMap:512,foliage:.38,post:false,far:105,anisotropy:2},
+ high:{pixelRatio:.9,shadows:true,shadowMap:768,foliage:.7,post:false,far:145,anisotropy:4},
+ ultra:{pixelRatio:1.05,shadows:true,shadowMap:1024,foliage:1,post:false,far:180,anisotropy:8}
 };
-function detectDefaultQuality(){
+function detectDefaultQuality(mobile){
  const coarse=matchMedia('(pointer: coarse)').matches,memory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
- if(coarse&&(memory<=3||cores<=4))return 'low';
- if(coarse&&(memory<=4||cores<=6))return 'medium';
+ if(mobile||coarse){
+  if(memory<=4||cores<=6)return 'low';
+  return 'medium';
+ }
+ if(memory<=4||cores<=4)return 'medium';
  return 'high';
 }
 export function createMobileRendering(renderer,{mobile=false,quality=null}={}){
- let active=PRESETS[quality]||PRESETS[detectDefaultQuality()],activeName=quality||detectDefaultQuality();
+ const initial=quality||detectDefaultQuality(mobile);
+ let active=PRESETS[initial]||PRESETS.low,activeName=PRESETS[initial]?initial:'low';
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.08;
+ renderer.toneMappingExposure=1.04;
  renderer.shadowMap.enabled=active.shadows;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- renderer.setPixelRatio(Math.min(devicePixelRatio,active.pixelRatio*(mobile?.92:1.15)));
+ renderer.shadowMap.type=THREE.PCFShadowMap;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,active.pixelRatio*(mobile?.88:1)));
  renderer.info.autoReset=true;
  const apply=name=>{
-  const p=PRESETS[name]||PRESETS.medium;active=p;activeName=PRESETS[name]?name:'medium';
+  const p=PRESETS[name]||PRESETS.low;active=p;activeName=PRESETS[name]?name:'low';
   renderer.shadowMap.enabled=p.shadows;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,p.pixelRatio*(mobile?.92:1.15)));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,p.pixelRatio*(mobile?.88:1)));
   return {quality:activeName,...p};
  };
  return {apply,get quality(){return activeName;},get profile(){return active;}};
 }
 export function createWeaponPBR({base=0x343b42,metalness=.78,roughness=.32,wear=0x778087}={}){
- return new THREE.MeshStandardMaterial({color:base,metalness,roughness,envMapIntensity:1.15});
+ return new THREE.MeshStandardMaterial({color:base,metalness,roughness,envMapIntensity:.9});
 }
 export function createOperatorPBR({color=0x39443b,texture=null}={}){
  return new THREE.MeshStandardMaterial({color,map:texture||null,roughness:.88,metalness:.02});
@@ -50,9 +55,9 @@ export function createGlowWallMaterial(color=0x54f4ef){
  void main(){float fres=pow(1.0-max(dot(normalize(vNormal),normalize(vView)),0.0),2.2);float scan=.88+.12*sin(gl_FragCoord.y*.12-uTime*3.0);float pulse=.88+.12*sin(uTime*2.1);float alpha=clamp(.12+fres*.58,0.0,.78);gl_FragColor=vec4(uColor*(.7+fres*1.8)*scan*pulse,alpha);}`});
  material.userData.update=t=>{material.uniforms.uTime.value=t;};return material;
 }
-export function tuneSceneForMobile(scene,{fogColor=0x829b91,fogDensity=.0045}={}){
+export function tuneSceneForMobile(scene,{fogColor=0x829b91,fogDensity=.0055}={}){
  scene.fog=new THREE.FogExp2(fogColor,fogDensity);
- scene.traverse(o=>{if(o.isMesh){o.castShadow=o.castShadow&&o.geometry?.attributes?.position?.count<50000;o.receiveShadow=o.receiveShadow&&o.geometry?.attributes?.position?.count<100000;}});
+ scene.traverse(o=>{if(o.isMesh){o.castShadow=o.castShadow&&o.geometry?.attributes?.position?.count<12000;o.receiveShadow=o.receiveShadow&&o.geometry?.attributes?.position?.count<24000;}});
  return scene;
 }
 export const MOBILE_RENDER_PRESETS=Object.freeze(Object.keys(PRESETS));
