@@ -505,3 +505,12 @@ This document records project changes made with AI assistance.
 - Added adaptive Glow Wall descent speed: consecutive taps increase the next wall's descent speed from 24 up to 78 world units per second. The speed is included in network wall messages so remote players see the same descent timing.
 - Reduced the aircraft departure countdown from 42 seconds to 15 seconds and moved bot eject scheduling into that shorter window. Players retain manual TAP TO EJECT control.
 - Physical two-account / two-device testing and deployment of the updated Supabase `admin-grant` Edge Function are still required before admin rank grants are live.
+
+
+## 2026-12-20 — Unlimited ammunition, No Reload, and Aim Kill permissions
+- All weapons now have unlimited reserve ammunition across game modes; magazines can reload from the unlimited reserve.
+- Added an NR secret-tool toggle that instantly refills the magazine and removes reload delay for players with permission.
+- Added an AK secret-tool toggle that locks aim to an enemy head and applies one-shot damage when the target is acquired.
+- Admin UID access form now grants/revokes NR and AK alongside SH, DP, and ROYAL 420, with existing expiry controls.
+- Edge Function access checks return NR/AK flags and enforce them on remote Aim Kill damage.
+- Requires the matching Supabase migration and deployment, then gameplay testing on two devices.
