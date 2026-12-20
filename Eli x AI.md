@@ -302,3 +302,9 @@ This document records project changes made with AI assistance.
 - The camera sight direction and shot aim receive a limited blend toward the target rather than an instant hard lock.
 - Source commit: `125151059105ac62ba0c161f3c8b9235ff493f35`.
 - Requires live gameplay/device testing to tune the strength and confirm the sight feel.
+
+
+## 2026-12-20 — Vercel CLI deployment workflow repair
+- Updated the GitHub Actions production deploy workflow from Vercel CLI 41.7.2 to 47.2.2 after Vercel rejected the old CLI at deploy time (the build itself succeeded).
+- Workflow commit: `1a4290e94f444a6294b29b3d71013220f8ae58e4`.
+- Awaiting a fresh workflow run to verify production deployment.
