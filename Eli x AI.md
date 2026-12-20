@@ -293,3 +293,12 @@ This document records project changes made with AI assistance.
 - Increased ESP refresh responsiveness while keeping it throttled on low-power devices.
 - GitHub game commit: `9a575450ec6364b6e5d0f47b98509153ba30bfea`.
 - Build, live deployment, visual appearance and phone performance still require verification.
+
+
+## 2026-12-20 — Fair body-focused scope aim assist
+- Added scope-only aim assist for all players, independent of SH/DP account permissions.
+- The assist gently favours a visible enemy's torso within a narrow cone and range, and supports both bots and remote duel players.
+- Added line-of-sight checks against map blockers and deployed defence walls; it does not lead/predict enemy movement, so strafing, jumping and taking cover can break the assist.
+- The camera sight direction and shot aim receive a limited blend toward the target rather than an instant hard lock.
+- Source commit: `125151059105ac62ba0c161f3c8b9235ff493f35`.
+- Requires live gameplay/device testing to tune the strength and confirm the sight feel.
