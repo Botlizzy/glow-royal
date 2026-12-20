@@ -206,3 +206,11 @@ This document records project changes made with AI assistance.
 - Kept fully articulated bot models on desktop; bot AI, health, weapons, damage, drop flow and match count are unchanged.
 - Bumped the service-worker shell cache version so clients discard the previous cached app shell and fetch the latest frontend files.
 - Intended to reduce mobile GPU draw-call load and prevent stale cached startup assets. Actual FPS and Netlify startup still require live-device verification.
+
+
+## 2026-12-20 — Weapon scope and mobile visual tuning
+
+- Added a toggleable ADS scope overlay and camera zoom; sniper-class rifles receive stronger zoom than other weapons. Touch look uses the selected scope sensitivity while aiming.
+- Slightly raised low/medium mobile render pixel-ratio presets and view distance while keeping mobile shadows disabled and foliage reduced to balance clarity and performance.
+- Bumped the service-worker cache version so Netlify/Vercel clients fetch the updated UI and game code.
+- Existing match, weapon damage, bot logic, accounts, Supabase integration and LAN code were not intentionally changed. Device FPS and scope behaviour require live testing.
