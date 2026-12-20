@@ -334,3 +334,5 @@
 
 /* Admin UID tool-access manager */
 .admin-access-check{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #35536a;border-radius:7px;background:#0b1b2e;color:#dffaff;font:700 11px Orbitron}.admin-access-check input{width:18px;height:18px;accent-color:#54f4ef}.admin-access-list{display:grid;gap:7px;margin:10px 0 16px}.admin-access-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #35536a;border-radius:7px;background:#0b1b2e;color:#dffaff;font:700 10px Orbitron}.admin-access-row button{padding:6px 9px;font-size:9px}
+
+.admin-access-duration{display:grid;gap:7px;margin:10px 0;color:#dffaff;font:700 10px Orbitron;letter-spacing:.06em}.admin-access-duration select{width:100%;padding:11px;border:1px solid #35536a;border-radius:7px;background:#0b1b2e;color:#dffaff;font:700 12px Orbitron}
