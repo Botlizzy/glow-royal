@@ -315,3 +315,10 @@ This document records project changes made with AI assistance.
 - Changed the workflow to install `vercel@latest`, following the current Vercel CLI installation guidance.
 - Workflow commit: `a12cf7308b5c834ff234a34d0b87bbf665ee4028`.
 - Awaiting the resulting production deployment run.
+
+
+## 2026-12-20 — Standard body scope assist and round crosshair
+- Reworked ordinary scoped aim assist to acquire visible living enemies within a wider 12-degree cone and aim at the torso/body point, reacquiring each frame so movement and cover can still break the assist.
+- Kept authorised SH head-lock separate; ordinary body assist is bypassed when authorised head-lock is active.
+- Updated the HUD reticle to a compact circular Free Fire-inspired crosshair with a centre dot and short cardinal ticks.
+- Commits: game `38e2ca919ea5c44fc09ce52e95b121d5cde903b3`; crosshair `119492a01047568e3f7b6a6074ace309719667e3`.
