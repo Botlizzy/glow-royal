@@ -106,6 +106,19 @@ Deno.serve(async(req:Request)=>{
    if(updateError){console.error("Admin player password reset failed:",updateError.message);return reply({error:"Supabase could not update this player's password. The old password is unchanged."},400);}
    return reply({ok:true,player:{uid:profile.player_uid,name:profile.player_name},message:"Temporary password set successfully."});
   }
+  if(action==="rank-grant"){
+   const playerUid=String(body.playerUid||"").trim(),mode=String(body.mode||""),amount=Number(body.amount);
+   if(!/^[0-9]{1,20}$/.test(playerUid)||!["lone","clash","royale"].includes(mode)||!Number.isSafeInteger(amount)||amount<1||amount>100000)return reply({error:"Enter a valid player UID, rank mode and amount (1–100000 RP)."},400);
+   const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid,player_name,rankings").eq("player_uid",playerUid).maybeSingle();
+   if(profileError||!profile)return reply({error:"Registered player was not found for that UID."},404);
+   const rankings=profile.rankings&&typeof profile.rankings==="object"?{...profile.rankings}:{};
+   const total=Math.min(100000000,Math.max(0,Number(rankings[mode])||0)+amount);rankings[mode]=total;
+   const {error:updateError}=await admin.from("glow_profiles").update({rankings}).eq("player_uid",playerUid);
+   if(updateError)return reply({error:"Could not save the player's rank points."},500);
+   const tiers=[{name:"BRONZE",min:0},{name:"SILVER",min:100},{name:"GOLD",min:250},{name:"PLATINUM",min:450},{name:"DIAMOND",min:700},{name:"ELITE",min:1000},{name:"MASTER",min:1400}];let tier="BRONZE";for(const item of tiers)if(total>=item.min)tier=item.name;
+   const modeLabel={lone:"LONE OPERATIVE",clash:"TEAM CLASH",royale:"FRONTIER ROYALE"}[mode];
+   return reply({ok:true,playerUid,playerName:profile.player_name,mode,modeLabel,added:amount,total,tier});
+  }
   if(action==="user-moderate"){
    const playerUid=String(body.playerUid||"").trim(),status=String(body.status||""),reason=String(body.reason||"").trim().slice(0,180),duration=String(body.duration||"permanent");
    if(!/^[0-9]{1,20}$/.test(playerUid)||!["active","banned","suspended"].includes(status))return reply({error:"Choose a valid player UID and account status."},400);
