@@ -575,3 +575,11 @@
 .admin-reset-password-result b{display:block;color:#71fff0;font:800 10px Orbitron;letter-spacing:.7px}
 .admin-reset-password-result p{margin:7px 0}
 .admin-temp-password{padding:9px;border:1px dashed #ffd36b;border-radius:7px;background:#101b2c;color:#ffe6a0;font:700 15px monospace;user-select:all}
+
+/* Make generated admin reset credentials impossible to miss in the player list */
+#admin-reset-password-result{position:relative;width:100%;box-sizing:border-box;grid-column:1/-1;order:-1;border:2px solid #ffd36b;background:linear-gradient(135deg,#182b3e,#071321);box-shadow:0 0 24px #ffd36b33;padding:16px;margin:0 0 12px;color:#fff;z-index:2}
+#admin-reset-password-result b{font-size:12px;color:#ffe08a;letter-spacing:1px}
+#admin-reset-password-result .admin-reset-uid{font:800 13px Orbitron;color:#fff;margin:10px 0}
+#admin-reset-password-result small{display:block;color:#9eeeff;font:700 10px Orbitron;letter-spacing:1px}
+#admin-reset-password-result .admin-temp-password{font-size:clamp(16px,3vw,21px);font-weight:900;letter-spacing:.4px;line-height:1.5;user-select:all;overflow-wrap:anywhere;margin:6px 0 12px}
+#admin-reset-password-result button{min-height:42px;padding:10px 16px;font-weight:900}
