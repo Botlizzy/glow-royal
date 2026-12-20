@@ -284,3 +284,12 @@ This document records project changes made with AI assistance.
 - Reordered aim-target selection before the camera follow update so the camera uses the newly selected target in the same frame.
 - Source commit: `098e3208206732d7f7f059572beaefdb71e3ca0a`.
 - Needs on-device gameplay verification; no claim of confirmed visual lock until tested.
+
+
+## 2026-12-20 — Mobile bot character and ESP correction
+- Replaced the three-shape mobile bot placeholder with a lightweight articulated operator: separate torso/arm/leg joints, helmeted head, armour plate, pouches, backpack and held weapon.
+- Reused shared low-poly geometry and materials across mobile bots so they retain a recognisable player-character silhouette without restoring the full high-draw-call desktop model.
+- Updated DP ESP to project each target's actual 3D model bounds into screen space instead of assuming fixed head and foot coordinates; added clearer target labels and health bars and included landed/airborne bots while excluding bots still inside the transport plane.
+- Increased ESP refresh responsiveness while keeping it throttled on low-power devices.
+- GitHub game commit: `9a575450ec6364b6e5d0f47b98509153ba30bfea`.
+- Build, live deployment, visual appearance and phone performance still require verification.
