@@ -1057,9 +1057,19 @@ const rankTiers=[{name:'BRONZE',min:0},{name:'SILVER',min:100},{name:'GOLD',min:
 function rankInfo(points){let tier=rankTiers[0];for(const item of rankTiers)if(points>=item.min)tier=item;const next=rankTiers.find(item=>item.min>points);return {tier:tier.name,points,next:next?next.min:null,progress:next?Math.round((points-tier.min)/(next.min-tier.min)*100):100};}
 function updateRankedResult(win){
  if(!matchRanked){lastRankResult=null;return;}
- const key=matchPlaylist,old=Number(playerProfile.rankings[key]||0),killBonus=Math.min(18,kills*3),survivalBonus=Math.min(8,Math.floor(elapsed/120)),performanceBonus=Math.min(8,Math.floor(damageDealt/150));
- const playedBonus=3;const rawDelta=win?20+playedBonus+killBonus+survivalBonus+performanceBonus:-12+playedBonus+killBonus+survivalBonus+performanceBonus;
- const delta=Math.max(win?12:-20,Math.min(win?40:8,rawDelta)),next=Math.max(0,old+delta);
+ const key=matchPlaylist,old=Number(playerProfile.rankings[key]||0);
+ // Reward match performance instead of giving every strong result the same capped 40 RP.
+ const killBonus=Math.min(40,Math.max(0,kills)*4);
+ const damageBonus=Math.min(30,Math.floor(Math.max(0,damageDealt)/100)*2);
+ const survivalBonus=Math.min(20,Math.floor(Math.max(0,elapsed)/60)*2);
+ const participationBonus=5,winBonus=win?20:0;
+ const performance=killBonus+damageBonus+survivalBonus+participationBonus+winBonus;
+ // Higher-ranked lobbies carry a modest extra reward because opponents are tougher.
+ const tierIndex=Math.max(0,rankTiers.findIndex(t=>old>=t.min));
+ const lobbyMultiplier=1+Math.min(.25,tierIndex*.04);
+ const earned=Math.round(performance*lobbyMultiplier);
+ const delta=win?Math.max(15,earned):Math.max(-15,earned-25);
+ const next=Math.max(0,old+delta);
  playerProfile.rankings[key]=next;saveProfile();lastRankResult={playlist:playlistNames[key],delta,before:rankInfo(old),after:rankInfo(next),win,kills,damageDealt:Math.round(damageDealt)};
  supabase.auth.getSession().then(({data})=>{const userId=data?.session?.user?.id;if(userId)supabase.from('glow_profiles').update({rankings:playerProfile.rankings}).eq('id',userId).then(({error})=>{if(error)console.warn('Rank sync failed:',error.message);});}).catch(error=>console.warn('Rank sync unavailable:',error));
 }
