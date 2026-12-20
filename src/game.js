@@ -937,7 +937,10 @@ function handleOnlineDuelMessage(message){
  }
 }
 function saveProfile(){localStorage.setItem(profileKey,JSON.stringify(playerProfile));renderProfile();}
-function openIdentity(){ui.overlay.classList.add('hidden');ui.hud.classList.add('hidden');$('identity-screen').classList.remove('hidden');$('identity-name').value=playerProfile.name||'';updateOrientation();}
+function showIdentityMode(mode){const login=mode==='login';$('identity-register-panel').classList.toggle('hidden',login);$('identity-login-panel').classList.toggle('hidden',!login);$('identity-create-tab').classList.toggle('active',!login);$('identity-login-tab').classList.toggle('active',login);}
+function openIdentity(){ui.overlay.classList.add('hidden');ui.hud.classList.add('hidden');$('identity-screen').classList.remove('hidden');$('identity-name').value=playerProfile.name||'';showIdentityMode(playerProfile.uid?'login':'register');updateOrientation();}
+$('identity-create-tab').addEventListener('click',()=>{showIdentityMode('register');setIdentityStatus('Create a new player account with a unique name.');});
+$('identity-login-tab').addEventListener('click',()=>{showIdentityMode('login');setIdentityStatus('Enter the UID and password you created in Settings.');});
 function updateOrientation(){const prompt=$('rotate-screen');if(!prompt)return;const portrait=matchMedia('(orientation: portrait) and (pointer: coarse)').matches;prompt.classList.toggle('hidden',!portrait);}
 async function withTimeout(promise,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Connection timed out. You can continue as an offline guest.')),ms))]);}
 function setIdentityStatus(message,isError=false){const el=$('identity-status');if(el){el.textContent=message;el.classList.toggle('error',isError);}}
@@ -959,7 +962,7 @@ async function syncPendingPlayer(){
 async function bootstrapPlayer(){
  try{
   const {data:{session},error}=await withTimeout(supabase.auth.getSession(),5000);if(error)throw error;
-  if(!session){if(playerProfile.pendingSync){openIdentity();setIdentityStatus('Your saved player name is ready. Connect to register it and receive a permanent database ID.',true);if(navigator.onLine)syncPendingPlayer();return;}if(!playerProfile.uid)openIdentity();else{ui.overlay.classList.remove('hidden');}return;}
+  if(!session){if(playerProfile.pendingSync){openIdentity();showIdentityMode('register');setIdentityStatus('Your saved player name is ready. Connect to register it and receive a permanent database ID.',true);if(navigator.onLine)syncPendingPlayer();return;}if(playerProfile.uid&&navigator.onLine){openIdentity();showIdentityMode('login');$('identity-login-uid').value=playerProfile.uid;setIdentityStatus('Log in with your UID and password to restore this account on this device.');}else if(!playerProfile.uid)openIdentity();else{ui.overlay.classList.remove('hidden');}return;}
   const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').select('player_uid,player_name,rankings').eq('id',session.user.id).single(),8000);
   if(profileError)throw profileError;
   playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;if(row.rankings&&typeof row.rankings==='object')playerProfile.rankings={lone:Number(row.rankings.lone)||0,clash:Number(row.rankings.clash)||0,royale:Number(row.rankings.royale)||0};playerProfile.pendingSync=false;
@@ -970,20 +973,49 @@ async function bootstrapPlayer(){
 }
 $('identity-form').addEventListener('submit',async e=>{
  e.preventDefault();const field=$('identity-name'),name=field.value.trim();if(name.length<3||name.length>16){field.focus();return;}
- const submit=$('identity-submit');submit.disabled=true;submit.textContent='CONNECTING…';setIdentityStatus('Connecting to Glow Royale…');
+ const submit=$('identity-submit');submit.disabled=true;submit.textContent='CONNECTING…';setIdentityStatus('Creating your player account…');
  if(!navigator.onLine){keepPendingPlayer(name);submit.disabled=false;submit.textContent='CREATE PLAYER ID →';return;}
  try{
   let {data:{session},error:authError}=await withTimeout(supabase.auth.getSession());if(authError)throw authError;
   if(!session){const result=await withTimeout(supabase.auth.signInAnonymously());if(result.error)throw result.error;session=result.data.session;}
   const {data:row,error:profileError}=await withTimeout(supabase.from('glow_profiles').update({player_name:name}).eq('id',session.user.id).select('player_uid,player_name,rankings').single());
-  if(profileError)throw profileError;
+  if(profileError){if(profileError.code==='23505'||/duplicate key|already exists/i.test(profileError.message||'')){showIdentityMode('login');setIdentityStatus('That player name is already registered. Enter the UID and password for that account to log in.',true);return;}throw profileError;}
   playerProfile.name=row.player_name;playerProfile.uid=row.player_uid;if(row.rankings&&typeof row.rankings==='object')playerProfile.rankings={lone:Number(row.rankings.lone)||0,clash:Number(row.rankings.clash)||0,royale:Number(row.rankings.royale)||0};playerProfile.pendingSync=false;
   const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single());
   if(walletError)throw walletError;
   playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
-  saveProfile();initializeFriends();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('PLAYER REGISTERED IN SUPABASE');
- }catch(error){console.error('Player registration failed:',error);keepPendingPlayer(name);setIdentityStatus('Registration failed, so no database ID was issued. '+(error?.message||'Check your connection and try again.'),true);}
+  saveProfile();initializeFriends();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('PLAYER REGISTERED • UID '+playerProfile.uid);
+ }catch(error){console.error('Player registration failed:',error);keepPendingPlayer(name);setIdentityStatus('Registration failed. '+(error?.message||'Check your connection and try again.'),true);}
  finally{submit.disabled=false;submit.textContent='CREATE PLAYER ID →';}
+});
+$('identity-login-form').addEventListener('submit',async e=>{
+ e.preventDefault();const playerUid=$('identity-login-uid').value.trim(),password=$('identity-login-password').value;
+ if(!/^[0-9]{1,20}$/.test(playerUid)||!password){setIdentityStatus('Enter a valid player UID and password.',true);return;}
+ const button=$('identity-login-submit');button.disabled=true;button.textContent='VERIFYING…';setIdentityStatus('Verifying your player account securely…');
+ try{
+  const {data,error}=await withTimeout(supabase.functions.invoke('player-account',{body:{action:'login',playerUid,password}}));
+  if(error)throw new Error(error.message||'Login service could not be reached.');
+  if(!data?.ok||!data.session?.access_token||!data.session?.refresh_token)throw new Error(data?.error||'UID or password is incorrect.');
+  const {error:sessionError}=await withTimeout(supabase.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token}));
+  if(sessionError)throw sessionError;
+  $('identity-login-password').value='';setIdentityStatus('Login successful. Loading your player profile…');
+  await bootstrapPlayer();
+ }catch(error){setIdentityStatus(error?.message||'UID or password is incorrect.',true);}
+ finally{button.disabled=false;button.textContent='LOGIN TO ACCOUNT →';}
+});
+$('account-password-form').addEventListener('submit',async e=>{
+ e.preventDefault();const password=$('account-new-password').value,confirm=$('account-confirm-password').value,button=$('account-password-submit'),status=$('account-password-status');
+ if(password.length<10||password.length>128){status.textContent='Use a password between 10 and 128 characters.';status.classList.add('error');return;}
+ if(password!==confirm){status.textContent='The passwords do not match.';status.classList.add('error');return;}
+ button.disabled=true;button.textContent='SAVING PASSWORD…';status.textContent='Saving your account password securely…';status.classList.remove('error');
+ try{
+  const {data,error}=await withTimeout(supabase.functions.invoke('player-account',{body:{action:'set-password',password}}));
+  if(error)throw new Error(error.message||'Password service could not be reached.');
+  if(!data?.ok)throw new Error(data?.error||'Password could not be saved.');
+  $('account-new-password').value='';$('account-confirm-password').value='';
+  status.textContent='PASSWORD CREATED • UID '+data.playerUid+' CAN NOW SIGN IN ON OTHER DEVICES.';
+ }catch(error){status.textContent=error?.message||'Could not save password. Try again.';status.classList.add('error');}
+ finally{button.disabled=false;button.textContent='CREATE / UPDATE PASSWORD';}
 });
 async function refreshWallet(){
  if(!navigator.onLine)return;
