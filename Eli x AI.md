@@ -463,3 +463,5 @@ This document records project changes made with AI assistance.
 - Made the live broadcast best-effort after the database invite is saved, preventing a transient Realtime failure from falsely reporting that a persisted invitation failed to send.
 - GitHub source commit: 3e873c0a2eb7c4b9fc8bb536829faafc789ad392.
 - Requires two-account live testing to verify the recipient sees and joins the invitation end to end.
+
+- Follow-up: the friends/invites panel now opens automatically when a newly detected pending invite appears, including one discovered by the five-second refresh after a missed live alert. Source commit: `c34d6c13c7553f34d273249e3336a7eb369f6229`.
