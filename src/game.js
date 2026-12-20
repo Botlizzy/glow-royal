@@ -439,7 +439,39 @@ async function verifyAccountCombatAccess(){try{const uid=String(playerProfile.ui
 function applyAccountCombatAccess(access){if(!access||access.lookupFailed)return;const next={sh:access.sh===true,dp:access.dp===true,royal420:access.royal420===true},changed=next.sh!==combatAccessFlags.sh||next.dp!==combatAccessFlags.dp||next.royal420!==combatAccessFlags.royal420;combatAccessFlags=next;accountCombatAccess=next.sh||next.dp;if(!next.sh)aimLockEnabled=false;if(!next.dp)espEnabled=false;if(!next.royal420&&!isRoyalWeaponOwner()){playerProfile.weapons=playerProfile.weapons.filter(id=>id!=='royal420');if(playerProfile.equippedWeapon==='royal420'){playerProfile.equippedWeapon='pulse';saveProfile();}}if(changed){$('account-combat-tools')?.remove();$('account-esp-canvas')?.remove();espCanvas=null;espContext=null;if(accountCombatAccess)setupAccountCombatTools();if($('weapons-modal')&&!$('weapons-modal').classList.contains('hidden'))renderWeapons();toast(next.royal420?'ROYAL 420 ACCESS ACTIVE':accountCombatAccess?'SH / DP ACCESS UPDATED':'PLAYER ACCESS REVOKED');}}
 function setupAccountCombatTools(){if(!accountCombatAccess||!ui.hud||$('account-combat-tools'))return;const panel=document.createElement('div');panel.id='account-combat-tools';panel.innerHTML='<b>ELITE TOOLS</b>'+(combatAccessFlags.sh?'<button type="button" id="aim-lock-toggle">SH: OFF</button>':'')+(combatAccessFlags.dp?'<button type="button" id="esp-toggle">DP: OFF</button>':'');ui.hud.append(panel);if(combatAccessFlags.sh)$('aim-lock-toggle').onclick=()=>{aimLockEnabled=!aimLockEnabled;$('aim-lock-toggle').textContent='SH: '+(aimLockEnabled?'ON':'OFF');toast(aimLockEnabled?'SH ENABLED':'SH DISABLED');};if(combatAccessFlags.dp)$('esp-toggle').onclick=()=>{espEnabled=!espEnabled;$('esp-toggle').textContent='DP: '+(espEnabled?'ON':'OFF');toast(espEnabled?'DP ENABLED':'DP DISABLED');};if(combatAccessFlags.dp){espCanvas=document.createElement('canvas');espCanvas.id='account-esp-canvas';espCanvas.width=innerWidth;espCanvas.height=innerHeight;ui.hud.append(espCanvas);espContext=espCanvas.getContext('2d');}}
 let espWasVisible=false;
-function renderAccountESP(){if(!accountCombatAccess||!combatAccessFlags.dp||!espEnabled||!espContext||!espCanvas||!running){if(espWasVisible&&espContext&&espCanvas)espContext.clearRect(0,0,espCanvas.width,espCanvas.height);espWasVisible=false;espLastRenderAt=0;return;}espWasVisible=true;const now=performance.now(),interval=lowPowerMode?420:160;if(now-espLastRenderAt<interval)return;espLastRenderAt=now;if(espCanvas.width!==innerWidth||espCanvas.height!==innerHeight){espCanvas.width=innerWidth;espCanvas.height=innerHeight;}const ctx=espContext;ctx.clearRect(0,0,espCanvas.width,espCanvas.height);ctx.font='bold 12px Arial';ctx.textAlign='center';const feet=new THREE.Vector3(),head=new THREE.Vector3(),draw=(group,label,hp,maxHp)=>{if(group.position.distanceToSquared(player.position)>6400)return;feet.set(group.position.x,group.position.y+.12,group.position.z).project(camera);head.set(group.position.x,group.position.y+2.05,group.position.z).project(camera);if(feet.z< -1||feet.z>1||head.z< -1||head.z>1)return;const x=(head.x*.5+.5)*espCanvas.width,y=(-head.y*.5+.5)*espCanvas.height,bottom=(-feet.y*.5+.5)*espCanvas.height;if(x< -50||x>espCanvas.width+50||bottom<0||y>espCanvas.height)return;const h=Math.max(18,bottom-y),w=Math.max(12,h*.34);ctx.strokeStyle='#ff536f';ctx.lineWidth=1.5;ctx.strokeRect(x-w/2,y,w,h);ctx.fillStyle='#ff536f';ctx.fillRect(x-w/2,y-5,w*Math.max(0,Math.min(1,hp/Math.max(1,maxHp))),3);ctx.fillStyle='#fff';ctx.fillText(label+' '+Math.ceil(hp)+' HP',x,y-10);};for(const bot of bots)if(bot.alive)draw(bot.group,'BOT',bot.hp,bot.maxHp);for(const remote of lan.remotePlayers.values())if(remote.alive)draw(remote.group,'PLAYER',remote.health||100,100);}
+const espBounds=new THREE.Box3(),espCorner=new THREE.Vector3(),espProjected=new THREE.Vector3();
+function renderAccountESP(){
+ if(!accountCombatAccess||!combatAccessFlags.dp||!espEnabled||!espContext||!espCanvas||!running){
+  if(espWasVisible&&espContext&&espCanvas)espContext.clearRect(0,0,espCanvas.width,espCanvas.height);
+  espWasVisible=false;espLastRenderAt=0;return;
+ }
+ espWasVisible=true;const now=performance.now(),interval=lowPowerMode?280:120;
+ if(now-espLastRenderAt<interval)return;espLastRenderAt=now;
+ if(espCanvas.width!==innerWidth||espCanvas.height!==innerHeight){espCanvas.width=innerWidth;espCanvas.height=innerHeight;}
+ const ctx=espContext,wCanvas=espCanvas.width,hCanvas=espCanvas.height;ctx.clearRect(0,0,wCanvas,hCanvas);
+ ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.lineJoin='round';
+ const draw=(group,label,hp,maxHp)=>{
+  if(!group?.visible||group.position.distanceToSquared(player.position)>10000)return;
+  espBounds.setFromObject(group);if(espBounds.isEmpty())return;
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,visibleCorners=0;
+  for(let mask=0;mask<8;mask++){
+   espCorner.set(mask&1?espBounds.max.x:espBounds.min.x,mask&2?espBounds.max.y:espBounds.min.y,mask&4?espBounds.max.z:espBounds.min.z);
+   espProjected.copy(espCorner).project(camera);if(espProjected.z< -1||espProjected.z>1)continue;
+   const sx=(espProjected.x*.5+.5)*wCanvas,sy=(-espProjected.y*.5+.5)*hCanvas;
+   minX=Math.min(minX,sx);maxX=Math.max(maxX,sx);minY=Math.min(minY,sy);maxY=Math.max(maxY,sy);visibleCorners++;
+  }
+  if(!visibleCorners||maxX<0||minX>wCanvas||maxY<0||minY>hCanvas)return;
+  const left=THREE.MathUtils.clamp(minX,0,wCanvas),right=THREE.MathUtils.clamp(maxX,0,wCanvas),top=THREE.MathUtils.clamp(minY,0,hCanvas),bottom=THREE.MathUtils.clamp(maxY,0,hCanvas);
+  const bw=Math.max(10,right-left),bh=Math.max(18,bottom-top),ratio=THREE.MathUtils.clamp((Number(hp)||0)/Math.max(1,Number(maxHp)||100),0,1),x=(left+right)*.5;
+  ctx.strokeStyle=label==='BOT'?'#ff536f':'#54e8ff';ctx.lineWidth=1.6;ctx.strokeRect(left,top,bw,bh);
+  ctx.fillStyle='rgba(4,10,18,.82)';ctx.fillRect(left,Math.max(0,top-18),Math.max(bw,82),16);
+  ctx.fillStyle=ctx.strokeStyle;ctx.fillText(label+' '+Math.ceil(Math.max(0,hp))+' HP',x,Math.max(12,top-6));
+  ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(left,Math.max(0,top-3),bw,3);
+  ctx.fillStyle=ctx.strokeStyle;ctx.fillRect(left,Math.max(0,top-3),bw*ratio,3);
+ };
+ for(const bot of bots)if(bot.alive&&bot.dropState!=='plane')draw(bot.group,'BOT',bot.hp,bot.maxHp);
+ for(const remote of lan.remotePlayers.values())if(remote.alive)draw(remote.group,'PLAYER',remote.health||100,100);
+}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x829b91);scene.fog=new THREE.FogExp2(0x829b91,.0045);
  camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,180);
@@ -453,15 +485,36 @@ function init(){
 }
 let liteBotAssets=null;
 function makeLiteBattleBot(){
- if(!liteBotAssets){liteBotAssets={body:new THREE.CapsuleGeometry(.31,.82,3,7),head:new THREE.SphereGeometry(.22,8,6),pack:new THREE.BoxGeometry(.42,.48,.2),bodyMat:new THREE.MeshStandardMaterial({color:0x35483b,roughness:1,metalness:0}),headMat:new THREE.MeshStandardMaterial({color:0x27343a,roughness:1,metalness:0}),packMat:new THREE.MeshStandardMaterial({color:0x17242b,roughness:1,metalness:0})};}
- const g=new THREE.Group();
- const body=new THREE.Mesh(liteBotAssets.body,liteBotAssets.bodyMat);body.position.y=.91;g.add(body);
- const head=new THREE.Mesh(liteBotAssets.head,liteBotAssets.headMat);head.position.set(0,1.57,-.015);g.add(head);
- const pack=new THREE.Mesh(liteBotAssets.pack,liteBotAssets.packMat);pack.position.set(0,.99,.25);g.add(pack);
- return g;
+ if(!liteBotAssets){
+  const mat=(color,roughness=1,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  liteBotAssets={
+   torso:new THREE.CapsuleGeometry(.285,.56,3,8),limb:new THREE.CapsuleGeometry(.105,.34,3,7),forearm:new THREE.CapsuleGeometry(.085,.29,3,7),
+   head:new THREE.SphereGeometry(.205,10,8),helmet:new THREE.SphereGeometry(.235,10,7,0,Math.PI*2,0,Math.PI*.58),
+   boot:new THREE.BoxGeometry(.22,.14,.34),vest:new THREE.BoxGeometry(.51,.55,.22),plate:new THREE.BoxGeometry(.37,.31,.045),
+   pack:new THREE.BoxGeometry(.4,.52,.2),pouch:new THREE.BoxGeometry(.13,.17,.1),gun:new THREE.BoxGeometry(.11,.1,.58),gunBarrel:new THREE.CylinderGeometry(.025,.025,.28,6),
+   suitMat:mat(0x35483b),armorMat:mat(0x1b2931,.72,.16),trimMat:mat(0x4ccbd0,.48,.28),skinMat:mat(0xb98265,.9),helmetMat:mat(0x263b43,.48,.35),rubberMat:mat(0x11191e),gunMat:mat(0x101a23,.55,.35)
+  };
+ }
+ const a=liteBotAssets,g=new THREE.Group(),torso=new THREE.Group();torso.position.y=1.02;g.add(torso);
+ const add=(geo,material,parent,pos)=>{const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m;};
+ add(a.torso,a.suitMat,torso,[0,0,0]);add(a.vest,a.armorMat,torso,[0,.02,-.13]);add(a.plate,a.trimMat,torso,[0,.04,-.255]);
+ for(const x of [-.19,.19])add(a.pouch,a.armorMat,torso,[x,-.22,-.19]);
+ const legs=[],arms=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.17,.48,0);g.add(leg);
+  add(a.limb,a.suitMat,leg,[0,-.2,0]);add(a.boot,a.rubberMat,leg,[0,-.43,-.08]);legs.push(leg);
+  const arm=new THREE.Group();arm.position.set(side*.32,1.24,-.02);torso.add(arm);
+  add(a.limb,a.suitMat,arm,[0,-.18,0]);add(a.forearm,a.armorMat,arm,[0,-.49,-.035]);add(a.pouch,a.rubberMat,arm,[0,-.66,-.06]);arms.push(arm);
+ }
+ const head=new THREE.Group();head.position.set(0,1.72,-.015);g.add(head);
+ add(a.head,a.skinMat,head,[0,0,0]);add(a.helmet,a.helmetMat,head,[0,.09,.005]);add(new THREE.BoxGeometry(.36,.09,.055),a.trimMat,head,[0,-.09,-.18]);
+ add(a.pack,a.armorMat,g,[0,1.02,.27]);
+ const weapon=new THREE.Group();add(a.gun,a.gunMat,weapon,[0,0,-.12]);const barrel=add(a.gunBarrel,a.gunMat,weapon,[0,0,-.48]);barrel.rotation.x=Math.PI/2;weapon.position.set(.015,-.12,-.48);torso.add(weapon);
+ arms[0].rotation.x=1.02;arms[1].rotation.x=1.14;arms[0].rotation.z=.12;arms[1].rotation.z=-.12;
+ g.userData.rig={torso,head,arms,legs,weapon,phase:Math.random()*6.28,gender:'male'};return g;
 }
 function makeBattleBot(){
- // Keep detailed operators on desktop; share three low-poly meshes per bot on phones.
+ // Mobile bots use a shared-geometry articulated operator to keep draw calls low without reducing them to sticks.
  if(lowPowerMode)return makeLiteBattleBot();
  const g=makePlayerCharacter();setCharacterWeapon(g,'pulse');return g;
 }
