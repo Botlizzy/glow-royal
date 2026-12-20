@@ -29,6 +29,7 @@ let running=false,paused=false,ended=false,fireHeld=false,lastShot=0,toastAt=0,h
 let matchPlaylist='royale',matchRanked=false,lastRankResult=null;
 const lan={socket:null,id:null,code:'',hostId:null,status:'waiting',active:false,sequence:0,lastPoseAt:0,remotePlayers:new Map()};
 let friendsSystem=null,onlineDuelChannel=null,onlineDuelUserId=null,duelSpawnSide='host';
+const duelRound={player:0,opponent:0,number:1,transition:false,lastResolved:0};
 const accountCombatUID='3932473785';let accountCombatAccess=false,aimLockEnabled=false,espEnabled=false,espCanvas=null,espContext=null;let lobbyOperatorModel=null,lobbyScene=null,lobbyCamera=null,lobbyRenderer=null,lobbyRenderSize={width:0,height:0};const operatorTemplates={standing:null,running:null,standingAnimations:[],runningAnimations:[]};
 const keys={},raycaster=new THREE.Raycaster(),aimPoint=new THREE.Vector3(),input={x:0,z:0,pointerX:0,pointerY:0,pointerActive:false,joyId:null,joyOrigin:null};
 function material(c,e=0){return new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:e?1.1:0,roughness:.68,metalness:.04,flatShading:false});}
@@ -318,7 +319,7 @@ addEventListener('pointerup',e=>{if(e.pointerType==='touch'||e.pointerType==='pe
  const joy=ui.joystick;joy.addEventListener('pointerdown',e=>{e.preventDefault();input.joyId=e.pointerId;joy.setPointerCapture(e.pointerId);input.joyOrigin={x:e.clientX,y:e.clientY};moveStick(e);});joy.addEventListener('pointermove',e=>{if(e.pointerId===input.joyId)moveStick(e);});const end=e=>{if(e.pointerId===input.joyId){input.joyId=null;input.x=0;input.z=0;ui.stick.style.transform='translate(0,0)';}};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
 }
 function moveStick(e){const dx=e.clientX-input.joyOrigin.x,dy=e.clientY-input.joyOrigin.y,len=Math.hypot(dx,dy),max=34,k=len>max?max/len:1;input.x=dx*k/max;input.z=dy*k/max;ui.stick.style.transform=`translate(${dx*k}px,${dy*k}px)`;}
-function startGame(){$('grenade-count').textContent='∞';$('grenade-btn').classList.remove('hidden');$('grenade-btn').disabled=false;airdropSpawned=false;if(airdropVisual){scene.remove(airdropVisual.mesh);airdropVisual=null;}if(lobbyOperatorModel)lobbyOperatorModel.visible=false;if(player)player.visible=true;reloading=false;$('eject-btn').classList.add('hidden');$('wall-count').textContent='0';reloadRemaining=0;updateReloadIndicator();sprintHeld=false;deployedWalls.forEach(w=>scene.remove(w.mesh));deployedWalls=[];lootDrops.forEach(d=>scene.remove(d.mesh));lootDrops=[];nearbyLoot=null;crouched=false;prone=false;jumpVelocity=0;applyStance();wallCooldown=0;if(!playerProfile.uid){openIdentity();return;}ui.overlay.classList.add('hidden');ui.end.classList.add('hidden');ui.pause.classList.add('hidden');ui.hud.classList.remove('hidden');bots.forEach(b=>scene.remove(b.group));bots=[];pickups.forEach(p=>{p.taken=false;p.group.visible=true;});bullets.forEach(b=>scene.remove(b.mesh));bullets=[];grenades.forEach(g=>scene.remove(g.mesh));grenades=[];grenadeEffects.forEach(f=>scene.remove(f.mesh));grenadeEffects=[];player.position.set(matchPlaylist==='duel'?(duelSpawnSide==='host'?-7:7):0,0,0);const duelYaw=duelSpawnSide==='host'?-Math.PI/2:Math.PI/2;player.rotation.set(0,matchPlaylist==='duel'?duelYaw:0,0);player.scale.y=1;cameraYaw=matchPlaylist==='duel'?duelYaw:0;cameraPitch=.18;touchTargetYaw=cameraYaw;touchTargetPitch=.18;hp=200;zoneCenterX=0;zoneCenterZ=0;zonePhase=0;zonePhaseStarted=false;zoneTargetX=0;zoneTargetZ=0;zoneTargetRadius=200;zoneStartX=0;zoneStartZ=0;zoneStartRadius=200;shield=(playerProfile.passiveSkills||[]).includes('armor')?25:0;ammo=attachmentMagazine(currentWeapon().id,currentWeapon().mag);reserve=120;kills=0;damageDealt=0;elapsed=0;zoneRadius=200;dashReady=true;running=true;paused=false;ended=false;fireHeld=false;zoneWall.geometry.dispose();zoneWall.geometry=new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true);updateRing();if(!lan.active)spawnBots();else bots=[];spawnBuildingLoot();if(matchPlaylist==='duel'){dropPhase='ground';player.position.y=0;}else beginPlaneDrop();toast(matchPlaylist==='duel'?'1V1 DUEL — ELIMINATE YOUR RIVAL':'GOOD LUCK, RUNNER');hud();if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});clock.getDelta();}
+function startGame(){duelRound.player=0;duelRound.opponent=0;duelRound.number=1;duelRound.transition=false;duelRound.lastResolved=0;$('grenade-count').textContent='∞';$('grenade-btn').classList.remove('hidden');$('grenade-btn').disabled=false;airdropSpawned=false;if(airdropVisual){scene.remove(airdropVisual.mesh);airdropVisual=null;}if(lobbyOperatorModel)lobbyOperatorModel.visible=false;if(player)player.visible=true;reloading=false;$('eject-btn').classList.add('hidden');$('wall-count').textContent='0';reloadRemaining=0;updateReloadIndicator();sprintHeld=false;deployedWalls.forEach(w=>scene.remove(w.mesh));deployedWalls=[];lootDrops.forEach(d=>scene.remove(d.mesh));lootDrops=[];nearbyLoot=null;crouched=false;prone=false;jumpVelocity=0;applyStance();wallCooldown=0;if(!playerProfile.uid){openIdentity();return;}ui.overlay.classList.add('hidden');ui.end.classList.add('hidden');ui.pause.classList.add('hidden');ui.hud.classList.remove('hidden');bots.forEach(b=>scene.remove(b.group));bots=[];pickups.forEach(p=>{p.taken=false;p.group.visible=true;});bullets.forEach(b=>scene.remove(b.mesh));bullets=[];grenades.forEach(g=>scene.remove(g.mesh));grenades=[];grenadeEffects.forEach(f=>scene.remove(f.mesh));grenadeEffects=[];player.position.set(matchPlaylist==='duel'?(duelSpawnSide==='host'?-7:7):0,0,0);const duelYaw=duelSpawnSide==='host'?-Math.PI/2:Math.PI/2;player.rotation.set(0,matchPlaylist==='duel'?duelYaw:0,0);player.scale.y=1;cameraYaw=matchPlaylist==='duel'?duelYaw:0;cameraPitch=.18;touchTargetYaw=cameraYaw;touchTargetPitch=.18;hp=200;zoneCenterX=0;zoneCenterZ=0;zonePhase=0;zonePhaseStarted=false;zoneTargetX=0;zoneTargetZ=0;zoneTargetRadius=200;zoneStartX=0;zoneStartZ=0;zoneStartRadius=200;shield=(playerProfile.passiveSkills||[]).includes('armor')?25:0;ammo=attachmentMagazine(currentWeapon().id,currentWeapon().mag);reserve=120;kills=0;damageDealt=0;elapsed=0;zoneRadius=200;dashReady=true;running=true;paused=false;ended=false;fireHeld=false;zoneWall.geometry.dispose();zoneWall.geometry=new THREE.CylinderGeometry(zoneRadius,zoneRadius,8,96,1,true);updateRing();if(!lan.active)spawnBots();else bots=[];spawnBuildingLoot();if(matchPlaylist==='duel'){dropPhase='ground';player.position.y=0;}else beginPlaneDrop();toast(matchPlaylist==='duel'?'1V1 DUEL — ELIMINATE YOUR RIVAL':'GOOD LUCK, RUNNER');hud();if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});clock.getDelta();}
 function updateRing(){zoneRing.geometry.dispose();zoneRing.geometry=new THREE.BufferGeometry().setFromPoints(Array.from({length:129},(_,i)=>new THREE.Vector3(Math.cos(i/128*Math.PI*2)*zoneRadius,.12,Math.sin(i/128*Math.PI*2)*zoneRadius)));zoneRing.position.set(zoneCenterX,0,zoneCenterZ);zoneWall.position.set(zoneCenterX,4,zoneCenterZ);}
 function makeDefenseWallVisual(color){
  const group=new THREE.Group();
@@ -522,7 +523,7 @@ function updateZone(dt){
  if(outside){hp=Math.max(0,hp-dt*phase.damage);if(hp<=0)finish(false);hud();}else if(botZoneDeaths)hud();
 }
 function hud(){updateWeaponButtons();$('grenade-count').textContent='∞';$('wall-count').textContent=deployedWalls.length;ui.hp.style.width=`${Math.max(0,Math.min(100,hp/2))}%`;ui.hpText.textContent=Math.max(0,Math.ceil(hp));ui.shield.style.width=`${shield}%`;ui.shieldText.textContent=Math.ceil(shield);ui.ammo.textContent=ammo;const networkAlive=lan.active?[...lan.remotePlayers.values()].filter(p=>p.alive).length:0;ui.alive.textContent=`ALIVE ${String((hp>0?1:0)+bots.filter(b=>b.alive).length+networkAlive).padStart(2,'0')}`;$('hud-tokens').textContent=Number(playerProfile?.tokens||0).toLocaleString();}
-function finish(win){if(ended)return;if(lan.active&&!win)friendsSystem?.sendGame({type:'health',health:0,alive:false});clearDropVisuals();if(!playerProfile.claimed.includes('match')){}if(kills>=3&&!playerProfile.claimed.includes('elims')){}updateRankedResult(win);ended=true;running=false;ui.hud.classList.add('hidden');ui.end.classList.remove('hidden');$('end-title').textContent=matchPlaylist==='duel'?(win?'1V1 VICTORY':'1V1 DEFEAT'):(win?'VICTORY':'ELIMINATED');$('end-copy').textContent=matchPlaylist==='duel'?(win?`You defeated your friend! Eliminations: ${kills}. Well played!`:`Your friend won this 1v1. Eliminations: ${kills}. Rematch?`):(win?`Arena secured. Eliminations: ${kills} • Survival: ${Math.floor(elapsed/60)}m ${Math.floor(elapsed%60)}s.`:`You scored ${kills} eliminations • Survival: ${Math.floor(elapsed/60)}m ${Math.floor(elapsed%60)}s. Try another drop.`);const rankBox=$('match-rank-result');if(rankBox){rankBox.classList.toggle('hidden',!lastRankResult);if(lastRankResult){const r=lastRankResult;rankBox.innerHTML='<div class="rank-result-kicker">'+r.playlist+' • RANKED RESULT</div><div class="rank-result-main"><b>'+r.after.tier+'</b><strong>'+(r.delta>=0?'+':'')+r.delta+' RP</strong></div><div class="rank-result-points">'+r.after.points+' RANK POINTS</div><div class="rank-progress"><i style="width:'+r.after.progress+'%"></i></div><small>'+(r.after.next===null?'TOP TIER REACHED':(r.after.next-r.after.points)+' RP TO '+rankTiers.find(t=>t.min===r.after.next).name)+'</small>';} } $('again-btn').textContent=matchPlaylist==='duel'?'REMATCH 1V1':'PLAY AGAIN • '+(matchRanked?'RANKED':'CASUAL');}
+function finish(win){if(ended)return;if(matchPlaylist==='duel'){if(!win)handleDuelLocalDeath();return;}if(lan.active&&!win)friendsSystem?.sendGame({type:'health',health:0,alive:false});clearDropVisuals();if(!playerProfile.claimed.includes('match')){}if(kills>=3&&!playerProfile.claimed.includes('elims')){}updateRankedResult(win);ended=true;running=false;ui.hud.classList.add('hidden');ui.end.classList.remove('hidden');$('end-title').textContent=matchPlaylist==='duel'?(win?'BOOYAH!':'DEFEAT'):(win?'VICTORY':'ELIMINATED');$('end-copy').textContent=matchPlaylist==='duel'?(win?`First to 7 rounds! Final score ${duelRound.player}-${duelRound.opponent}. You won the 1v1!`:`First to 7 rounds! Final score ${duelRound.player}-${duelRound.opponent}. Your opponent got BOOYAH.`):(win?`Arena secured. Eliminations: ${kills} • Survival: ${Math.floor(elapsed/60)}m ${Math.floor(elapsed%60)}s.`:`You scored ${kills} eliminations • Survival: ${Math.floor(elapsed/60)}m ${Math.floor(elapsed%60)}s. Try another drop.`);const rankBox=$('match-rank-result');if(rankBox){rankBox.classList.toggle('hidden',!lastRankResult);if(lastRankResult){const r=lastRankResult;rankBox.innerHTML='<div class="rank-result-kicker">'+r.playlist+' • RANKED RESULT</div><div class="rank-result-main"><b>'+r.after.tier+'</b><strong>'+(r.delta>=0?'+':'')+r.delta+' RP</strong></div><div class="rank-result-points">'+r.after.points+' RANK POINTS</div><div class="rank-progress"><i style="width:'+r.after.progress+'%"></i></div><small>'+(r.after.next===null?'TOP TIER REACHED':(r.after.next-r.after.points)+' RP TO '+rankTiers.find(t=>t.min===r.after.next).name)+'</small>';} } $('again-btn').textContent=matchPlaylist==='duel'?'REMATCH 1V1':'PLAY AGAIN • '+(matchRanked?'RANKED':'CASUAL');}
 function cameraFollow(dt){
  let insideBuilding=null;for(const b of buildingRoofs){const inside=Math.abs(player.position.x-b.x)<b.hw-.55&&Math.abs(player.position.z-b.z)<b.hd-.55;if(inside){insideBuilding=b;b.mesh.visible=false;b.group.children.forEach(child=>{if(child!==b.floor)child.visible=false;});}else{b.mesh.visible=true;b.group.children.forEach(child=>{child.visible=true;});}}
  const targetFov=sprintHeld&&!crouched&&!prone?74:70;camera.fov=THREE.MathUtils.lerp(camera.fov,targetFov,1-Math.exp(-dt*5));camera.updateProjectionMatrix();
@@ -530,7 +531,7 @@ function cameraFollow(dt){
  cameraCollisionTimer-=dt;if(cameraCollisionTimer<=0){cameraCollisionRaycaster.set(anchor,ray.clone().normalize());cameraCollisionRaycaster.far=distance;const blockers=insideBuilding?cameraBlockers.filter(o=>o!==insideBuilding.group):cameraBlockers;const hits=cameraCollisionRaycaster.intersectObjects(blockers,true);cameraHitFraction=hits.length?THREE.MathUtils.clamp((hits[0].distance-.32)/distance,.12,1):1;cameraCollisionTimer=mobileMode?0.11:0;}if(cameraHitFraction<1)desired.copy(anchor).addScaledVector(ray,cameraHitFraction);
  camera.position.lerp(desired,1-Math.exp(-dt*(insideBuilding?12:8)));camera.lookAt(player.position.clone().add(new THREE.Vector3(0,1.32-cameraPitch*1.8,0)));
 }
-let lastRenderAt=0;const mobileFrameInterval=1000/(lowPowerMode?30:60);function animate(now=0){requestAnimationFrame(animate);if(now-lastRenderAt<mobileFrameInterval)return;lastRenderAt=now;const dt=Math.min(clock.getDelta(),.05);foliageWindUpdateTimer+=dt;if(!lowPowerMode||foliageWindUpdateTimer>=.16){foliageWindUpdateTimer=0;foliageWindClock+=dt;for(const mat of foliageWindMaterials)if(mat.userData.windUniform)mat.userData.windUniform.value=foliageWindClock;for(const item of foliageWindGroups)item.group.rotation.x=Math.sin(foliageWindClock*.72+item.phase)*item.amount;}const flash=player?.userData?.rig?.weapon?.userData?.muzzleFlash;if(flash&&performance.now()>=(flash.userData.until||0))flash.visible=false;if(running&&!paused&&!ended){elapsed+=dt;medkitCooldown=Math.max(0,medkitCooldown-dt);wallCooldown=0;if(reloading){reloadRemaining=Math.max(0,reloadRemaining-dt);updateReloadIndicator();if(reloadRemaining<=0)completeReload();}for(let i=deployedWalls.length-1;i>=0;i--){
+let lastRenderAt=0;const mobileFrameInterval=1000/(lowPowerMode?30:60);function animate(now=0){requestAnimationFrame(animate);if(now-lastRenderAt<mobileFrameInterval)return;lastRenderAt=now;const dt=Math.min(clock.getDelta(),.05);foliageWindUpdateTimer+=dt;if(!lowPowerMode||foliageWindUpdateTimer>=.16){foliageWindUpdateTimer=0;foliageWindClock+=dt;for(const mat of foliageWindMaterials)if(mat.userData.windUniform)mat.userData.windUniform.value=foliageWindClock;for(const item of foliageWindGroups)item.group.rotation.x=Math.sin(foliageWindClock*.72+item.phase)*item.amount;}const flash=player?.userData?.rig?.weapon?.userData?.muzzleFlash;if(flash&&performance.now()>=(flash.userData.until||0))flash.visible=false;if(running&&!paused&&!ended&&!duelRound.transition){elapsed+=dt;medkitCooldown=Math.max(0,medkitCooldown-dt);wallCooldown=0;if(reloading){reloadRemaining=Math.max(0,reloadRemaining-dt);updateReloadIndicator();if(reloadRemaining<=0)completeReload();}for(let i=deployedWalls.length-1;i>=0;i--){
  const wall=deployedWalls[i];
  if(!wall.landed){wall.mesh.position.y=Math.max(1.35,wall.mesh.position.y-24*dt);if(wall.mesh.position.y<=1.35){wall.landed=true;wall.mesh.position.y=1.35;toast('DEFENSE WALL DEPLOYED');}}
  else{wall.life-=dt;if(wall.life<=0){scene.remove(wall.mesh);deployedWalls.splice(i,1);if(lan.active&&!wall.remote)sendLan({type:'wall_remove',wallId:wall.id});}}
@@ -554,8 +555,51 @@ async function initializeFriends(){
   });
  }catch(error){console.warn('Friends system unavailable:',error);const el=$('friends-status');if(el)el.textContent=error.message||'Could not connect to friends service.';}
 }
+function handleDuelLocalDeath(){
+ if(duelRound.transition||ended)return;
+ duelRound.transition=true;
+ toast('ROUND LOST — WAITING FOR ROUND RESULT');
+}
+function completeDuelRound(winnerId){
+ if(matchPlaylist!=='duel'||duelRound.transition||ended||!winnerId)return;
+ duelRound.transition=true;
+ const result={type:'duel_round_result',round:duelRound.number,winnerId};
+ applyDuelRoundResult(result);
+ friendsSystem?.sendGame(result);
+}
+function applyDuelRoundResult(message){
+ const round=Number(message.round);
+ if(matchPlaylist!=='duel'||!Number.isInteger(round)||round!==duelRound.number||round<=duelRound.lastResolved||!message.winnerId)return;
+ duelRound.transition=true;duelRound.lastResolved=round;
+ if(message.winnerId===onlineDuelUserId)duelRound.player++;else duelRound.opponent++;
+ toast('ROUND '+round+' • '+duelRound.player+' - '+duelRound.opponent);
+ if(duelRound.player>=7||duelRound.opponent>=7){
+  duelRound.transition=false;
+  finish(duelRound.player>=7);
+  return;
+ }
+ setTimeout(()=>{
+  if(ended||matchPlaylist!=='duel')return;
+  duelRound.number++;
+  bullets.forEach(b=>scene.remove(b.mesh));bullets=[];
+  grenades.forEach(g=>scene.remove(g.mesh));grenades=[];
+  grenadeEffects.forEach(f=>scene.remove(f.mesh));grenadeEffects=[];
+  deployedWalls.forEach(w=>scene.remove(w.mesh));deployedWalls=[];
+  lootDrops.forEach(d=>scene.remove(d.mesh));lootDrops=[];
+  hp=200;shield=(playerProfile.passiveSkills||[]).includes('armor')?25:0;
+  ammo=attachmentMagazine(currentWeapon().id,currentWeapon().mag);reserve=120;
+  reloading=false;reloadRemaining=0;fireHeld=false;updateReloadIndicator();
+  player.position.set(duelSpawnSide==='host'?-7:7,0,0);
+  const yaw=duelSpawnSide==='host'?-Math.PI/2:Math.PI/2;
+  player.rotation.set(0,yaw,0);cameraYaw=yaw;cameraPitch=.18;touchTargetYaw=yaw;touchTargetPitch=.18;
+  for(const remote of lan.remotePlayers.values()){remote.health=200;remote.alive=true;remote.group.visible=true;}
+  $('wall-count').textContent='0';duelRound.transition=false;hud();
+  toast('ROUND '+duelRound.number+' — FIRST TO 7 • YOU '+duelRound.player+' : '+duelRound.opponent+' OPPONENT');
+ },1800);
+}
 function handleOnlineDuelMessage(message){
  if(!message||!player||!scene)return;
+ if(message.type==='duel_round_result'){applyDuelRoundResult(message);return;}
  if(message.type==='pose'){createRemotePlayer({id:message.id,x:message.x,y:message.y,z:message.z,yaw:message.yaw,name:message.name,gender:message.gender});return;}
  if(message.type==='wall_drop'){
   if(!message.wallId||!Number.isFinite(message.x)||!Number.isFinite(message.z))return;
@@ -579,7 +623,7 @@ function handleOnlineDuelMessage(message){
  }
  if(message.type==='health'){
   const remote=lan.remotePlayers.get(message.id);if(remote){remote.health=Number(message.health)||0;remote.alive=message.alive!==false;remote.group.visible=remote.alive;}
-  if(message.id!==onlineDuelUserId&&message.alive===false&&running)finish(true);
+  if(message.id!==onlineDuelUserId&&message.alive===false&&running&&matchPlaylist==='duel')completeDuelRound(onlineDuelUserId);
  }
 }
 function saveProfile(){localStorage.setItem(profileKey,JSON.stringify(playerProfile));renderProfile();}
