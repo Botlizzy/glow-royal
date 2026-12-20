@@ -31,8 +31,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Install pinned Vercel CLI
-        run: npm install --global vercel@41.7.2
+      - name: Install supported Vercel CLI
+        run: npm install --global vercel@47.2.2
 
       - name: Pull production settings
         run: vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
