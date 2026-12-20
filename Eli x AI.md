@@ -485,3 +485,13 @@ This document records project changes made with AI assistance.
 - Added responsive styling for narrow mobile screens.
 - Source commits: `d899d025971e175d06f13c41d1ed29c34ae01c55`, `91c0b274a286dcb5591aabbfc42131b05f024ba8`, `9f5efa82b18e0c19b6b4315efe0caa5062d1dc10`.
 - Requires two-account testing while the recipient is actively in a match. Deployment to production is not yet verified.
+
+
+## 2026-12-20 — Reliable 1v1 start and friend team parties
+
+- Made the host's start control explicitly appear when a friend accepts a 1v1 invitation or the second player is present in the lobby; it now clearly reads START 1V1 MATCH.
+- Added a separate INVITE TEAM action. Team invitations display a compact JOIN TEAM / REJECT prompt; accepting during a match leaves the current match, while rejecting keeps the player in it.
+- Added a team lobby leader control for Frontier Royale or Team Clash, with a Ranked toggle. The leader broadcasts the selected mode so both clients enter the same playlist.
+- Added a party-match flag to prevent friendly-fire damage from the invited teammate. Each player's ranked result is still recorded to their own profile.
+- Team invites are currently live-session Realtime invitations and require the friend to be online. This is a two-player party, not a full multi-member squad; authoritative online matchmaking, AI squadmates, and two-device end-to-end testing remain outstanding.
+- Source commit: pending.

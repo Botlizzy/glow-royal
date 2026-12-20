@@ -75,7 +75,7 @@ let touchLookId=null,touchLookX=0,touchLookY=0;let cameraYaw=0,cameraPitch=.18,t
 let running=false,paused=false,ended=false,fireHeld=false,firePointerId=null,lastShot=0,toastAt=0,hp=200,shield=0,ammo=30,reserve=120,kills=0,damageDealt=0,elapsed=0,zoneRadius=48,zoneCenterX=0,zoneCenterZ=0,zonePhase=0,zonePhaseStarted=false,zoneTargetX=0,zoneTargetZ=0,zoneTargetRadius=48,zoneStartX=0,zoneStartZ=0,zoneStartRadius=48,dashReady=true,medkitCooldown=0,airdropSpawned=false,airdropVisual=null;
 let matchPlaylist='royale',matchRanked=false,lastRankResult=null;
 const lan={socket:null,id:null,code:'',hostId:null,status:'waiting',active:false,sequence:0,lastPoseAt:0,remotePlayers:new Map()};
-let friendsSystem=null,onlineDuelChannel=null,onlineDuelUserId=null,duelSpawnSide='host';
+let friendsSystem=null,onlineDuelChannel=null,onlineDuelUserId=null,onlinePartyMatch=false,duelSpawnSide='host';
 const duelRound={player:0,opponent:0,number:1,transition:false,lastResolved:0,finished:false};
 let accountCombatAccess=false,aimLockEnabled=false,espEnabled=false,espCanvas=null,espContext=null,espLastRenderAt=0,aimLockTarget=null,aimAssistTarget=null;let lobbyOperatorModel=null,lobbyScene=null,lobbyCamera=null,lobbyRenderer=null,lobbyRenderSize={width:0,height:0};const operatorTemplates={standing:null,running:null,standingAnimations:[],runningAnimations:[]};
 const keys={},raycaster=new THREE.Raycaster(),aimPoint=new THREE.Vector3(),input={x:0,z:0,pointerX:0,pointerY:0,pointerActive:false,joyId:null,joyOrigin:null};
@@ -867,8 +867,8 @@ async function initializeFriends(){
   onlineDuelUserId=session.user.id;
   friendsSystem=createFriendsSystem({supabase,userId:session.user.id,playerUid:playerProfile.uid,playerName:playerProfile.name,
    onDuelReady:({channel})=>{onlineDuelChannel=channel;lan.id=session.user.id;lan.sequence=0;lan.lastPoseAt=0;},
-   onDuelLeft:()=>{onlineDuelChannel=null;lan.active=false;lan.id=null;for(const remote of lan.remotePlayers.values())scene.remove(remote.group);lan.remotePlayers.clear();},
-   onStartMatch:({host,payload})=>{duelSpawnSide=host?'host':'guest';matchPlaylist=payload?.mode||'duel';matchRanked=!!payload?.ranked;lan.active=true;$('mode-modal')?.classList.add('hidden');document.querySelectorAll('[data-online-queue]').forEach(button=>button.disabled=false);startGame();toast('ONLINE MATCH — OPPONENT FOUND!');},
+   onDuelLeft:()=>{onlineDuelChannel=null;onlinePartyMatch=false;lan.active=false;lan.id=null;for(const remote of lan.remotePlayers.values())scene.remove(remote.group);lan.remotePlayers.clear();},
+   onStartMatch:({host,payload})=>{duelSpawnSide=host?'host':'guest';matchPlaylist=payload?.mode||'duel';matchRanked=!!payload?.ranked;onlinePartyMatch=!!payload?.party;lan.active=true;$('mode-modal')?.classList.add('hidden');document.querySelectorAll('[data-online-queue]').forEach(button=>button.disabled=false);startGame();toast('ONLINE MATCH — OPPONENT FOUND!');},
    onGameMessage:handleOnlineDuelMessage,
    isInMatch:()=>running,
    onLeaveMatch:async()=>{running=false;paused=false;fireHeld=false;clearDropVisuals();ui.hud.classList.add('hidden');ui.end.classList.add('hidden');ui.pause.classList.add('hidden');ui.overlay.classList.remove('hidden');toast('Leaving current match to join your friend…');}
@@ -934,6 +934,7 @@ function handleOnlineDuelMessage(message){
   const mesh=makeGrenadeVisual(origin);grenades.push({mesh,velocity,fuse:2.65,remote:true,ownerId:message.id});return;
  }
  if(message.type==='shot'){
+  if(onlinePartyMatch)return; // Do not apply teammate shots as enemy damage in a friend party.
   if(!running||ended||!Number.isFinite(message.origin?.x)||!Number.isFinite(message.direction?.x))return;
   const origin=new THREE.Vector3(message.origin.x,message.origin.y,message.origin.z),direction=new THREE.Vector3(message.direction.x,message.direction.y,message.direction.z).normalize();
   const target=player.position.clone().add(new THREE.Vector3(0,prone?.62:crouched?.86:.95,0)),offset=target.clone().sub(origin),along=offset.dot(direction),distance=offset.addScaledVector(direction,-along).length();

@@ -12,6 +12,8 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   let knownFriendRequestIds = new Set();
   let dismissedInviteIds = new Set();
   let activeInvitePrompt = null;
+  let activePartyPrompt = null;
+  let lobbyKind = 'duel';
   let matchStartHandled = false;
   let matchStartAcked = false;
   let matchStartRetryTimer = null;
@@ -19,6 +21,8 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   const status = message => { const el = $('friends-status'); if (el) el.textContent = message; };
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const removeInvitePrompt = () => { activeInvitePrompt?.remove(); activeInvitePrompt = null; };
+  const removePartyPrompt = () => { activePartyPrompt?.remove(); activePartyPrompt = null; };
+  const revealStartButton = () => { const button = $('friends-duel-start'); if (!button) return; button.classList.remove('hidden'); button.style.display = ''; button.textContent = lobbyKind === 'party' ? 'START TEAM MATCH' : 'START 1V1 MATCH'; };
   const showInvitePrompt = invite => {
     if (activeInvitePrompt || dismissedInviteIds.has(invite.invite_id)) return;
     const box = document.createElement('section');
@@ -55,6 +59,24 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     actions.append(accept, reject); box.append(heading, message, actions);
     document.body.append(box); activeInvitePrompt = box;
   };
+  const showPartyInvitePrompt = invite => {
+    if (activePartyPrompt || !invite?.roomKey) return;
+    const box = document.createElement('section'); box.className = 'match-invite-prompt party-invite-prompt';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Incoming team invitation');
+    const heading = document.createElement('b'); heading.textContent = 'TEAM INVITATION';
+    const message = document.createElement('p'); message.textContent = (invite.playerName || 'Your friend') + ' wants you on their team for Battle Royale or Team Clash. Accepting will leave your current match.';
+    const actions = document.createElement('div'); actions.className = 'match-invite-actions';
+    const accept = document.createElement('button'); accept.className = 'primary'; accept.textContent = 'JOIN TEAM';
+    const reject = document.createElement('button'); reject.className = 'secondary'; reject.textContent = 'REJECT';
+    accept.onclick = async () => { accept.disabled = true; reject.disabled = true; try {
+      if (isInMatch?.()) await onLeaveMatch?.();
+      await setDuel(invite.roomKey, false, { player_name: invite.playerName, player_uid: invite.playerUid, friend_user_id: invite.senderUserId }, 'party');
+      await duelChannel.send({ type: 'broadcast', event: 'party_accepted', payload: { friend: { player_name: playerName, player_uid: playerUid } } });
+      removePartyPrompt(); status('Joined ' + (invite.playerName || 'your friend') + '’s team lobby. The leader will choose the mode and start.');
+    } catch (error) { status(error.message || 'Could not join team lobby.'); accept.disabled = false; reject.disabled = false; } };
+    reject.onclick = () => { removePartyPrompt(); status('Team invitation rejected. Your current match continues.'); };
+    actions.append(accept, reject); box.append(heading, message, actions); document.body.append(box); activePartyPrompt = box;
+  };
   const call = async (name, args = {}) => {
     const { data, error } = await supabase.rpc(name, args);
     if (error) throw error;
@@ -71,7 +93,8 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     await channel.send({ type: 'broadcast', event, payload });
     await supabase.removeChannel(channel);
   };
-  const setDuel = async (roomKey, host, friend) => {
+  const setDuel = async (roomKey, host, friend, kind = 'duel') => {
+    lobbyKind = kind === 'party' ? 'party' : 'duel';
     if (duelChannel) await supabase.removeChannel(duelChannel);
     duelRoomKey = roomKey;
     isHost = host;
@@ -85,12 +108,15 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     });
     duelChannel
       .on('broadcast', { event: 'accepted' }, ({ payload }) => {
-        acceptedFriend = payload?.friend || acceptedFriend;
-        $('friends-duel-start')?.classList.remove('hidden');
+        acceptedFriend = payload?.friend || acceptedFriend; revealStartButton();
         status((acceptedFriend?.player_name || 'Your friend') + ' joined. Start the 1v1 when ready.');
       })
+      .on('broadcast', { event: 'party_accepted' }, ({ payload }) => {
+        acceptedFriend = payload?.friend || acceptedFriend; revealStartButton();
+        status((acceptedFriend?.player_name || 'Your friend') + ' joined your team. Choose a mode and start when ready.');
+      })
       .on('broadcast', { event: 'start' }, async ({ payload }) => {
-        if (matchStartHandled) return;
+        if (matchStartHandled || (payload?.roomKey && payload.roomKey !== duelRoomKey)) return;
         matchStartHandled = true;
         status('Opponent found! Loading battlefield…');
         onStartMatch?.({ roomKey, friend: acceptedFriend, payload, host: isHost });
@@ -106,7 +132,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         const count = Object.keys(duelChannel.presenceState()).length;
         const label = $('friends-duel-status');
         if (label) label.textContent = 'PLAYERS CONNECTED: ' + count + '/2';
-        if (count >= 2 && isHost) $('friends-duel-start')?.classList.remove('hidden');
+        if (count >= 2 && isHost) revealStartButton();
       });
     await new Promise((resolve, reject) => {
       duelChannel.subscribe(async state => {
@@ -119,6 +145,11 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     onDuelReady?.({ channel: duelChannel, roomKey, isHost, friend: acceptedFriend });
     $('friends-duel-room')?.classList.remove('hidden');
     $('friends-duel-start')?.classList.toggle('hidden', !host);
+    $('friends-party-controls')?.classList.toggle('hidden', lobbyKind !== 'party');
+    const roomHeading = $('friends-duel-room')?.querySelector('.friends-section-head b');
+    if (roomHeading) roomHeading.textContent = lobbyKind === 'party' ? 'TEAM PARTY LOBBY' : 'PRIVATE 1V1 LOBBY';
+    const startButton = $('friends-duel-start');
+    if (startButton) startButton.textContent = lobbyKind === 'party' ? 'START TEAM MATCH' : 'START 1V1 MATCH';
     const code = $('friends-duel-code'); if (code) code.textContent = roomKey.slice(0, 8).toUpperCase();
     const label = $('friends-duel-status'); if (label) label.textContent = 'Waiting for your friend…';
   };
@@ -212,21 +243,21 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         const row = document.createElement('div'); row.className = 'friends-row';
         const info = document.createElement('div'); info.className = 'friends-person';
         info.innerHTML = '<b>' + safe(f.player_name) + '</b><small>UID ' + safe(f.player_uid) + '</small>';
+        const actions = document.createElement('div'); actions.className = 'friends-actions';
         const invite = document.createElement('button'); invite.className = 'secondary'; invite.textContent = 'INVITE 1V1';
-        invite.onclick = async () => {
-          invite.disabled = true;
-          try {
-            const roomKey = crypto.randomUUID();
-            await setDuel(roomKey, true, f);
-            await call('glow_send_lobby_invite', { p_receiver_user_id: f.friend_user_id, p_room_key: roomKey });
-            // The database invite is durable. Broadcast is best-effort because a
-            // temporary Realtime failure must not turn a successfully saved invite
-            // into a false "send failed" message.
-            try { await broadcastUser(f.friend_user_id, 'lobby_invite', { roomKey, playerName, playerUid }); } catch (notifyError) { console.warn('Invite saved; live alert unavailable:', notifyError); }
-            status('1v1 invitation sent to ' + f.player_name + '. It will appear in their incoming invites.');
-          } catch (error) { status(error.message || 'Could not send invite.'); invite.disabled = false; }
-        };
-        row.append(info, invite); friendRoot.append(row);
+        invite.onclick = async () => { invite.disabled = true; try {
+          const roomKey = crypto.randomUUID(); await setDuel(roomKey, true, f, 'duel');
+          await call('glow_send_lobby_invite', { p_receiver_user_id: f.friend_user_id, p_room_key: roomKey });
+          try { await broadcastUser(f.friend_user_id, 'lobby_invite', { roomKey, playerName, playerUid }); } catch (notifyError) { console.warn('Invite saved; live alert unavailable:', notifyError); }
+          status('1v1 invitation sent to ' + f.player_name + '.');
+        } catch (error) { status(error.message || 'Could not send invite.'); invite.disabled = false; } };
+        const teamInvite = document.createElement('button'); teamInvite.className = 'primary'; teamInvite.textContent = 'INVITE TEAM';
+        teamInvite.onclick = async () => { teamInvite.disabled = true; try {
+          const roomKey = crypto.randomUUID(); await setDuel(roomKey, true, f, 'party');
+          await broadcastUser(f.friend_user_id, 'party_invite', { roomKey, playerName, playerUid, senderUserId: userId });
+          status('Team invitation sent to ' + f.player_name + '. Choose Battle Royale or Team Clash after they join.');
+        } catch (error) { status(error.message || 'Could not send team invitation.'); teamInvite.disabled = false; await leaveDuel(); } };
+        actions.append(invite, teamInvite); row.append(info, actions); friendRoot.append(row);
       }
 
       const requestRoot = $('friends-requests'); requestRoot.replaceChildren();
@@ -286,6 +317,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     .on('broadcast', { event: 'friend_request' }, async () => { status('New friend request received.'); await refresh(); })
     .on('broadcast', { event: 'friend_request_update' }, async ({ payload }) => { status(payload?.accepted ? 'Your friend request was accepted.' : 'Your friend request was declined.'); await refresh(); })
     .on('broadcast', { event: 'lobby_invite' }, async ({ payload }) => { status((payload?.playerName || 'A friend') + ' invited you to a 1v1 lobby.'); await refresh(); if (!isInMatch?.()) $('friends-modal')?.classList.remove('hidden'); })
+    .on('broadcast', { event: 'party_invite' }, ({ payload }) => { showPartyInvitePrompt(payload); })
     .subscribe(state => {
       if (state === 'SUBSCRIBED') refresh();
       else if (state === 'CHANNEL_ERROR' || state === 'TIMED_OUT') status('Live invite alerts reconnecting. Pending invitations will still be checked automatically.');
@@ -331,9 +363,13 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   $('friends-duel-start').onclick = async () => {
     if (!duelChannel || !isHost) return;
     const count = Object.keys(duelChannel.presenceState()).length;
-    if (count < 2) { status('Your friend has not joined yet.'); return; }
-    await duelChannel.send({ type: 'broadcast', event: 'start', payload: { roomKey: duelRoomKey } });
-    onStartMatch?.({ roomKey: duelRoomKey, friend: acceptedFriend, host: true });
+    if (count < 2) { status('Your friend has not joined yet. Keep the lobby open while they connect.'); return; }
+    const mode = lobbyKind === 'party' ? ($('friends-party-mode')?.value || 'royale') : 'duel';
+    const ranked = lobbyKind === 'party' ? !!$('friends-party-ranked')?.checked : false;
+    const payload = { roomKey: duelRoomKey, mode, ranked, party: lobbyKind === 'party' };
+    const button = $('friends-duel-start'); button.disabled = true; button.textContent = 'STARTING…';
+    try { await duelChannel.send({ type: 'broadcast', event: 'start', payload }); onStartMatch?.({ roomKey: duelRoomKey, friend: acceptedFriend, payload, host: true }); }
+    catch (error) { button.disabled = false; revealStartButton(); status(error.message || 'Could not start the match.'); }
   };
   $('friends-duel-leave').onclick = async () => {
     if (duelChannel) await supabase.removeChannel(duelChannel);
@@ -353,6 +389,6 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     leaveDuel,
     sendGame: payload => duelChannel?.send({ type: 'broadcast', event: 'game', payload: { ...payload, id: userId, name: playerName } }),
     setGameHandler: handler => { onGameMessage = handler; },
-    close: async () => { removeInvitePrompt(); if (refreshTimer) clearInterval(refreshTimer); if (matchStartRetryTimer) clearInterval(matchStartRetryTimer); refreshTimer = null; matchStartRetryTimer = null; if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
+    close: async () => { removeInvitePrompt(); removePartyPrompt(); if (refreshTimer) clearInterval(refreshTimer); if (matchStartRetryTimer) clearInterval(matchStartRetryTimer); refreshTimer = null; matchStartRetryTimer = null; if (queueChannel) await supabase.removeChannel(queueChannel); if (userChannel) await supabase.removeChannel(userChannel); if (duelChannel) await supabase.removeChannel(duelChannel); }
   };
 }
