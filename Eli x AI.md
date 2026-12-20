@@ -514,3 +514,10 @@ This document records project changes made with AI assistance.
 - Admin UID access form now grants/revokes NR and AK alongside SH, DP, and ROYAL 420, with existing expiry controls.
 - Edge Function access checks return NR/AK flags and enforce them on remote Aim Kill damage.
 - Requires the matching Supabase migration and deployment, then gameplay testing on two devices.
+
+## 2026-12-20 — Verify and expose secret-tool permissions in admin list
+- Confirmed the existing game source includes unlimited reserve ammunition across modes, the permission-gated NR no-reload toggle, the permission-gated AK head-lock one-shot option, and UID-based timed/permanent grant and revoke controls.
+- Confirmed the Supabase `glow_combat_access` table has the `nr_enabled` and `ak_enabled` columns and the migration is applied.
+- Fixed the admin access-list query to return NR and AK flags so granted permissions display correctly in the admin panel.
+- Deployed Supabase `admin-grant` Edge Function version 24. GitHub source commit: `2dfafead3863d6a7ed81282b05a33c503fb310cd`.
+- Gameplay and two-account permission checks still need live testing.
