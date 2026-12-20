@@ -475,3 +475,13 @@ This document records project changes made with AI assistance.
 - Improved online matchmaking launch: the host retries the battlefield-start broadcast until the guest acknowledges it, reducing the chance that one player remains on the matchmaking/cancel screen after an opponent is found. The host also transitions directly into the battlefield.
 - GitHub source commits: `6d4b411869f19b6b1ff72c7ac4928daf62546d55`, `ec1737df293cd948dfc8c161e59e0ae121846522`, `a521d9c93c1bdaa76e623f05fea76184741c48d3`, `664eb38d000ce219ddd97f3d7dbe75fdb43b2873`, `47cc8bd9a8c2d514448b3786fb6b922a6672ded6`, `f355ab8de4072a10acf0c74d63068a250f2c1628`.
 - Supabase migration applied successfully. Two-account friend-request and matchmaking launch testing is still required; deployment to the live site is not yet verified.
+
+
+## 2026-12-20 — Non-blocking 1v1 invitations during active matches
+
+- Changed incoming 1v1 invitations received during gameplay to appear in a compact floating prompt instead of opening the full Friends modal over the battlefield.
+- The player can ACCEPT to leave the current match and join the inviter's private 1v1 lobby, or REJECT to dismiss the invite and continue the current match.
+- Accept/reject actions update the persisted invitation response; the prompt does not take over gameplay controls.
+- Added responsive styling for narrow mobile screens.
+- Source commits: `d899d025971e175d06f13c41d1ed29c34ae01c55`, `91c0b274a286dcb5591aabbfc42131b05f024ba8`, `9f5efa82b18e0c19b6b4315efe0caa5062d1dc10`.
+- Requires two-account testing while the recipient is actively in a match. Deployment to production is not yet verified.
