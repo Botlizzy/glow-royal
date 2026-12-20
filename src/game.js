@@ -450,12 +450,19 @@ function init(){
  for(let i=0;i<30;i++){const a=Math.random()*6.28,r=12+Math.random()*122,p=new THREE.Group();p.position.set(Math.cos(a)*r,0,Math.sin(a)*r);const c=addBox(.65,.5,.65,material(i%3===0?0xffd36b:0x54f4ef,i%3===0?0x7b5011:0x126b78),0,.35,0,p);c.rotation.y=.3;scene.add(p);pickups.push({group:p,type:i%4===0?'grenade':i%3===0?'shield':'ammo',taken:false});}
  player=makePlayerCharacter();scene.add(player);loadLobbyOperator();camera.position.set(0,5,9);clock=new THREE.Clock();events();verifyAccountCombatAccess().then(applyAccountCombatAccess);setInterval(()=>{if(playerProfile.uid&&navigator.onLine)verifyAccountCombatAccess().then(applyAccountCombatAccess);},2500);animate();const loaderDelay=Math.max(0,1900-(performance.now()-loadingStarted));setTimeout(()=>{ui.loading.classList.add('loaded');setTimeout(()=>{ui.loading.classList.add('hidden');if(!playerProfile.uid)openIdentity();},560);},loaderDelay);updateOrientation();
 }
-function makeBattleBot(){
- // Bots use the exact same articulated operator builder as the local player.
- // This keeps body proportions, helmet, visor, armour, pouches, gloves and outfit skin in sync.
- const g=makePlayerCharacter();
- setCharacterWeapon(g,'pulse');
+let liteBotAssets=null;
+function makeLiteBattleBot(){
+ if(!liteBotAssets){liteBotAssets={body:new THREE.CapsuleGeometry(.31,.82,3,7),head:new THREE.SphereGeometry(.22,8,6),pack:new THREE.BoxGeometry(.42,.48,.2),bodyMat:new THREE.MeshStandardMaterial({color:0x35483b,roughness:1,metalness:0}),headMat:new THREE.MeshStandardMaterial({color:0x27343a,roughness:1,metalness:0}),packMat:new THREE.MeshStandardMaterial({color:0x17242b,roughness:1,metalness:0})};}
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(liteBotAssets.body,liteBotAssets.bodyMat);body.position.y=.91;g.add(body);
+ const head=new THREE.Mesh(liteBotAssets.head,liteBotAssets.headMat);head.position.set(0,1.57,-.015);g.add(head);
+ const pack=new THREE.Mesh(liteBotAssets.pack,liteBotAssets.packMat);pack.position.set(0,.99,.25);g.add(pack);
  return g;
+}
+function makeBattleBot(){
+ // Keep detailed operators on desktop; share three low-poly meshes per bot on phones.
+ if(lowPowerMode)return makeLiteBattleBot();
+ const g=makePlayerCharacter();setCharacterWeapon(g,'pulse');return g;
 }
 function spawnBots(){const points=Number(playerProfile.rankings[matchPlaylist]||0),tierIndex=Math.max(0,rankTiers.findIndex(t=>points>=t.min)),total=matchPlaylist==='royale'?49:10;for(let i=0;i<total;i++){const a=i/total*Math.PI*2,r=72+Math.random()*52,g=makeBattleBot();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.visible=false;scene.add(g);const maxHp=230+tierIndex*28;bots.push({group:g,hp:maxHp,maxHp,damage:16+tierIndex*2.5,reaction:Math.max(.42,.72-tierIndex*.035),alive:true,hasWeapon:true,weaponId:'pulse',shootAt:Math.random()*.6,seed:Math.random()*10,speed:(3.05+Math.random()*.7)*(1+tierIndex*.09),target:null,think:0,wallCooldown:Math.max(3,7+Math.random()*7-tierIndex*.25),coverUntil:0,dropState:'plane',dropAt:3+Math.random()*37,parachute:null});}}
 function spawnBuildingLoot(){const spots=[[-22,-19],[22,-24],[-29,15],[28,18],[0,-39],[-72,-76],[68,-82],[-98,-20],[96,28],[-66,82],[72,88],[8,103],[-112,68],[112,-78]];for(const [x,z] of spots){const lootWeapons=weaponData.filter(w=>w.id!=='royal420'||hasRoyal420Access()),weapon=lootWeapons[Math.floor(Math.random()*lootWeapons.length)],mesh=new THREE.Group(),box=new THREE.Mesh(new THREE.BoxGeometry(.8,.48,.65),material(0x28394b)),lid=new THREE.Mesh(new THREE.BoxGeometry(.84,.08,.69),material(0x54f4ef,0x176b73));box.position.y=.27;lid.position.y=.55;mesh.add(box,lid);mesh.position.set(x,.02,z);scene.add(mesh);lootDrops.push({mesh,weapon:weapon.id,used:false});}}
