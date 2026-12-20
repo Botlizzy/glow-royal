@@ -266,6 +266,29 @@ function applyOperatorModels(actor){
  actor.userData.operatorPresentation=null;
 }
 function refreshOperatorModels(){applyOperatorModels(player);bots.forEach(bot=>applyOperatorModels(bot.group));for(const remote of lan.remotePlayers.values())applyOperatorModels(remote.group);}
+function buildLobbyMilitaryBase(){
+ const mats=makeWorldSurfaceTextures(),concrete=new THREE.MeshStandardMaterial({color:0xb8b9ad,map:mats.concrete,roughness:.92}),darkMetal=new THREE.MeshStandardMaterial({color:0x263640,metalness:.72,roughness:.38}),containerMat=new THREE.MeshStandardMaterial({color:0x263d49,metalness:.42,roughness:.62}),glass=new THREE.MeshPhysicalMaterial({color:0x263f4b,metalness:.45,roughness:.18,clearcoat:.7});
+ const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;lobbyScene.add(m);return m;};
+ lobbyScene.background=new THREE.Color(0x7896a8);lobbyScene.fog=new THREE.Fog(0x7896a8,17,42);
+ const ground=add(new THREE.PlaneGeometry(34,28),new THREE.MeshStandardMaterial({color:0x5b6658,roughness:1}),0,-.2,-5,-Math.PI/2);ground.receiveShadow=true;
+ // Large hangar wall and illuminated windows behind the operator.
+ add(new THREE.BoxGeometry(15,4.8,.65),concrete,0,2.15,-10);
+ add(new THREE.BoxGeometry(15.5,.22,.9),darkMetal,0,4.62,-10);
+ for(let x=-5.7;x<=5.8;x+=2.85){add(new THREE.BoxGeometry(.11,4.1,.08),darkMetal,x,2.1,-9.62);add(new THREE.BoxGeometry(1.75,1.05,.08),glass,x,2.85,-9.58);add(new THREE.BoxGeometry(1.9,.09,.16),darkMetal,x,2.27,-9.53);}
+ add(new THREE.BoxGeometry(3.4,2.1,.12),darkMetal,-4.8,1.35,-9.48);
+ // Hangar roof beams, warning stripes and facade lights.
+ for(let x=-6.5;x<=6.5;x+=3.25){add(new THREE.BoxGeometry(.12,.18,.95),darkMetal,x,4.48,-9.55);}
+ for(let x=-5.8;x<=5.8;x+=2.9){const lamp=add(new THREE.BoxGeometry(.58,.08,.1),new THREE.MeshBasicMaterial({color:0xffd58b}),x,4.05,-9.48);const glow=new THREE.PointLight(0xffc875,.55,5);glow.position.set(x,3.9,-8.7);lobbyScene.add(glow);}
+ // Military shipping containers with corrugated sides.
+ for(const side of [-1,1]){const x=side*5.1;add(new THREE.BoxGeometry(3.2,1.65,2.2),containerMat,x,.68,-5.2);for(let k=-7;k<=7;k++){add(new THREE.BoxGeometry(.045,1.5,.055),darkMetal,x+k*.2,.68,-4.08);}add(new THREE.BoxGeometry(3.25,.08,2.25),darkMetal,x,1.53,-5.2);add(new THREE.BoxGeometry(.16,1.45,.12),darkMetal,x-1.25,.68,-4.02);add(new THREE.BoxGeometry(.16,1.45,.12),darkMetal,x+1.25,.68,-4.02);}
+ // Guard tower, antenna and searchlight to the far left.
+ add(new THREE.BoxGeometry(1.75,2.8,1.6),darkMetal,-8.2,2.2,-8.1);add(new THREE.BoxGeometry(2.25,.18,2.05),darkMetal,-8.2,3.65,-8.1);add(new THREE.BoxGeometry(1.9,1.1,1.8),glass,-8.2,4.25,-8.1);add(new THREE.CylinderGeometry(.035,.05,1.5,8),darkMetal,-8.2,5.55,-8.1);add(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0x55e8ef}),-8.2,6.32,-8.1);
+ // Stacked supply crates around the perimeter, leaving the operator unobstructed.
+ for(const [x,z] of [[-3.6,-3.8],[3.8,-3.7],[-7,-3.3],[7,-3.5]]){add(new THREE.BoxGeometry(1.15,.95,1),darkMetal,x,.48,z);for(let y=.12;y<.9;y+=.25)add(new THREE.BoxGeometry(1.18,.035,1.03),containerMat,x,y,z);add(new THREE.BoxGeometry(1.2,.08,1.05),darkMetal,x,.97,z);}
+ // Perimeter floodlights and a parked transport aircraft silhouette.
+ for(const x of [-9,9]){add(new THREE.CylinderGeometry(.055,.075,5.6,8),darkMetal,x,2.6,-5.8);const light=new THREE.SpotLight(0x8bdff1,1.6,18,.42,.5,1.2);light.position.set(x,5.25,-5.8);light.target.position.set(0,0,-1);lobbyScene.add(light,light.target);}
+ const aircraft=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.22,3.2,4,10),darkMetal);body.rotation.z=Math.PI/2;aircraft.add(body);const wings=new THREE.Mesh(new THREE.BoxGeometry(.5,.07,4.8),darkMetal);aircraft.add(wings);const tail=new THREE.Mesh(new THREE.BoxGeometry(.4,.06,1.6),darkMetal);tail.position.x=-1.65;aircraft.add(tail);aircraft.position.set(7,5.5,-13);aircraft.rotation.y=-.3;lobbyScene.add(aircraft);
+}
 function loadLobbyOperator(){
  // Use the same articulated operator builder as the actual match player.
  // The previous imported GLB was an unrigged static mesh, so it could only bob in the lobby.
@@ -278,10 +301,11 @@ function loadLobbyOperator(){
  const stageRing=new THREE.Mesh(new THREE.TorusGeometry(1.58,.025,8,80),new THREE.MeshBasicMaterial({color:0x54f4ef}));stageRing.rotation.x=Math.PI/2;stageRing.position.y=.015;lobbyScene.add(stageRing);
  const stageRing2=new THREE.Mesh(new THREE.TorusGeometry(1.38,.012,8,80),new THREE.MeshBasicMaterial({color:0xff4fa3}));stageRing2.rotation.x=Math.PI/2;stageRing2.position.y=.02;lobbyScene.add(stageRing2);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(3.8,64),new THREE.MeshStandardMaterial({color:0x071321,metalness:.28,roughness:.82}));floor.rotation.x=-Math.PI/2;floor.position.y=-.18;floor.receiveShadow=true;lobbyScene.add(floor);
+  buildLobbyMilitaryBase();
  lobbyOperatorModel=makePlayerCharacter();lobbyOperatorModel.rotation.y=Math.PI;
  lobbyOperatorModel.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  lobbyScene.add(lobbyOperatorModel);lobbyOperatorModel.visible=!running;
- const mount=$('lobby-avatar');if(mount&&!lobbyRenderer){lobbyRenderer=new THREE.WebGLRenderer({alpha:true,antialias:!mobileMode,powerPreference:'low-power'});lobbyRenderer.setPixelRatio(Math.min(devicePixelRatio,mobileMode?.85:1.15));lobbyRenderer.setClearColor(0x000000,0);lobbyRenderer.domElement.className='lobby-avatar-canvas';mount.append(lobbyRenderer.domElement);$('lobby-operator')?.classList.add('hidden');}
+ const mount=$('lobby-avatar');if(mount&&!lobbyRenderer){lobbyRenderer=new THREE.WebGLRenderer({alpha:true,antialias:!mobileMode,powerPreference:'high-performance'});lobbyRenderer.setPixelRatio(Math.min(devicePixelRatio,mobileMode?1:1.35));lobbyRenderer.shadowMap.enabled=true;lobbyRenderer.shadowMap.type=THREE.PCFSoftShadowMap;lobbyRenderer.outputColorSpace=THREE.SRGBColorSpace;lobbyRenderer.toneMapping=THREE.ACESFilmicToneMapping;lobbyRenderer.toneMappingExposure=1.12;lobbyRenderer.setClearColor(0x000000,0);lobbyRenderer.domElement.className='lobby-avatar-canvas';mount.append(lobbyRenderer.domElement);$('lobby-operator')?.classList.add('hidden');}
  lobbyCamera=new THREE.PerspectiveCamera(30,1,.1,50);lobbyCamera.position.set(.05,1.55,6.25);lobbyCamera.lookAt(0,1.12,0);
  player.visible=running;
 }
