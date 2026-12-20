@@ -26,3 +26,13 @@ This document records project changes made with AI assistance.
 - When a ban or suspension is detected, the client immediately leaves its online duel/LAN room, stops the active match, hides match controls and results, and displays the full-screen account restriction notice.
 - Restoring the account to active status clears the restriction notice on the next successful status check.
 - The kick is client-enforced after the server records the moderation action; expected detection delay is up to approximately 2 seconds plus network latency. This does not make the current WebSocket/LAN game server authoritative, so a modified client or network-disconnected player cannot be forcibly disconnected server-side by this check alone.
+
+
+## 2026-12-20 — Live SH/DP permission revocation
+
+- Added an in-game permission refresh every 2.5 seconds for SH (Aim Lock) and DP (ESP).
+- When an admin revokes one tool, that tool is disabled and its control is removed without requiring the player to refresh or restart.
+- If all tool access is revoked, both features and the Elite Tools panel are removed. Newly granted access is also detected while the game remains open.
+- Temporary network or function lookup failures do not automatically revoke access; the client waits for a successful permission response.
+- GitHub commit: `01d695d7700eae710e3717f2d489d7e7e3810c9b`.
+- Production deployment is still pending because Vercel previously rejected deployments after the daily free deployment quota was reached.
