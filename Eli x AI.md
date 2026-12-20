@@ -521,3 +521,13 @@ This document records project changes made with AI assistance.
 - Fixed the admin access-list query to return NR and AK flags so granted permissions display correctly in the admin panel.
 - Deployed Supabase `admin-grant` Edge Function version 24. GitHub source commit: `2dfafead3863d6a7ed81282b05a33c503fb310cd`.
 - Gameplay and two-account permission checks still need live testing.
+
+
+## 2026-12-20 — Aim Kill target validation
+
+- Reviewed the Aim Kill / head-lock implementation and tightened target acquisition.
+- Aim lock now considers only visible, alive, landed bots and visible, alive remote players while a match is running.
+- Targets behind deployed gloo walls or world camera-blocker geometry are excluded, preventing the lock from selecting hidden or obstructed opponents.
+- Existing authorised access checks and high-damage Aim Kill behavior remain in place.
+- Source commit: `9f3827113fa0ced10a1b5287a7885f4a5e22f5d8`.
+- Requires live gameplay testing in offline and two-account online matches; production deployment is not verified.
