@@ -549,3 +549,11 @@ This document records project changes made with AI assistance.
 - Extended ranked tier definitions consistently in the player UI and server-side rank handler.
 - Hardened rank updates by requesting the updated profile row back from Supabase, detecting zero-row updates, and returning the underlying database error rather than the previous generic save-failed message.
 - Deployed the updated admin-grant Edge Function; production client UI still requires deployment before the new rank selector appears.
+
+
+## 2026-12-21 — Persistent, atomic rank saving
+
+- Added database-side atomic rank update functions for admin rank assignment and ranked match RP changes. Each update changes only the selected playlist key in the JSONB rankings column, preserving the player's other mode ranks.
+- Ranked match results now sync through an authenticated database function instead of writing the entire potentially stale local rankings object, preventing an older client from resetting ranks assigned by an admin or earned in another mode.
+- Admin rank assignment now uses the service-role-only database function and returns database errors when a save fails.
+- Applied the Supabase migration and deployed admin-grant Edge Function; client match-result sync code is pushed to GitHub and requires the website production deployment to take effect.
