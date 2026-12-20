@@ -133,3 +133,5 @@ This document records project changes made with AI assistance.
 - Added `docs/AAA-MOBILE-RENDERING.md` covering PBR map standards, weapon/character/foliage/terrain/water/glow-wall shader plans, lighting/post-processing, lobby art direction, LOD budgets, combat VFX, HUD, quality targets, offline/LAN constraints and acceptance checklist.
 - Important scope note: this is the modular rendering foundation and technical-art specification. It does not by itself add photogrammetry assets, a new skinned AAA operator, full texture packs, SSAO/bloom, cascaded shadows, ASTC packaging, GPU-instanced foliage, or all weapon animation/VFX systems. Those remain staged asset/rendering work and must be device-tested.
 - GitHub commits: `c71bb64a3a3eff4f4c8f5641abbc02516d7bc2c0`, `8c34ae83b4cdac761802cb2f5d42c0f814efcd12`, `87ccd70609e85faaf0c9c84d702cf433bc1b540e`.
+
+- Follow-up correction: renamed the renderer-profile variable to avoid colliding with the existing player `renderProfile()` UI function, and restored the player profile refresh calls. This addresses the identifier collision found by the first GitHub build attempt; a fresh successful build has not yet been confirmed.
