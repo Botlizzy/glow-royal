@@ -18,8 +18,15 @@ Deno.serve(async(req:Request)=>{
   if(!url||!serviceKey)return reply({error:"Server database credentials are unavailable."},503);
   const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
   // Admin-console authentication is handled by the password-verified HMAC session below.
-  // Do not require a player login: Supabase invoke sends the public anon JWT when no player is signed in.
+  // Player access checks expose only the requesting UID's own feature flags.
   const userId="glow-admin-console",body=await req.json(),action=String(body.action||"grant");
+  if(action==="check-access"){
+   const playerUid=String(body.playerUid||"").trim();
+   if(!/^[0-9]{1,20}$/.test(playerUid))return reply({error:"Invalid player UID."},400);
+   const {data,error}=await admin.from("glow_combat_access").select("sh_enabled,dp_enabled").eq("player_uid",playerUid).maybeSingle();
+   if(error)return reply({error:"Could not verify player tool access."},500);
+   return reply({ok:true,access:{sh:data?.sh_enabled===true,dp:data?.dp_enabled===true}});
+  }
   const bootstrapPassword=Deno.env.get("GLOW_ADMIN_PASSWORD")||"";
   const {data:saved,error:readError}=await admin.from("glow_admin_credentials").select("password_salt,password_hash,updated_at").eq("id",true).maybeSingle();
   if(readError)return reply({error:"Could not read admin credentials."},500);
@@ -57,6 +64,25 @@ Deno.serve(async(req:Request)=>{
   if(!session)return reply({error:"Admin session expired. Sign in again."},401);
   if(!saved||session.cv!==saved.updated_at)return reply({error:"Admin session was revoked. Sign in again."},401);
   if(action==="verify")return reply({ok:true,expiresInDays:30});
+  if(action==="access-list"){
+   const {data,error}=await admin.from("glow_combat_access").select("player_uid,sh_enabled,dp_enabled,granted_at").order("granted_at",{ascending:false}).limit(100);
+   if(error)return reply({error:"Could not load tool access list."},500);
+   return reply({ok:true,entries:data||[]});
+  }
+  if(action==="access-grant"){
+   const playerUid=String(body.playerUid||"").trim(),shEnabled=body.shEnabled===true,dpEnabled=body.dpEnabled===true;
+   if(!/^[0-9]{1,20}$/.test(playerUid)||(!shEnabled&&!dpEnabled))return reply({error:"Enter a valid UID and select at least one tool."},400);
+   const {data,error}=await admin.from("glow_combat_access").upsert({player_uid:playerUid,sh_enabled:shEnabled,dp_enabled:dpEnabled,granted_by:"admin",granted_at:new Date().toISOString()},{onConflict:"player_uid"}).select("player_uid,sh_enabled,dp_enabled").single();
+   if(error)return reply({error:"Could not grant tool access."},500);
+   return reply({ok:true,entry:data});
+  }
+  if(action==="access-revoke"){
+   const playerUid=String(body.playerUid||"").trim();
+   if(!/^[0-9]{1,20}$/.test(playerUid))return reply({error:"Invalid player UID."},400);
+   const {error}=await admin.from("glow_combat_access").delete().eq("player_uid",playerUid);
+   if(error)return reply({error:"Could not revoke tool access."},500);
+   return reply({ok:true,playerUid});
+  }
   if(action==="change-password"){
    const currentPassword=String(body.currentPassword||""),newPassword=String(body.newPassword||""),confirmPassword=String(body.confirmPassword||"");
    if(newPassword.length<10||newPassword.length>128)return reply({error:"New password must be at least 10 characters."},400);
