@@ -50,3 +50,12 @@ This document records project changes made with AI assistance.
 - Granted `SELECT` on `public.glow_profiles` to `service_role` only. No access was granted to `anon` or `authenticated`; row-level security remains enabled.
 - Verified `has_table_privilege('service_role', 'public.glow_profiles', 'SELECT')` now returns true.
 - This is a Supabase database permission fix; no frontend rebuild is required. Admin should refresh the Registered Players list and sign in again only if its admin session has expired.
+
+
+## 2026-12-20 — Tactical operator and outfit skins
+- Made the tactical male operator the default player character for new and existing profiles unless the player explicitly changes gender.
+- Kept the procedural in-match character rig and its walk/run/jump animation so movement remains responsive on mobile.
+- Added a lobby operator preview using the standing 3D tactical model, with subtle idle movement.
+- Added an operator outfit store to the Vault: Shadow Operative (free/default), Crimson Strike, Arctic Phantom, Royal Gold, and Emerald Guard.
+- Added per-account ownership and equipped outfit persistence, coin purchases, and matching suit/accent recolours on the playable character and lobby preview.
+- GitHub commits: `4019112`, `18d1b24`, `6b2da56`, and `0750575`.
