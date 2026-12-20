@@ -83,3 +83,11 @@ This document records project changes made with AI assistance.
 - Improved the imported 3D operator's lobby presentation with stronger key/rim/fill lighting, soft shadow support, and a layered cyan/pink metallic display platform.
 - Tuned the lobby avatar container so the 3D canvas stays visible as the main focal point on desktop and mobile instead of competing with the static portrait fallback.
 - This is a lobby presentation enhancement only. The current imported GLB has no skeletal rig or embedded animation clips; in-match movement still uses the existing procedural runner until a properly rigged, animated character asset is integrated.
+
+
+## 2026-12-20 — Replace static lobby preview with articulated player character
+- Removed the unrigged static GLB from the lobby preview path; it could not provide real limb movement.
+- Lobby now builds the same articulated procedural operator used by gameplay, including the equipped operator colour selection and held weapon.
+- Lobby idle animation now drives the character's torso, arms and legs through the shared character rig instead of a floating/bobbing static mesh.
+- Added tactical helmet, visor, side headset/rails, shoulder armour and front equipment pouches to improve the soldier silhouette.
+- Skin refresh now rebuilds the articulated lobby character so the selected outfit colour is reflected immediately.
