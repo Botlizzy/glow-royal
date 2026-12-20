@@ -497,3 +497,11 @@ This document records project changes made with AI assistance.
 - Source commits: `3d0eee15f2e815eb980ad78a1fbb2eb1869398c7`, `55f88c7b41d8c8efe5463120b8c57a60ca668013`, `96d1b4ef8cb2da3847399740e45c4b9898bacea1`, and `8dd9c4c0095375e72c04c27c98d03d1ab37b0697`.
 
 - Follow-up commit: `55f88c7b41d8c8efe5463120b8c57a60ca668013` enables local AI opponents in each player's party match, while the invited human teammate remains visible and protected from friendly fire. The AI opponents are client-local rather than a shared server-authoritative bot population.
+
+
+## 2026-12-20 — Admin rank grants, responsive Glow Walls, and faster aircraft drop
+
+- Added an admin-only rank grant control that looks up a registered player by UID and adds validated RP to the selected Lone Operative, Team Clash, or Frontier Royale ranking. The authenticated admin Edge Function updates the authoritative `glow_profiles.rankings` JSON object without changing other modes.
+- Added adaptive Glow Wall descent speed: consecutive taps increase the next wall's descent speed from 24 up to 78 world units per second. The speed is included in network wall messages so remote players see the same descent timing.
+- Reduced the aircraft departure countdown from 42 seconds to 15 seconds and moved bot eject scheduling into that shorter window. Players retain manual TAP TO EJECT control.
+- Physical two-account / two-device testing and deployment of the updated Supabase `admin-grant` Edge Function are still required before admin rank grants are live.
