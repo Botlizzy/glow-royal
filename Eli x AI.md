@@ -68,3 +68,12 @@ This document records project changes made with AI assistance.
 - Added the Sweetheart Pop pink weapon finish and updates to the held weapon when a weapon skin is equipped.
 - Added sweet pink/purple armory card styling while retaining the existing mobile layout and controls.
 - GitHub commits: `fd536e7`, `6eacbd6`, and `ef23306`.
+
+
+## 2026-12-20 — Lobby, operator orientation, and defense wall skin visual fixes
+- Fixed the lobby showcase operator's yaw: the preview was being rotated to show the model's back; it now faces the lobby camera with a subtle idle turn.
+- Replaced the purple lobby override with the intended midnight-teal, cyan, and royal-gold palette across the lobby panel, cards, play button, showcase, rank strip, and profile strip.
+- Replaced the shared plain-white defense-wall preview with a distinct generated preview for Standard Barrier, Havoc X, Frost Guard, and Emerald Shield.
+- Added corresponding in-world wall emblems/patterns so equipped wall skins look different during matches, and passed the selected skin ID through LAN wall placement messages so nearby players see the same design.
+- GitHub commits: `5cc17d7c` (gameplay and visuals), `802eace6` (lobby theme).
+- Build/deployment validation pending after push.
