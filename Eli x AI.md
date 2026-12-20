@@ -308,3 +308,10 @@ This document records project changes made with AI assistance.
 - Updated the GitHub Actions production deploy workflow from Vercel CLI 41.7.2 to 47.2.2 after Vercel rejected the old CLI at deploy time (the build itself succeeded).
 - Workflow commit: `1a4290e94f444a6294b29b3d71013220f8ae58e4`.
 - Awaiting a fresh workflow run to verify production deployment.
+
+
+## 2026-12-20 — Vercel CLI version pin corrected
+- Deployment check showed the previous workflow failed before build because Vercel CLI version 47.2.2 was not published in npm (ETARGET).
+- Changed the workflow to install `vercel@latest`, following the current Vercel CLI installation guidance.
+- Workflow commit: `a12cf7308b5c834ff234a34d0b87bbf665ee4028`.
+- Awaiting the resulting production deployment run.
