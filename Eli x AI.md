@@ -388,3 +388,11 @@ This document records project changes made with AI assistance.
 - The right panel displays the live friend count and the existing friend list, with an invite action for each friend and a refresh control. The full Add / Manage Friends screen remains available for UID search, requests and incoming invitations.
 - Kept the existing private 1v1 invite flow and clearly labelled its invite action as 1V1; general squad/party invitations are not implemented by the existing friends backend yet.
 - Existing character showcase and lobby rendering are retained; visual and responsive layout still need testing on the target Android device.
+
+## 2026-12-20 — Adaptive mobile frame pacing and resolution
+
+- Replaced the fixed 30 FPS cap on mobile with a 45 FPS target and automatic frame skipping when the device cannot keep up; desktop remains targeted at 60 FPS.
+- Added a rolling render-cost monitor. If rendering stays heavy, mobile pacing drops to 30 FPS and render resolution steps down gradually; when the GPU has sustained headroom, it returns to 45 FPS and restores resolution in small steps.
+- Simulation delta continues to account for elapsed time across skipped frames, with the existing safety cap retained.
+- This is adaptive load control, not a guarantee of higher FPS; actual smoothness and thermal behaviour need testing on the target Android device.
+- Source commit: 9fe3bff4d5da2040d8ffea8f62b9e4ec1854a23f.
