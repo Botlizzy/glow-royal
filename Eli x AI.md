@@ -91,3 +91,11 @@ This document records project changes made with AI assistance.
 - Lobby idle animation now drives the character's torso, arms and legs through the shared character rig instead of a floating/bobbing static mesh.
 - Added tactical helmet, visor, side headset/rails, shoulder armour and front equipment pouches to improve the soldier silhouette.
 - Skin refresh now rebuilds the articulated lobby character so the selected outfit colour is reflected immediately.
+
+
+## 2026-12-20 — Match bot character model parity
+- Replaced the primitive capsule-and-box bot visuals with the same articulated operator builder used by the local player.
+- Bots now inherit the currently equipped operator outfit, gender/body proportions, tactical helmet, visor, headset, shoulder armour, equipment pouches, gloves, boots and weapon-holding rig.
+- Bot locomotion and combat AI remain independent; the existing shared character animation now drives bot arms, legs and torso while they move and fire.
+- New bots spawn with the shared player-style Pulse weapon visual and continue to swap weapon visuals when they collect loot.
+- GitHub commit: `27c35ffc86ea8c2e1b242b1db43d454c93e5abe7`.
