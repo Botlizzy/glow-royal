@@ -77,7 +77,7 @@ let matchPlaylist='royale',matchRanked=false,lastRankResult=null;
 const lan={socket:null,id:null,code:'',hostId:null,status:'waiting',active:false,sequence:0,lastPoseAt:0,remotePlayers:new Map()};
 let friendsSystem=null,onlineDuelChannel=null,onlineDuelUserId=null,duelSpawnSide='host';
 const duelRound={player:0,opponent:0,number:1,transition:false,lastResolved:0,finished:false};
-let accountCombatAccess=false,aimLockEnabled=false,espEnabled=false,espCanvas=null,espContext=null,espLastRenderAt=0,aimLockTarget=null;let lobbyOperatorModel=null,lobbyScene=null,lobbyCamera=null,lobbyRenderer=null,lobbyRenderSize={width:0,height:0};const operatorTemplates={standing:null,running:null,standingAnimations:[],runningAnimations:[]};
+let accountCombatAccess=false,aimLockEnabled=false,espEnabled=false,espCanvas=null,espContext=null,espLastRenderAt=0,aimLockTarget=null,aimAssistTarget=null;let lobbyOperatorModel=null,lobbyScene=null,lobbyCamera=null,lobbyRenderer=null,lobbyRenderSize={width:0,height:0};const operatorTemplates={standing:null,running:null,standingAnimations:[],runningAnimations:[]};
 const keys={},raycaster=new THREE.Raycaster(),aimPoint=new THREE.Vector3(),input={x:0,z:0,pointerX:0,pointerY:0,pointerActive:false,joyId:null,joyOrigin:null};
 function material(c,e=0){return new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:e?1.1:0,roughness:.68,metalness:.04,flatShading:false});}
 const foliageMaterialCache=new Map();
@@ -620,9 +620,38 @@ function aim(){
  const ndc=matchMedia('(pointer:fine)').matches&&input.pointerActive?new THREE.Vector2(input.pointerX/innerWidth*2-1,-input.pointerY/innerHeight*2+1):new THREE.Vector2(reticleX/innerWidth*2-1,-reticleY/innerHeight*2+1);
  raycaster.setFromCamera(ndc,camera);const ray=raycaster.ray,plane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.05),hit=ray.intersectPlane(plane,aimPoint);
  if(!hit)aimPoint.copy(camera.position).add(ray.direction.clone().multiplyScalar(70));
- if(mobileMode&&running){let bestAlong=Infinity,bestPoint=null;const threshold=Math.tan(THREE.MathUtils.degToRad(2.8));
-  for(const bot of bots){if(!bot.alive)continue;const target=bot.group.position.clone().add(new THREE.Vector3(0,1.05,0)),offset=target.clone().sub(camera.position),along=offset.dot(ray.direction);if(along<=0||along>=bestAlong)continue;const miss=offset.addScaledVector(ray.direction,-along).length();if(miss<Math.max(.32,along*threshold)){bestAlong=along;bestPoint=target;}}
-  if(bestPoint)aimPoint.copy(bestPoint);
+ // Fair scope aim assist is available to every player (no SH/DP permission needed).
+ // It gently favours the visible enemy's torso; it does not predict movement or force a hit.
+ aimAssistTarget=null;
+ if(aiming&&running){
+  let bestScore=Infinity,bestPoint=null;
+  const assistCone=Math.cos(THREE.MathUtils.degToRad(5.2));
+  const candidates=[
+   ...bots.filter(bot=>bot.alive&&bot.dropState!=='plane').map(bot=>bot.group),
+   ...[...lan.remotePlayers.values()].filter(remote=>remote.alive&&remote.group?.visible).map(remote=>remote.group)
+  ];
+  for(const group of candidates){
+   if(!group?.visible)continue;
+   group.updateWorldMatrix(true,false);
+   const target=group.position.clone().add(new THREE.Vector3(0,.98,0));
+   const offset=target.clone().sub(camera.position),distance=offset.length();
+   if(distance<2||distance>55)continue;
+   const alignment=offset.normalize().dot(ray.direction);
+   if(alignment<assistCone)continue;
+   const wallBlocked=deployedWalls.some(w=>w.landed&&segmentHitsWall(w,camera.position,target));
+   if(wallBlocked)continue;
+   cameraCollisionRaycaster.set(camera.position,target.clone().sub(camera.position).normalize());
+   cameraCollisionRaycaster.far=distance;
+   const blockers=cameraCollisionRaycaster.intersectObjects(cameraBlockers,false);
+   if(blockers.length&&blockers[0].distance<distance-.35)continue;
+   const score=(1-alignment)*120+distance*.018;
+   if(score<bestScore){bestScore=score;bestPoint=target;}
+  }
+  if(bestPoint){
+   aimAssistTarget=bestPoint.clone();
+   // Nudge the shot toward the torso, leaving room for enemy movement and manual correction.
+   aimPoint.lerp(bestPoint,.42);
+  }
  }
  if(accountCombatAccess&&combatAccessFlags.sh&&aimLockEnabled){let locked=null,bestScore=Infinity;const scoped=aiming===true,lockAngle=scoped?16:30,lockLimit=Math.cos(THREE.MathUtils.degToRad(lockAngle)),candidates=[...bots.filter(bot=>bot.alive).map(bot=>bot.group),...[...lan.remotePlayers.values()].filter(remote=>remote.alive).map(remote=>remote.group)];for(const group of candidates){group.updateWorldMatrix(true,false);const target=group.position.clone().add(new THREE.Vector3(0,scoped?1.35:1.3,0)),offset=target.clone().sub(camera.position),distance=offset.length();if(distance>76||distance<.1)continue;const alignment=offset.normalize().dot(ray.direction);if(alignment<lockLimit)continue;const score=(1-alignment)*(scoped?145:105)+distance*.012;if(score<bestScore){bestScore=score;locked=target;}}if(locked){aimLockTarget=locked.clone();aimPoint.copy(locked);}}
  if(matchMedia('(pointer:fine)').matches&&input.pointerActive){const horizontal=ray.direction.clone();horizontal.y=0;if(horizontal.lengthSq()>.001)player.rotation.y=Math.atan2(-horizontal.x,-horizontal.z);}
@@ -803,7 +832,7 @@ function cameraFollow(dt){
  const scopedFov=aiming?(['longshot','ranger','heartshot'].includes(currentWeapon().id)?24:40):65;const targetFov=aiming?scopedFov:(sprintHeld&&!crouched&&!prone?68:65);camera.fov=THREE.MathUtils.lerp(camera.fov,targetFov,1-Math.exp(-dt*5));camera.updateProjectionMatrix();
  const lockView=aiming&&accountCombatAccess&&combatAccessFlags.sh&&aimLockEnabled,anchor=player.position.clone().add(new THREE.Vector3(0,1.42,0)),baseOffset=dropPhase==='countdown'?new THREE.Vector3(.2,.8,2.0):lockView?new THREE.Vector3(0,1.48,.12):insideBuilding?new THREE.Vector3(.2,1.05,2.35):new THREE.Vector3(.42,1.72+cameraPitch*.58,3.35),offset=baseOffset.applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw),desired=anchor.clone().add(offset),ray=desired.clone().sub(anchor),distance=ray.length();
  cameraCollisionTimer-=dt;if(cameraCollisionTimer<=0){cameraCollisionRaycaster.set(anchor,ray.clone().normalize());cameraCollisionRaycaster.far=distance;const blockers=cameraBlockers.filter(o=>o!==insideBuilding?.group&&o.position.distanceToSquared(anchor)<625);const hits=cameraCollisionRaycaster.intersectObjects(blockers,false);cameraHitFraction=hits.length?THREE.MathUtils.clamp((hits[0].distance-.32)/distance,.12,1):1;cameraCollisionTimer=mobileMode?.24:0;}if(cameraHitFraction<1)desired.copy(anchor).addScaledVector(ray,cameraHitFraction);
- camera.position.lerp(desired,1-Math.exp(-dt*(lockView?24:insideBuilding?12:8)));if(lockView)player.visible=false;else if(running)player.visible=true;const defaultLook=player.position.clone().add(new THREE.Vector3(0,1.34-cameraPitch*1.5,0));camera.lookAt(lockView&&aimLockTarget?aimLockTarget:defaultLook);
+ camera.position.lerp(desired,1-Math.exp(-dt*(lockView?24:insideBuilding?12:8)));if(lockView)player.visible=false;else if(running)player.visible=true;const defaultLook=player.position.clone().add(new THREE.Vector3(0,1.34-cameraPitch*1.5,0));if(!lockView&&aiming&&aimAssistTarget)defaultLook.lerp(aimAssistTarget,.42);camera.lookAt(lockView&&aimLockTarget?aimLockTarget:defaultLook);
 }
 let lastRenderAt=0;const mobileFrameInterval=1000/(lowPowerMode?30:60);function animate(now=0){requestAnimationFrame(animate);if(now-lastRenderAt<mobileFrameInterval)return;lastRenderAt=now;const dt=Math.min(clock.getDelta(),.05);if(!lowPowerMode){foliageWindUpdateTimer+=dt;if(foliageWindUpdateTimer>=.35){foliageWindUpdateTimer=0;foliageWindClock+=dt;for(const mat of foliageWindMaterials)if(mat.userData.windUniform)mat.userData.windUniform.value=foliageWindClock;for(const item of foliageWindGroups)item.group.rotation.x=Math.sin(foliageWindClock*.72+item.phase)*item.amount;}}const flash=player?.userData?.rig?.weapon?.userData?.muzzleFlash;if(flash&&performance.now()>=(flash.userData.until||0))flash.visible=false;if(running&&!paused&&!ended&&!duelRound.transition){elapsed+=dt;medkitCooldown=Math.max(0,medkitCooldown-dt);wallCooldown=0;if(reloading){reloadRemaining=Math.max(0,reloadRemaining-dt);updateReloadIndicator();if(reloadRemaining<=0)completeReload();}for(let i=deployedWalls.length-1;i>=0;i--){
  const wall=deployedWalls[i];
