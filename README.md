@@ -1,31 +1,34 @@
-# Glow Royale — Web Prototype 0.3
+# Glow Royale — Web Prototype 0.2
 
-A browser-based third-person shooter with a Free Fire-inspired lobby, tactical operator showcase, local cosmetics and missions, account/friends features backed by Supabase, and temporary online squad rooms.
+Original browser-based third-person arena shooter with local profile, cosmetics vault, prototype modes and missions.
 
-## Vercel deployment
-
-Keep the existing Vercel project connected to this GitHub repository. Pushes to its production branch trigger deployment. If Vercel asks for build settings, use `npm run build` and output directory `dist`.
-
-The browser app expects `VITE_SUPABASE_URL` and either `VITE_SUPABASE_PUBLISHABLE_KEY` or `VITE_SUPABASE_ANON_KEY` in the Vercel environment. Vercel serves the game bundle; it does not deploy Supabase migrations or Edge Functions. Existing registration, player-account and wallet reads, moderation/admin actions, friends, and private-duel features also depend on the matching Supabase Auth/database schema, RPCs, and `admin-grant` Edge Function being available in the configured Supabase project. Keep service-role keys and admin secrets in Supabase/server-side secrets, never in `VITE_` variables or browser code. A Vercel Git push alone does not provision or update that backend.
+## Run
+Node.js 20+:
+```bash
+npm install
+npm run start
+```
+Build:
+```bash
+npm run build
+```
+Deploy `dist/` to Vercel with build command `npm run build` and output directory `dist`.
 
 ## Controls
-
 Desktop: WASD/arrows move, mouse aims, hold left-click to fire, R reloads, Q dash, Esc pauses.
+Touch: landscape recommended; left joystick moves, FIRE shoots, RELOAD reloads, DASH activates ability.
 
-Touch: landscape recommended; left joystick moves, FIRE shoots, RELOAD reloads, and DASH activates the ability. The in-battle settings panel lets players reposition and resize HUD controls.
+## Added in 0.2
+- A generated Runner-#### profile name, saved locally in that browser.
+- Vault with unlockable/equippable prototype outfits.
+- Solo, Squad and private 4v4 mode selection UI; private rooms display an 8-digit share code.
+- Mission/reward UI with local prototype currency (coins, diamonds, tokens).
+- Admin grant form UI.
 
-## Online squad rooms
+## Important backend/security boundary
+Profiles, currency, vault ownership and mission claims currently use browser localStorage. They are local to one browser/device and can be edited by the user; they are NOT shared accounts or secure game economy. The admin form is intentionally a non-functional UI placeholder. Do not put the requested password (`domain`) or any admin secret in frontend JavaScript: every visitor can inspect downloaded browser code. Before live admin grants, add server-side authentication, rate limiting, audit logs, and a shared database (e.g. Vercel Postgres/Neon). Set `ADMIN_USERNAME=elizzy` and a newly chosen strong `ADMIN_PASSWORD` as server environment variables; rotate away from the example password before deployment.
 
-Open **Online Squad Room** from the lobby on the same deployed Glow Royale URL. One player creates a temporary six-character room code, shares it, and starts the match after others join. Rooms support up to eight players and use Supabase Realtime Broadcast and Presence. Every device needs internet access; sharing Wi-Fi alone does not create offline LAN play. Keep at least one room player connected throughout the match.
+## Local Wi-Fi multiplayer
+Run `npm install` and `npm start` on one computer connected to the Wi-Fi, then open the displayed `http://<LAN-IP>:3000` address on all players' devices. In the lobby, choose **LAN Wi-Fi Match**; one player creates a room and shares the six-character code, others join, then the host starts the match. The Node server listens on `0.0.0.0:3000` by default (`PORT` or `SERVER_PORT` can override it); allow that port through the host firewall if needed. Vercel's static deployment does not run this WebSocket room server.
 
-This room relay is a prototype, not a production multiplayer backend. Room topics use the app's public Supabase key, and anyone who learns a code may attempt to join. The current room host's browser relays basic hits; movement and health are not protected from a determined cheater. Rooms have no persistent state or reconnect recovery, and this room flow does not provide public matchmaking. Leave existing friend-duel and online-queue features on their separate Supabase channels. Do not use these prototype rooms for competitive play or sensitive data.
-
-## Local development
-
-For developers with Node.js 20+, install dependencies with `npm install`, then run `npm run start`. Run `npm test` for the project tests and `npm run build` to produce the Vite bundle. These commands are not needed for the user's Vercel workflow or for players joining rooms.
-
-## Prototype limits and data
-
-Account identity, player UID, rankings, and wallet balances are read from the configured Supabase backend when the corresponding account services are active. Cosmetic ownership/equipment, weapon loadouts, local mission claims, control settings, and portions of the demo progression are stored in browser local storage; those local values are device-specific and may be edited by the player. The admin console calls the Supabase `admin-grant` Edge Function when it is deployed and configured; never put an admin password or secret in frontend JavaScript.
-
-The tactical operator source GLBs are static. The game adds a procedural weighted skeleton for visible limb movement and performed emotes; these deformations are approximations and do not replace authored motion-capture animation. Solo bots, loot, and battle-royale systems remain prototypes.
+LAN rooms are in-memory and disappear when the server stops. The prototype supports up to eight players and relays player poses; the server validates movement bounds and performs basic hitscan health updates. This is not a production anti-cheat system: collision/cover and full authoritative movement, persistent matches, internet matchmaking and bot combat are not implemented in LAN mode. The tactical CC0 operator is used as a lobby showcase and static standing/running poses during play; it has no skeletal animation.
