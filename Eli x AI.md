@@ -250,3 +250,12 @@ This document records project changes made with AI assistance.
 - Kept support for both live bots and remote LAN players; the existing SH permission toggle still controls access.
 - GitHub commit: `4110f81618af9e4a952905ca46e3ea5caedbf364`.
 - Build and production deployment checks pending.
+
+
+## 2026-12-20 — Scoped enemy camera lock
+
+- Updated SH aim lock so the scoped camera centers on the selected enemy instead of leaving the scope reticle centered on the player’s normal view.
+- Tightened scoped target acquisition and retained lock support for both live bots and remote LAN players; normal SH lock remains available when unscoped.
+- The visible `Powered by Netlify` wording was not present in the current `index.html` source, so no unverified footer element was removed.
+- GitHub commit: `c5aaa157440a27cc4b1e64c45dd42d09e94889c0`.
+- Build and deployment checks pending.
