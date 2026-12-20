@@ -196,6 +196,7 @@
 .queue-card>small{color:#f1c76b;font-weight:800;letter-spacing:.6px}
 .queue-actions{display:flex;gap:7px;margin:7px 0}
 .queue-actions button{flex:1;min-width:0;padding:10px 7px;font-size:11px}
+.online-queue-actions{margin-top:0}.online-queue-actions button{font-size:9px;padding:9px 5px}#matchmaking-status{margin:10px 0;text-align:center;color:#9eacc0;font-size:12px}
 .lobby-rank-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .rank-mini{border:1px solid #34445e;background:#111c30;border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .rank-mini span{font-size:9px;color:#9eacc0;letter-spacing:.5px}
