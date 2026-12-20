@@ -264,6 +264,36 @@ function buildNaturalBattlefield(lowPower){
  scene.add(clumps);
 }
 let combatAccessFlags={sh:false,dp:false};
+let accountRestrictionCheckBusy=false;
+async function enforceAccountRestriction(){
+ if(accountRestrictionCheckBusy||!playerProfile.uid||!navigator.onLine)return false;
+ accountRestrictionCheckBusy=true;
+ try{
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError||!session?.access_token)return false;
+  const {data,error}=await supabase.functions.invoke('admin-grant',{body:{action:'check-account-status',playerUid:String(playerProfile.uid)}});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.error||'Account status check failed.');
+  const restricted=data.status==='banned'||data.status==='suspended';
+  $('account-restriction').classList.toggle('hidden',!restricted);
+  if(restricted){
+   $('account-restriction-title').textContent=data.status==='banned'?'ACCOUNT BANNED':'ACCOUNT SUSPENDED';
+   $('account-restriction-message').textContent=data.status==='banned'?'There are abnormal activities in your account and it is banned.':'Your account has been suspended by Glow Royale administration.';
+   $('account-restriction-reason').textContent=data.reason?'Reason: '+data.reason:'Contact Glow Royale support if you believe this is a mistake.';
+   $('account-restriction-uid').textContent=String(playerProfile.uid);
+   return true;
+  }
+  return false;
+ }catch(error){console.warn('Account restriction check failed:',error);return false;}
+ finally{accountRestrictionCheckBusy=false;}
+}
+$('account-restriction-recheck').addEventListener('click',async()=>{
+ const button=$('account-restriction-recheck');button.disabled=true;button.textContent='CHECKING…';
+ const restricted=await enforceAccountRestriction();
+ button.disabled=false;button.textContent='RECHECK ACCOUNT STATUS';
+ if(!restricted)toast('ACCOUNT STATUS CLEAR');
+});
+
 async function verifyAccountCombatAccess(){try{const uid=String(playerProfile.uid||'').trim();if(!/^\d{1,20}$/.test(uid))return {sh:false,dp:false};const {data,error}=await supabase.functions.invoke('admin-grant',{body:{action:'check-access',playerUid:uid}});if(error){console.warn('SH/DP access lookup failed:',error);return {sh:false,dp:false};}if(!data?.ok){console.warn('SH/DP access lookup rejected:',data?.error||'unknown response');return {sh:false,dp:false};}return {sh:data.access?.sh===true,dp:data.access?.dp===true,expiresAt:data.expiresAt||null,serverNow:data.serverNow||null};}catch(error){console.warn('SH/DP access lookup error:',error);return {sh:false,dp:false};}}
 function setupAccountCombatTools(){if(!accountCombatAccess||!ui.hud||$('account-combat-tools'))return;const panel=document.createElement('div');panel.id='account-combat-tools';panel.innerHTML='<b>ELITE TOOLS</b>'+(combatAccessFlags.sh?'<button type="button" id="aim-lock-toggle">SH: OFF</button>':'')+(combatAccessFlags.dp?'<button type="button" id="esp-toggle">DP: OFF</button>':'');ui.hud.append(panel);if(combatAccessFlags.sh)$('aim-lock-toggle').onclick=()=>{aimLockEnabled=!aimLockEnabled;$('aim-lock-toggle').textContent='SH: '+(aimLockEnabled?'ON':'OFF');toast(aimLockEnabled?'SH ENABLED':'SH DISABLED');};if(combatAccessFlags.dp)$('esp-toggle').onclick=()=>{espEnabled=!espEnabled;$('esp-toggle').textContent='DP: '+(espEnabled?'ON':'OFF');toast(espEnabled?'DP ENABLED':'DP DISABLED');};if(combatAccessFlags.dp){espCanvas=document.createElement('canvas');espCanvas.id='account-esp-canvas';espCanvas.width=innerWidth;espCanvas.height=innerHeight;ui.hud.append(espCanvas);espContext=espCanvas.getContext('2d');}}
 function renderAccountESP(){if(!accountCombatAccess||!combatAccessFlags.dp||!espEnabled||!espContext||!espCanvas||!running){if(espContext)espContext.clearRect(0,0,espCanvas.width,espCanvas.height);return;}if(espCanvas.width!==innerWidth||espCanvas.height!==innerHeight){espCanvas.width=innerWidth;espCanvas.height=innerHeight;}const ctx=espContext;ctx.clearRect(0,0,espCanvas.width,espCanvas.height);ctx.font='bold 12px Arial';ctx.textAlign='center';const draw=(group,label,hp,maxHp)=>{const feet=group.position.clone().add(new THREE.Vector3(0,.12,0)).project(camera),head=group.position.clone().add(new THREE.Vector3(0,2.05,0)).project(camera);if(feet.z< -1||feet.z>1||head.z< -1||head.z>1)return;const x=(head.x*.5+.5)*espCanvas.width,y=(-head.y*.5+.5)*espCanvas.height,bottom=(-feet.y*.5+.5)*espCanvas.height,h=Math.max(18,bottom-y),w=Math.max(12,h*.34);ctx.strokeStyle='#ff536f';ctx.lineWidth=2;ctx.strokeRect(x-w/2,y,w,h);ctx.fillStyle='#ff536f';ctx.fillRect(x-w/2,y-5,w*Math.max(0,Math.min(1,hp/maxHp)),3);ctx.fillStyle='#fff';ctx.fillText(label+' '+Math.ceil(hp)+' HP',x,y-10);ctx.strokeStyle='rgba(255,83,111,.65)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(espCanvas.width/2,espCanvas.height-30);ctx.lineTo(x,bottom);ctx.stroke();};for(const bot of bots)if(bot.alive)draw(bot.group,'BOT',bot.hp,bot.maxHp);for(const remote of lan.remotePlayers.values())if(remote.alive)draw(remote.group,'PLAYER',remote.health||100,100);}
@@ -645,7 +675,7 @@ async function syncPendingPlayer(){
   const {data:wallet,error:walletError}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single());
   if(walletError)throw walletError;
   playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);
-  saveProfile();initializeFriends();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('GLOW ROYALE ACCOUNT SYNCED');
+  saveProfile();initializeFriends();if(await enforceAccountRestriction())return;$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');toast('GLOW ROYALE ACCOUNT SYNCED');
  }catch(error){console.warn('Player sync pending:',error);setIdentityStatus('Still waiting for a connection. Your guest profile is safe on this device.',true);}
 }
 async function bootstrapPlayer(){
@@ -657,7 +687,7 @@ async function bootstrapPlayer(){
   playerProfile.uid=row.player_uid;playerProfile.name=row.player_name;if(row.rankings&&typeof row.rankings==='object')playerProfile.rankings={lone:Number(row.rankings.lone)||0,clash:Number(row.rankings.clash)||0,royale:Number(row.rankings.royale)||0};playerProfile.pendingSync=false;
   const {data:wallet}=await withTimeout(supabase.from('glow_wallets').select('coins,diamonds,tokens').eq('user_id',session.user.id).single(),8000);
   if(wallet){playerProfile.coins=Number(wallet.coins);playerProfile.diamonds=Number(wallet.diamonds);playerProfile.tokens=Number(wallet.tokens);}
-  saveProfile();initializeFriends();$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
+  saveProfile();initializeFriends();if(await enforceAccountRestriction())return;$('identity-screen').classList.add('hidden');ui.overlay.classList.remove('hidden');
  }catch(error){console.warn('Account restore deferred:',error);if(playerProfile.pendingSync||!playerProfile.uid){openIdentity();setIdentityStatus('Could not verify your player account yet. Check your connection and try again.',true);}else if(playerProfile.name){ui.overlay.classList.remove('hidden');toast('OFFLINE MODE — ACCOUNT WILL SYNC WHEN ONLINE');}else openIdentity();}
 }
 $('identity-form').addEventListener('submit',async e=>{
@@ -841,6 +871,46 @@ $('upgrades-open').onclick=()=>{renderUpgrades();openModal('upgrades-modal')};$(
 $('tasks-open').onclick=()=>{renderTasks();openModal('tasks-modal')};
 $('mode-open').onclick=openModeSelect;
 let combatAccessCountdownTimer=null;async function loadCombatAccessList(){const list=$('combat-access-list');if(!adminSession||!list)return;list.textContent='Loading UID permissions…';try{const data=await callAdmin({action:'access-list',adminSession});if(!data?.ok)throw new Error('Could not load access list.');list.innerHTML='';if(combatAccessCountdownTimer){clearInterval(combatAccessCountdownTimer);combatAccessCountdownTimer=null;}if(!data.entries?.length){list.textContent='No extra UIDs have been granted access yet.';return;}for(const entry of data.entries){const row=document.createElement('div');row.className='admin-access-row';const details=document.createElement('div');details.className='admin-access-details';const label=document.createElement('span');label.textContent=entry.player_uid+' • '+(entry.sh_enabled?'SH ':'')+(entry.dp_enabled?'DP':'');const countdown=document.createElement('strong');countdown.className='admin-access-countdown';if(entry.expires_at){countdown.dataset.expiresAt=entry.expires_at;}else countdown.textContent='PERMANENT';details.append(label,countdown);const revoke=document.createElement('button');revoke.type='button';revoke.className='secondary';revoke.textContent='REVOKE ACCESS';revoke.onclick=async()=>{revoke.disabled=true;try{await callAdmin({action:'access-revoke',adminSession,playerUid:entry.player_uid});row.remove();if(!list.children.length)list.textContent='No extra UIDs have been granted access yet.';$('admin-result').textContent='SH/DP access revoked for UID '+entry.player_uid+'.';}catch(error){$('admin-result').textContent=error.message||'Could not revoke access.';revoke.disabled=false;}};row.append(details,revoke);list.append(row);}const updateCountdowns=()=>{list.querySelectorAll('[data-expires-at]').forEach(el=>{const ms=new Date(el.dataset.expiresAt).getTime()-Date.now();if(ms<=0){el.textContent='EXPIRED';el.classList.add('expired');}else{el.classList.remove('expired');const total=Math.ceil(ms/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;el.textContent=(days?days+'d ':'')+(hours?hours+'h ':'')+minutes+'m '+String(seconds).padStart(2,'0')+'s LEFT';}});};updateCountdowns();combatAccessCountdownTimer=setInterval(updateCountdowns,1000);}catch(error){list.textContent=error.message||'Could not load UID permissions.';}}
+let registeredUsersCache=[];
+function renderRegisteredUsers(){
+ const root=$('admin-users-list');if(!root)return;
+ const query=String($('admin-users-search')?.value||'').trim().toLowerCase();
+ const filtered=registeredUsersCache.filter(user=>String(user.player_name||'').toLowerCase().includes(query)||String(user.player_uid||'').includes(query));
+ $('admin-users-count').textContent=registeredUsersCache.length+' REGISTERED • '+filtered.length+' SHOWN';root.innerHTML='';
+ if(!filtered.length){root.textContent=registeredUsersCache.length?'No registered players match your search.':'No registered players found.';return;}
+ for(const user of filtered){
+  const row=document.createElement('article');row.className='admin-user-row';
+  const info=document.createElement('div');info.className='admin-user-info';
+  const name=document.createElement('b');name.textContent=user.player_name||'Unnamed player';
+  const meta=document.createElement('small');meta.textContent='UID '+user.player_uid+' • REGISTERED '+(user.created_at?new Date(user.created_at).toLocaleDateString():'DATE UNKNOWN');
+  const status=document.createElement('span');status.className='admin-user-status '+(user.status||'active');status.textContent=(user.status||'active').toUpperCase();
+  info.append(name,meta,status);if(user.reason){const reason=document.createElement('small');reason.className='admin-user-reason';reason.textContent='Reason: '+user.reason;info.append(reason);}
+  const actions=document.createElement('div');actions.className='admin-user-actions';
+  const addAction=(label,nextStatus)=>{const button=document.createElement('button');button.type='button';button.className=nextStatus==='banned'?'admin-danger':'secondary';button.textContent=label;button.onclick=()=>moderateRegisteredUser(user.player_uid,nextStatus,button);actions.append(button);};
+  if(user.status==='banned'){addAction('LIFT BAN','active');addAction('SUSPEND','suspended');}
+  else if(user.status==='suspended'){addAction('RESTORE ACCESS','active');addAction('BAN ACCOUNT','banned');}
+  else{addAction('BAN ACCOUNT','banned');addAction('SUSPEND','suspended');}
+  row.append(info,actions);root.append(row);
+ }
+}
+async function loadRegisteredUsers(){
+ const root=$('admin-users-list');if(!adminSession||!root)return;root.textContent='Loading registered player accounts…';
+ try{const data=await callAdmin({action:'user-list',adminSession});if(!data?.ok)throw new Error(data?.error||'Could not load registered users.');registeredUsersCache=Array.isArray(data.entries)?data.entries:[];renderRegisteredUsers();}
+ catch(error){root.textContent=error.message||'Could not load registered users.';}
+}
+async function moderateRegisteredUser(playerUid,status,button){
+ if(!adminSession)return;const previous=button.textContent;button.disabled=true;button.textContent='SAVING…';
+ try{
+  const reason=status==='active'?'':String($('admin-user-reason')?.value||'').trim()||(status==='banned'?'Abnormal activity detected.':'Account suspended by administration.');
+  const data=await callAdmin({action:'user-moderate',adminSession,playerUid,status,reason});
+  if(!data?.ok)throw new Error(data?.error||'Account status update failed.');
+  const user=registeredUsersCache.find(item=>item.player_uid===playerUid);if(user){user.status=status;user.reason=status==='active'?'':reason;}
+  renderRegisteredUsers();$('admin-result').textContent=status==='banned'?'UID '+playerUid+' has been banned.':status==='suspended'?'UID '+playerUid+' has been suspended.':'Restrictions lifted for UID '+playerUid+'.';
+ }catch(error){$('admin-result').textContent=error.message||'Could not update player account.';button.disabled=false;button.textContent=previous;}
+}
+$('admin-users-refresh').addEventListener('click',loadRegisteredUsers);
+$('admin-users-search').addEventListener('input',renderRegisteredUsers);
+
 $('combat-access-duration').addEventListener('change',()=>{$('combat-access-custom').classList.toggle('hidden',$('combat-access-duration').value!=='custom');});
 $('combat-access-form').addEventListener('submit',async e=>{e.preventDefault();const uid=$('combat-access-uid').value.trim(),sh=$('combat-access-sh').checked,dp=$('combat-access-dp').checked,duration=$('combat-access-duration').value,customAmount=Number($('combat-access-amount').value),customUnit=$('combat-access-unit').value,button=$('combat-access-form').querySelector('button[type="submit"]');if(!/^\d{1,20}$/.test(uid)||(!sh&&!dp)||(duration==='custom'&&(!Number.isInteger(customAmount)||customAmount<1||customAmount>525600))){$('admin-result').textContent='Enter a valid UID, select a tool and choose a valid duration.';return;}button.disabled=true;button.textContent='GRANTING…';try{const data=await callAdmin({action:'access-grant',adminSession,playerUid:uid,shEnabled:sh,dpEnabled:dp,duration,customAmount,customUnit});if(!data?.ok)throw new Error('Access grant was not confirmed.');$('admin-result').textContent='Access granted to UID '+uid+'. The player may need to reload Glow Royale.';$('combat-access-uid').value='';await loadCombatAccessList();}catch(error){$('admin-result').textContent=error.message||'Could not grant tool access.';}finally{button.disabled=false;button.textContent='GRANT TOOL ACCESS';}});
 function setAdminPanelView(isSignedIn){
@@ -857,7 +927,7 @@ async function callAdmin(body){
 async function checkAdminService(){
  const resultEl=$('admin-result');resultEl.textContent='Checking your saved admin session…';
  if(adminSession){
-  try{const data=await callAdmin({action:'verify',adminSession});if(data?.ok){setAdminPanelView(true);resultEl.textContent='Welcome back. Admin session restored on this device.';loadCombatAccessList();requestAnimationFrame(()=>$('target-player')?.focus());return;}}
+  try{const data=await callAdmin({action:'verify',adminSession});if(data?.ok){setAdminPanelView(true);resultEl.textContent='Welcome back. Admin session restored on this device.';loadCombatAccessList();loadRegisteredUsers();requestAnimationFrame(()=>$('target-player')?.focus());return;}}
   catch(error){console.warn('Saved admin session rejected:',error);}
   adminSession='';localStorage.removeItem(adminSessionStorageKey);
  }
@@ -872,7 +942,7 @@ $('admin-login-form').addEventListener('submit',async e=>{
  try{const data=await callAdmin({action:'login',username:$('admin-user').value.trim(),password:$('admin-pass').value});
   if(!data?.ok||!data.adminSession)throw new Error('Server did not create an admin session.');
   adminSession=data.adminSession;localStorage.setItem(adminSessionStorageKey,adminSession);$('admin-pass').value='';
-  setAdminPanelView(true);resultEl.textContent='Admin signed in. Player balance and SH/DP access managers are ready.';loadCombatAccessList();requestAnimationFrame(()=>$('target-player')?.focus());
+  setAdminPanelView(true);resultEl.textContent='Admin signed in. Player balance and SH/DP access managers are ready.';loadCombatAccessList();loadRegisteredUsers();requestAnimationFrame(()=>$('target-player')?.focus());
  }catch(error){resultEl.textContent=error.message||'Admin sign-in failed.';}
  finally{button.disabled=false;button.textContent='SIGN IN TO ADMIN';}
 });
