@@ -9,6 +9,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   let refreshTimer = null;
   let refreshInProgress = false;
   let knownInviteIds = new Set();
+  let knownFriendRequestIds = new Set();
   let matchStartHandled = false;
   let matchStartAcked = false;
   let matchStartRetryTimer = null;
@@ -157,6 +158,13 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
         call('glow_list_sent_friend_requests'), call('glow_list_pending_lobby_invites')
       ]);
       friends = friendRows || [];
+      const incomingRequestIds = new Set((requests || []).map(request => request.request_id));
+      const hasNewFriendRequest = (requests || []).some(request => !knownFriendRequestIds.has(request.request_id));
+      knownFriendRequestIds = incomingRequestIds;
+      if (hasNewFriendRequest) {
+        $('friends-modal')?.classList.remove('hidden');
+        status('You have a new friend request. Open Friend Requests to accept or decline.');
+      }
       const friendRoot = $('friends-list');
       if ($('lobby-friends-count')) $('lobby-friends-count').textContent = String(friends.length);
       friendRoot.replaceChildren();
