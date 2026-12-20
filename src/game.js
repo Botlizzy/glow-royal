@@ -539,7 +539,7 @@ async function initializeFriends(){
   friendsSystem=createFriendsSystem({supabase,userId:session.user.id,playerUid:playerProfile.uid,playerName:playerProfile.name,
    onDuelReady:({channel})=>{onlineDuelChannel=channel;lan.id=session.user.id;lan.sequence=0;lan.lastPoseAt=0;},
    onDuelLeft:()=>{onlineDuelChannel=null;lan.active=false;lan.id=null;for(const remote of lan.remotePlayers.values())scene.remove(remote.group);lan.remotePlayers.clear();},
-   onStartMatch:({host,payload})=>{duelSpawnSide=host?'host':'guest';matchPlaylist=payload?.mode||'duel';matchRanked=!!payload?.ranked;lan.active=true;startGame();toast('ONLINE MATCH — OPPONENT FOUND!');},
+   onStartMatch:({host,payload})=>{duelSpawnSide=host?'host':'guest';matchPlaylist=payload?.mode||'duel';matchRanked=!!payload?.ranked;lan.active=true;$('mode-modal')?.classList.add('hidden');document.querySelectorAll('[data-online-queue]').forEach(button=>button.disabled=false);startGame();toast('ONLINE MATCH — OPPONENT FOUND!');},
    onGameMessage:handleOnlineDuelMessage
   });
  }catch(error){console.warn('Friends system unavailable:',error);const el=$('friends-status');if(el)el.textContent=error.message||'Could not connect to friends service.';}
