@@ -121,8 +121,9 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
       ]);
       friends = friendRows || [];
       const friendRoot = $('friends-list');
+      if ($('lobby-friends-count')) $('lobby-friends-count').textContent = String(friends.length);
       friendRoot.replaceChildren();
-      if (!friends.length) friendRoot.innerHTML = '<p class="friends-empty">No friends yet. Search a player UID above.</p>';
+      if (!friends.length) friendRoot.innerHTML = '<p class="friends-empty">No friends yet. Use ADD / MANAGE FRIENDS to find players by UID.</p>';
       for (const f of friends) {
         const row = document.createElement('div'); row.className = 'friends-row';
         const info = document.createElement('div'); info.className = 'friends-person';
@@ -198,6 +199,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   });
 
   $('friends-refresh').onclick = refresh;
+  $('lobby-friends-refresh')?.addEventListener('click', refresh);
   $('friends-duel-start').onclick = async () => {
     if (!duelChannel || !isHost) return;
     const count = Object.keys(duelChannel.presenceState()).length;
