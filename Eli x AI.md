@@ -360,3 +360,11 @@ This document records project changes made with AI assistance.
 - Updated the function to verify the signed access token with `auth.getClaims(token)`, then retrieve the authoritative Auth user by the verified subject using `admin.getUserById`. The player UID is still resolved from the server-side `glow_profiles` row; no user-editable JWT metadata is used for authorization.
 - Deployed Supabase Edge Function `player-account` version 2 and added its source to `supabase/functions/player-account/index.ts`.
 - Needs a real player password-save and UID/password login test after deployment; no player password was changed by this fix.
+
+
+## 2026-12-20 — Fix live account ban enforcement
+
+- Fixed the signed-in account-status check used by the Admin Console ban/suspension system. It now verifies the bearer JWT with Supabase Auth `getClaims`, then retrieves the authoritative Auth user by the verified subject instead of relying on the session-dependent `getUser(accessToken)` endpoint.
+- This addresses valid anonymous guest sessions being rejected by the Auth user endpoint, which caused the 2-second in-match moderation polling to silently fail and leave banned players in an active match.
+- Kept the existing 2-second account-status polling and immediate match/online-room termination behaviour: once a ban or suspension is detected, the player is removed from the active session and shown the full-screen restriction notice.
+- Supabase `admin-grant` Edge Function updated; real in-match player test is still required to confirm end-to-end behaviour.
