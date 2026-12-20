@@ -465,3 +465,13 @@ This document records project changes made with AI assistance.
 - Requires two-account live testing to verify the recipient sees and joins the invitation end to end.
 
 - Follow-up: the friends/invites panel now opens automatically when a newly detected pending invite appears, including one discovered by the five-second refresh after a missed live alert. Source commit: `c34d6c13c7553f34d273249e3336a7eb369f6229`.
+
+
+## 2026-12-20 — Complete friend requests and automatic online battlefield launch
+
+- Strengthened UID-based friend requests: successful database requests no longer appear failed just because a Realtime alert could not be delivered; recipients still discover them through periodic refresh.
+- Added a Sent Friend Requests section so players can see requests they have sent and whether they are still pending; incoming requests automatically open the Friends panel and can be accepted or declined.
+- Added the authenticated Supabase RPC `glow_list_sent_friend_requests()` and applied its migration successfully.
+- Improved online matchmaking launch: the host retries the battlefield-start broadcast until the guest acknowledges it, reducing the chance that one player remains on the matchmaking/cancel screen after an opponent is found. The host also transitions directly into the battlefield.
+- GitHub source commits: `6d4b411869f19b6b1ff72c7ac4928daf62546d55`, `ec1737df293cd948dfc8c161e59e0ae121846522`, `a521d9c93c1bdaa76e623f05fea76184741c48d3`, `664eb38d000ce219ddd97f3d7dbe75fdb43b2873`, `47cc8bd9a8c2d514448b3786fb6b922a6672ded6`, `f355ab8de4072a10acf0c74d63068a250f2c1628`.
+- Supabase migration applied successfully. Two-account friend-request and matchmaking launch testing is still required; deployment to the live site is not yet verified.
