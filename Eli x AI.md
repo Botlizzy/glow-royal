@@ -144,3 +144,13 @@ This document records project changes made with AI assistance.
 - Reduced mobile bot AI/animation update frequency slightly while preserving the existing bot roster and gameplay logic.
 - Kept Medium/High/Ultra profiles available for devices with more GPU headroom.
 - Performance changes are committed; actual FPS and thermal behaviour still need validation on the target Android device.
+
+
+## 2026-12-20 — Second mobile performance optimisation
+- Reduced repeated mobile scene work by checking building visibility only when the player may have changed buildings, and only changing child visibility on an actual building transition.
+- Reduced camera collision raycast frequency on mobile and limited collision candidates to nearby top-level blockers, avoiding recursive raycasts through distant scene objects.
+- Reduced mobile foliage animation updates and skipped wind transforms for distant foliage groups.
+- Cached each bot's nearest loot search for short intervals instead of sorting the full loot list during every bot update.
+- Slowed bot target reacquisition and reduced low-power bot update frequency while keeping the existing bot roster and match rules.
+- GitHub commit: `eb4c2c0c5faea2b29e933ffb2c8b428f65d4aa67`.
+- Device FPS, memory use and thermal behaviour still require validation on the target Android phone.
