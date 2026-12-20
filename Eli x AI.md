@@ -99,3 +99,10 @@ This document records project changes made with AI assistance.
 - Bot locomotion and combat AI remain independent; the existing shared character animation now drives bot arms, legs and torso while they move and fire.
 - New bots spawn with the shared player-style Pulse weapon visual and continue to swap weapon visuals when they collect loot.
 - GitHub commit: `27c35ffc86ea8c2e1b242b1db43d454c93e5abe7`.
+
+
+## 2026-12-20 — Premium weapon armory presentation
+- Replaced the flat neon-outline drawings used by custom shop weapons with detailed metallic firearm illustrations: layered steel/polymer finishes, barrel and muzzle, stock, magazine, grip, sight/optic, rails, hardware and surface highlights.
+- Added weapon-specific silhouettes for sidearm, carbine, shotgun, sniper and LMG categories while preserving weapon names, damage, prices, ownership and buy/equip logic.
+- Upgraded the armory cards with larger weapon previews, deeper lighting/shadows, refined spacing and mobile-responsive sizing.
+- GitHub commits: `5633e2132893267c501f986c2c5b3ee478f43694`, `4cb22d1bbbec2c8d6aaebdbd3b8081c08c5b118f`.
