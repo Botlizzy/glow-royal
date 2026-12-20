@@ -412,3 +412,9 @@ This document records project changes made with AI assistance.
 - Expanded adaptive resolution recovery range and made it step down gradually under sustained rendering pressure, preserving the selected visual preset while scaling pixel workload dynamically.
 - Capped the separate lobby character preview renderer at 30 FPS so it does not compete with the main scene for GPU time while the lobby is open.
 - This is a performance optimization, not a guarantee of zero lag; actual results still require testing on the target Android device.
+
+## 2026-12-20 — Mobile terrain optimization and ban countdown notice
+- Reduced mobile battlefield terrain mesh subdivisions and the number of decorative trees, bushes, rocks and grass instances to lower GPU workload on lower-end phones.
+- Kept the main camera far plane and combat sight distance unchanged so the reduced scenery workload does not intentionally shorten player visibility.
+- Updated the player-side account restriction notice to show temporary ban time remaining and its expiry date; permanent bans now explicitly say they have no automatic expiry.
+- Performance and display behavior still require testing on physical Android devices.
