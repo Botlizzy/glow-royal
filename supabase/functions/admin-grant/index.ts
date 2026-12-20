@@ -95,6 +95,17 @@ Deno.serve(async(req:Request)=>{
    // authoritative profile list instead of incorrectly displaying an empty state.
    return reply({ok:true,entries,players:entries,total:entries.length,source:"glow_profiles"});
   }
+  if(action==="user-password-reset"){
+   const playerUid=String(body.playerUid||"").trim(),temporaryPassword=String(body.temporaryPassword||"");
+   if(!/^[0-9]{1,20}$/.test(playerUid)||temporaryPassword.length<20||temporaryPassword.length>128)return reply({error:"A valid player UID and generated temporary password are required."},400);
+   const {data:profile,error:profileError}=await admin.from("glow_profiles").select("id,player_uid,player_name").eq("player_uid",playerUid).maybeSingle();
+   if(profileError||!profile?.id)return reply({error:"Registered player account was not found."},404);
+   const {data:authData,error:authError}=await admin.auth.admin.getUserById(profile.id);
+   if(authError||!authData?.user)return reply({error:"This player has no recoverable sign-in account. The password was not changed."},404);
+   const {error:updateError}=await admin.auth.admin.updateUserById(profile.id,{password:temporaryPassword});
+   if(updateError){console.error("Admin player password reset failed:",updateError.message);return reply({error:"Supabase could not update this player's password. The old password is unchanged."},400);}
+   return reply({ok:true,player:{uid:profile.player_uid,name:profile.player_name},message:"Temporary password set successfully."});
+  }
   if(action==="user-moderate"){
    const playerUid=String(body.playerUid||"").trim(),status=String(body.status||""),reason=String(body.reason||"").trim().slice(0,180),duration=String(body.duration||"permanent");
    if(!/^[0-9]{1,20}$/.test(playerUid)||!["active","banned","suspended"].includes(status))return reply({error:"Choose a valid player UID and account status."},400);
