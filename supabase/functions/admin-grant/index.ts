@@ -85,7 +85,9 @@ Deno.serve(async(req:Request)=>{
    if(uids.length){const {data,error}=await admin.from("glow_account_moderation").select("player_uid,status,reason").in("player_uid",uids);if(error)return reply({error:"Could not load player moderation status."},500);restrictions=data||[];}
    const byUid=new Map(restrictions.map((entry:any)=>[entry.player_uid,entry]));
    const entries=(profiles||[]).map((profile:any)=>{const restriction=byUid.get(profile.player_uid);return{player_uid:profile.player_uid,player_name:profile.player_name,created_at:profile.created_at,status:restriction?.status||"active",reason:restriction?.reason||""};});
-   return reply({ok:true,entries,total:entries.length});
+   // Return compatible aliases so older and newer lobby clients render the same
+   // authoritative profile list instead of incorrectly displaying an empty state.
+   return reply({ok:true,entries,players:entries,total:entries.length,source:"glow_profiles"});
   }
   if(action==="user-moderate"){
    const playerUid=String(body.playerUid||"").trim(),status=String(body.status||""),reason=String(body.reason||"").trim().slice(0,180);
