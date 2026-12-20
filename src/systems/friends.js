@@ -145,8 +145,11 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     });
     onDuelReady?.({ channel: duelChannel, roomKey, isHost, friend: acceptedFriend });
     $('friends-duel-room')?.classList.remove('hidden');
-    $('friends-duel-start')?.classList.add('hidden'); // Reveal only after the guest accepts or joins presence.
+    $('friends-duel-start')?.classList.add('hidden'); // Start hidden until another player is confirmed.
     $('friends-party-controls')?.classList.toggle('hidden', lobbyKind !== 'party');
+    // Presence can sync before the UI is mounted. Re-check after mounting so
+    // an early join event cannot leave the host's start button hidden.
+    if (isHost && Object.keys(duelChannel.presenceState()).length >= 2) revealStartButton();
     const roomHeading = $('friends-duel-room')?.querySelector('.friends-section-head b');
     if (roomHeading) roomHeading.textContent = lobbyKind === 'party' ? 'TEAM PARTY LOBBY · UP TO 4 PLAYERS' : 'PRIVATE 1V1 LOBBY';
     const startButton = $('friends-duel-start');
