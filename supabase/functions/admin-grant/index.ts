@@ -25,10 +25,10 @@ Deno.serve(async(req:Request)=>{
    if(!/^[0-9]{1,20}$/.test(playerUid))return reply({error:"Invalid player UID."},400);
    // Glow Royale player profiles currently use a local UID identity rather than Supabase Auth.
    // Resolve the UID directly; return only feature booleans, never the access row or admin data.
-   const {data,error}=await admin.from("glow_combat_access").select("sh_enabled,dp_enabled,royal420_enabled,expires_at").eq("player_uid",playerUid).maybeSingle();
+   const {data,error}=await admin.from("glow_combat_access").select("sh_enabled,dp_enabled,royal420_enabled,nr_enabled,ak_enabled,expires_at").eq("player_uid",playerUid).maybeSingle();
    if(error)return reply({error:"Could not verify player tool access."},500);
    const valid=!!data&&(!data.expires_at||new Date(data.expires_at).getTime()>Date.now());
-   return reply({ok:true,serverNow:new Date().toISOString(),expiresAt:data?.expires_at||null,access:{sh:valid&&data.sh_enabled===true,dp:valid&&data.dp_enabled===true,royal420:valid&&data.royal420_enabled===true}});
+   return reply({ok:true,serverNow:new Date().toISOString(),expiresAt:data?.expires_at||null,access:{sh:valid&&data.sh_enabled===true,dp:valid&&data.dp_enabled===true,royal420:valid&&data.royal420_enabled===true,nr:valid&&data.nr_enabled===true,ak:valid&&data.ak_enabled===true}});
   }
   if(action==="check-account-status"){
    const playerUid=String(body.playerUid||"").trim(),authorization=req.headers.get("Authorization")||"",accessToken=authorization.startsWith("Bearer ")?authorization.slice(7).trim():"";
@@ -135,14 +135,14 @@ Deno.serve(async(req:Request)=>{
    return reply({ok:true,entries:data||[]});
   }
   if(action==="access-grant"){
-   const playerUid=String(body.playerUid||"").trim(),shEnabled=body.shEnabled===true,dpEnabled=body.dpEnabled===true,royal420Enabled=body.royal420Enabled===true,duration=String(body.duration||"permanent");
-   if(!/^[0-9]{1,20}$/.test(playerUid)||(!shEnabled&&!dpEnabled&&!royal420Enabled))return reply({error:"Enter a valid UID and select at least one permission."},400);
+   const playerUid=String(body.playerUid||"").trim(),shEnabled=body.shEnabled===true,dpEnabled=body.dpEnabled===true,royal420Enabled=body.royal420Enabled===true,nrEnabled=body.nrEnabled===true,akEnabled=body.akEnabled===true,duration=String(body.duration||"permanent");
+   if(!/^[0-9]{1,20}$/.test(playerUid)||(!shEnabled&&!dpEnabled&&!royal420Enabled&&!nrEnabled&&!akEnabled))return reply({error:"Enter a valid UID and select at least one permission."},400);
    const durationMs={"1m":60000,"5m":300000,"10m":600000,"1h":3600000,"2h":7200000,"1d":86400000,"2d":172800000,"permanent":null};
    let lifetimeMs=durationMs[duration];
    if(duration==="custom"){const amount=Number(body.customAmount),unit=String(body.customUnit||"");const multiplier={minutes:60000,hours:3600000,days:86400000}[unit];if(!Number.isSafeInteger(amount)||amount<1||amount>525600||!multiplier)return reply({error:"Choose a valid custom duration (1 to 525600 minutes, or equivalent hours/days)."},400);lifetimeMs=amount*multiplier;}
    else if(!Object.prototype.hasOwnProperty.call(durationMs,duration))return reply({error:"Choose a valid access duration."},400);
    const expiresAt=lifetimeMs===null?null:new Date(Date.now()+lifetimeMs).toISOString();
-   const {data,error}=await admin.from("glow_combat_access").upsert({player_uid:playerUid,sh_enabled:shEnabled,dp_enabled:dpEnabled,royal420_enabled:royal420Enabled,expires_at:expiresAt,granted_by:"admin",granted_at:new Date().toISOString()},{onConflict:"player_uid"}).select("player_uid,sh_enabled,dp_enabled,royal420_enabled,expires_at").single();
+   const {data,error}=await admin.from("glow_combat_access").upsert({player_uid:playerUid,sh_enabled:shEnabled,dp_enabled:dpEnabled,royal420_enabled:royal420Enabled,nr_enabled:nrEnabled,ak_enabled:akEnabled,expires_at:expiresAt,granted_by:"admin",granted_at:new Date().toISOString()},{onConflict:"player_uid"}).select("player_uid,sh_enabled,dp_enabled,royal420_enabled,nr_enabled,ak_enabled,expires_at").single();
    if(error)return reply({error:"Could not grant tool access."},500);
    return reply({ok:true,entry:data});
   }
