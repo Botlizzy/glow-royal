@@ -130,7 +130,7 @@ Deno.serve(async(req:Request)=>{
    return reply({ok:true,playerUid,status,reason,expiresAt:status==="active"?null:updated?.expires_at||null});
   }
   if(action==="access-list"){
-   const {data,error}=await admin.from("glow_combat_access").select("player_uid,sh_enabled,dp_enabled,royal420_enabled,granted_at,expires_at").order("granted_at",{ascending:false}).limit(100);
+   const {data,error}=await admin.from("glow_combat_access").select("player_uid,sh_enabled,dp_enabled,royal420_enabled,nr_enabled,ak_enabled,granted_at,expires_at").order("granted_at",{ascending:false}).limit(100);
    if(error)return reply({error:"Could not load tool access list."},500);
    return reply({ok:true,entries:data||[]});
   }
