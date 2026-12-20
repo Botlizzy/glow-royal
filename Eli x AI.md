@@ -171,3 +171,9 @@ This document records project changes made with AI assistance.
 - Extended the secure admin Edge Function to read, list, grant and revoke the `royal420_enabled` permission using the existing protected admin session.
 - Player clients now check their own server-side permission before showing or equipping ROYAL 420; the original owner UID remains entitled.
 - Added database migration for the new permission column. Multiplayer clients accept the weapon identifier for the 420-damage cap; access to equip remains controlled by the server-verified player permission.
+
+
+## 2026-12-20 — Weapon equip buttons on mobile
+- Reworked the weapon selection cards so each weapon's action button appears on a dedicated full-width row underneath its artwork and details.
+- Changed the mobile card layout to two balanced content columns with the equip/buy action spanning the full card width, preventing the action from being pushed off-screen on narrow displays.
+- Kept the existing ownership, purchase, UID permission and equip logic unchanged.
