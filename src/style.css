@@ -497,3 +497,25 @@
 
 /* Weapon ADS scope overlay */
 .scope-btn{position:absolute;right:116px;bottom:142px;z-index:18;min-width:68px;min-height:54px;border:1px solid #9af7ff;background:linear-gradient(145deg,#15384b,#071725);color:#d8ffff;font:900 10px Orbitron;box-shadow:0 0 14px #38dce455;touch-action:manipulation}.scope-btn.active{background:linear-gradient(145deg,#ffd36b,#e98b32);color:#15131a;border-color:#fff0b5}#scope-overlay{position:absolute;inset:0;z-index:16;display:none;place-items:center;pointer-events:none;background:radial-gradient(circle at center,transparent 0 34%,#000e 35% 100%)}#scope-overlay.active{display:grid}.scope-lens{position:relative;width:min(72vw,72vh);height:min(72vw,72vh);max-width:560px;max-height:560px;border:3px solid #c8e9e8;border-radius:50%;box-shadow:0 0 0 200vmax #000e,inset 0 0 22px #000;background:radial-gradient(circle,transparent 65%,#0008 100%)}.scope-line{position:absolute;left:50%;top:50%;background:#eafff0aa;transform:translate(-50%,-50%)}.scope-line.horizontal{width:72%;height:1px}.scope-line.vertical{width:1px;height:72%}.scope-center{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%)}@media(max-width:700px){.scope-btn{right:108px;bottom:136px;min-width:60px;min-height:48px}}
+
+
+/* Mobile combat HUD: keep every action grouped on the right, with scope beside fire. */
+@media(pointer:coarse){
+ #hud .combat-controls{left:auto;right:14px;bottom:104px;display:grid;grid-template-columns:repeat(2,48px);gap:6px;justify-items:stretch;align-items:stretch}
+ #hud .combat-controls .action-btn{width:48px;height:46px;min-width:48px;min-height:46px;border-radius:13px;font-size:8px}
+ #hud .combat-controls .action-btn .control-glyph{font-size:16px}
+ #hud .weapon-switch{grid-column:span 2;min-height:34px}
+ #hud .bottom-right{right:12px;bottom:12px;display:flex;flex-direction:row;align-items:center;gap:5px}
+ #hud .bottom-right .skill,#hud .bottom-right .emote-battle-btn{position:static;width:42px;height:42px;min-width:42px;min-height:42px;border-radius:50%;padding:5px}
+ #hud .scope-btn{position:static;order:3;width:54px;height:54px;min-width:54px;min-height:54px;padding:5px;border-radius:50%;font-size:9px}
+ #hud .shoot-btn{position:static;order:4;width:70px;height:70px;min-width:70px;min-height:70px}
+ #hud .defense-wall-btn{right:14px;bottom:190px}
+}
+@media(max-width:380px) and (pointer:coarse){
+ #hud .combat-controls{right:10px;bottom:96px;grid-template-columns:repeat(2,44px);gap:4px}
+ #hud .combat-controls .action-btn{width:44px;height:43px;min-width:44px;min-height:43px}
+ #hud .bottom-right{right:8px;bottom:8px;gap:4px}
+ #hud .bottom-right .skill,#hud .bottom-right .emote-battle-btn{width:36px;height:36px;min-width:36px;min-height:36px}
+ #hud .scope-btn{width:48px;height:48px;min-width:48px;min-height:48px}
+ #hud .shoot-btn{width:62px;height:62px;min-width:62px;min-height:62px}
+}
