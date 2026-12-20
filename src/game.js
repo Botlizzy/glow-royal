@@ -1226,7 +1226,7 @@ function renderRegisteredUsers(){
   const name=document.createElement('b');name.textContent=user.player_name||'Unnamed player';
   const meta=document.createElement('small');meta.textContent='UID '+user.player_uid+' • REGISTERED '+(user.created_at?new Date(user.created_at).toLocaleDateString():'DATE UNKNOWN');
   const status=document.createElement('span');status.className='admin-user-status '+(user.status||'active');status.textContent=(user.status||'active').toUpperCase();
-  info.append(name,meta,status);if(user.reason){const reason=document.createElement('small');reason.className='admin-user-reason';reason.textContent='Reason: '+user.reason;info.append(reason);}
+  info.append(name,meta,status);if(user.reason){const reason=document.createElement('small');reason.className='admin-user-reason';reason.textContent='Reason: '+user.reason;info.append(reason);}if(user.status==='banned'){const expiry=document.createElement('small');expiry.className='admin-user-reason';expiry.textContent=user.expires_at?'Ban expires: '+new Date(user.expires_at).toLocaleString():'Ban duration: PERMANENT';info.append(expiry);}
   const actions=document.createElement('div');actions.className='admin-user-actions';
   const addAction=(label,nextStatus)=>{const button=document.createElement('button');button.type='button';button.className=nextStatus==='banned'?'admin-danger':'secondary';button.textContent=label;button.onclick=()=>moderateRegisteredUser(user.player_uid,nextStatus,button);actions.append(button);};
   if(user.status==='banned'){addAction('LIFT BAN','active');addAction('SUSPEND','suspended');}
@@ -1255,7 +1255,7 @@ async function loadRegisteredUsers(){
   if(!data?.ok)throw new Error(data?.error||'Could not load registered users.');
   const rows=data.entries??data.players??data.profiles??data.users??[];
   if(!Array.isArray(rows))throw new Error('The server returned an invalid registered-player list.');
-  registeredUsersCache=rows.map(user=>({player_uid:String(user.player_uid??user.uid??''),player_name:user.player_name??user.name??'Unnamed player',created_at:user.created_at??user.createdAt??null,status:user.status??'active',reason:user.reason??''})).filter(user=>user.player_uid);
+  registeredUsersCache=rows.map(user=>({player_uid:String(user.player_uid??user.uid??''),player_name:user.player_name??user.name??'Unnamed player',created_at:user.created_at??user.createdAt??null,status:user.status??'active',reason:user.reason??'',expires_at:user.expires_at??null})).filter(user=>user.player_uid);
   renderRegisteredUsers();
   $('admin-users-count').textContent=(data.total??registeredUsersCache.length)+' REGISTERED • '+registeredUsersCache.length+' SHOWN';
  }catch(error){registeredUsersCache=[];$('admin-users-count').textContent='LIST ERROR';root.textContent=error.message||'Could not load registered users.';}
@@ -1264,9 +1264,9 @@ async function moderateRegisteredUser(playerUid,status,button){
  if(!adminSession)return;const previous=button.textContent;button.disabled=true;button.textContent='SAVING…';
  try{
   const reason=status==='active'?'':String($('admin-user-reason')?.value||'').trim()||(status==='banned'?'Abnormal activity detected.':'Account suspended by administration.');
-  const data=await callAdmin({action:'user-moderate',adminSession,playerUid,status,reason});
+  const duration=status==='banned'?String($('admin-ban-duration')?.value||'permanent'):'permanent';const data=await callAdmin({action:'user-moderate',adminSession,playerUid,status,reason,duration});
   if(!data?.ok)throw new Error(data?.error||'Account status update failed.');
-  const user=registeredUsersCache.find(item=>item.player_uid===playerUid);if(user){user.status=status;user.reason=status==='active'?'':reason;}
+  const user=registeredUsersCache.find(item=>item.player_uid===playerUid);if(user){user.status=status;user.reason=status==='active'?'':reason;user.expires_at=data.expiresAt||null;}
   renderRegisteredUsers();$('admin-result').textContent=status==='banned'?'UID '+playerUid+' has been banned.':status==='suspended'?'UID '+playerUid+' has been suspended.':'Restrictions lifted for UID '+playerUid+'.';
  }catch(error){$('admin-result').textContent=error.message||'Could not update player account.';button.disabled=false;button.textContent=previous;}
 }
