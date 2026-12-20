@@ -113,11 +113,10 @@ Deno.serve(async(req:Request)=>{
    const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid,player_name,rankings").eq("player_uid",playerUid).maybeSingle();
    if(profileError){console.error("Rank profile lookup failed:",profileError.message,profileError.code);return reply({error:"Could not look up that player: "+profileError.message},500);}
    if(!profile)return reply({error:"Registered player was not found for that UID."},404);
-   const rankings=profile.rankings&&typeof profile.rankings==="object"?{...profile.rankings}:{};
-   const current=Math.max(0,Number(rankings[mode])||0),total=action==="rank-set"?tiers.find(t=>t.name===requestedTier).min:Math.min(100000000,current+amount);rankings[mode]=total;
-   const {data:saved,error:updateError}=await admin.from("glow_profiles").update({rankings}).eq("player_uid",playerUid).select("player_uid,rankings").maybeSingle();
+   const current=Math.max(0,Number(profile.rankings?.[mode])||0),total=action==="rank-set"?tiers.find(t=>t.name===requestedTier).min:Math.min(100000000,current+amount);
+   const {data:saved,error:updateError}=await admin.rpc("glow_admin_set_rank",{p_player_uid:playerUid,p_mode:mode,p_points:total});
    if(updateError){console.error("Rank points database update failed:",updateError.message,updateError.code,updateError.details);return reply({error:"Could not save rank points: "+updateError.message},500);}
-   if(!saved)return reply({error:"Rank update matched no player row. Refresh the UID and try again."},409);
+   if(!saved)return reply({error:"Rank update returned no saved player record."},409);
    let tier="BRONZE";for(const item of tiers)if(total>=item.min)tier=item.name;
    const modeLabel={lone:"LONE OPERATIVE",clash:"TEAM CLASH",royale:"FRONTIER ROYALE"}[mode];
    return reply({ok:true,playerUid,playerName:profile.player_name,mode,modeLabel,added:Math.max(0,total-current),total,tier});
