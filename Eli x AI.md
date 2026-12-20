@@ -427,3 +427,12 @@ This document records project changes made with AI assistance.
 - The 45 FPS target and gradual recovery remain available when both frame and render workloads have sustained headroom.
 - Actual FPS, input latency, heat and battery use still need measurement on the target Android phone; zero lag is not guaranteed.
 - Game code commit: 1af9fdb5a647ffe97e130d0e92db8e31942d7757.
+
+## 2026-12-20 — Password reset clarity and compact account creation
+
+- Improved the admin reset-password result to clearly identify the player UID and generated temporary password, and explain that the old password stops working.
+- The player must sign in with their existing UID and the displayed temporary password, then change it from Settings. Admin should share the temporary password privately.
+- Made the initial account screen responsive to short, narrow Android viewports with compact spacing, smaller adaptive headings and inputs, and safe internal scrolling only when the screen is exceptionally short.
+- Game code commit: da4ef14c60d53118beb27e972670497a040c8e08.
+- Styling commit: a0150e3d6e18cf5fd90f7cc64320620be5fe822d.
+- Physical testing on multiple DPI settings is still required.
