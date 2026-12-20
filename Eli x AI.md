@@ -229,3 +229,13 @@ This document records project changes made with AI assistance.
 - Changed touch firing to track the specific fire pointer, so touching the scope or another HUD control with a second finger does not cancel an ongoing shot. The player can scope and fire simultaneously while moving/jumping.
 - Reorganized mobile combat actions into a compact right-side two-column cluster; placed scope directly beside the fire button and retained the movement joystick on the left. Added a narrower-screen layout.
 - Gameplay and device-level multi-touch behaviour still need testing on the target phone.
+
+
+## 2026-12-20 — Mobile combat lag reduction
+
+- Reused shared player and bot bullet geometry/materials instead of creating new GPU resources for every shot.
+- Changed bot projectile collision to test only the bot's intended target instead of scanning the full 49-bot roster on every projectile update.
+- Reused each projectile's previous-position vector and replaced allocation-heavy segment-distance checks with scalar math.
+- Preserved the 49-bot Royale roster, player projectile checks, weapon damage, and match rules.
+- Device FPS and thermal performance still require validation on the target Android phone.
+- GitHub commit: `6a41e2154caddfea129f1948c9437054963296b7`.
