@@ -463,7 +463,12 @@ function renderAccountESP(){
   if(!visibleCorners||maxX<0||minX>wCanvas||maxY<0||minY>hCanvas)return;
   const left=THREE.MathUtils.clamp(minX,0,wCanvas),right=THREE.MathUtils.clamp(maxX,0,wCanvas),top=THREE.MathUtils.clamp(minY,0,hCanvas),bottom=THREE.MathUtils.clamp(maxY,0,hCanvas);
   const bw=Math.max(10,right-left),bh=Math.max(18,bottom-top),ratio=THREE.MathUtils.clamp((Number(hp)||0)/Math.max(1,Number(maxHp)||100),0,1),x=(left+right)*.5;
-  ctx.strokeStyle=label==='BOT'?'#ff536f':'#54e8ff';ctx.lineWidth=1.6;ctx.strokeRect(left,top,bw,bh);
+  ctx.strokeStyle=label==='BOT'?'#ff536f':'#54e8ff';
+  // DP tracer: draw from the lower-center HUD edge to the visible target's feet.
+  // Keep the line clipped to the viewport and use the same target colour as its ESP box.
+  const tracerX=THREE.MathUtils.clamp(x,0,wCanvas),tracerY=THREE.MathUtils.clamp(bottom,0,hCanvas);
+  ctx.save();ctx.globalAlpha=.78;ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(wCanvas*.5,hCanvas-2);ctx.lineTo(tracerX,tracerY);ctx.stroke();ctx.restore();
+  ctx.lineWidth=1.6;ctx.strokeRect(left,top,bw,bh);
   ctx.fillStyle='rgba(4,10,18,.82)';ctx.fillRect(left,Math.max(0,top-18),Math.max(bw,82),16);
   ctx.fillStyle=ctx.strokeStyle;ctx.fillText(label+' '+Math.ceil(Math.max(0,hp))+' HP',x,Math.max(12,top-6));
   ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(left,Math.max(0,top-3),bw,3);
