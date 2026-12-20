@@ -36,3 +36,10 @@ This document records project changes made with AI assistance.
 - Temporary network or function lookup failures do not automatically revoke access; the client waits for a successful permission response.
 - GitHub commit: `01d695d7700eae710e3717f2d489d7e7e3810c9b`.
 - Production deployment is still pending because Vercel previously rejected deployments after the daily free deployment quota was reached.
+
+## Registered players list reliability — 2026-12-20
+- Confirmed four registered accounts exist in `public.glow_profiles`; the moderation table currently has no restrictions recorded.
+- Improved the admin client to accept the registered-player payload aliases and normalize UID/name/date/status fields before rendering.
+- Improved admin Edge Function error handling so non-2xx responses show the server's actual error message instead of a generic SDK message.
+- Updated `admin-grant` user-list response to include compatible `entries` and `players` arrays and an explicit total/source.
+- Ban, unban, suspend, and restore actions remain protected by the signed admin session.
