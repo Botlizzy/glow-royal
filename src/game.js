@@ -165,7 +165,26 @@ function character(color,accent,gender='male'){
  for(const hx of [-.245,.245]){mesh(new THREE.BoxGeometry(.045,.16,.19),helmetTrim,head,[hx,.12,.005]);mesh(new THREE.BoxGeometry(.055,.09,.1),helmetMat,head,[hx*.92,-.025,.015]);}
  mesh(new THREE.BoxGeometry(.39,.16,.075),visorMat,head,[0,-.105,-.19]);
  for(const px of [-.19,0,.19]){mesh(new THREE.BoxGeometry(.13,.17,.075),fabric,torso,[px,-.19,-.335]);mesh(new THREE.BoxGeometry(.13,.025,.08),trim,torso,[px,-.11,-.38]);}
- for(const sx of [-1,1]){const pad=mesh(new THREE.SphereGeometry(.16,14,10),dark,torso,[sx*.31,.19,-.015],[1,.65,1.12]);pad.rotation.z=sx*.18;}
+ // Layered plate carrier, harness webbing and utility details.
+ for(const sx of [-1,1]){
+  const strap=mesh(new THREE.BoxGeometry(.075,.52,.045),dark,torso,[sx*.205,.035,-.36]);strap.rotation.z=-sx*.18;
+  mesh(new THREE.BoxGeometry(.16,.13,.075),metal,torso,[sx*.22,.23,-.355]);
+  mesh(new THREE.BoxGeometry(.17,.16,.085),fabric,torso,[sx*.22,-.31,-.355]);
+  mesh(new THREE.BoxGeometry(.18,.045,.09),trim,torso,[sx*.22,-.235,-.405]);
+  const pad=mesh(new THREE.SphereGeometry(.16,14,10),dark,torso,[sx*.31,.19,-.015],[1,.65,1.12]);pad.rotation.z=sx*.18;
+  mesh(new THREE.BoxGeometry(.2,.12,.23),dark,g,[sx*.18,.48,-.01]);
+  mesh(new THREE.BoxGeometry(.22,.075,.27),metal,g,[sx*.18,.39,-.04]);
+  mesh(new THREE.BoxGeometry(.27,.12,.13),dark,g,[sx*.18,.12,.29]);
+ }
+ mesh(new THREE.BoxGeometry(.48,.035,.045),metal,torso,[0,-.02,-.405]);
+ mesh(new THREE.BoxGeometry(.13,.12,.06),material(0x9b8655),torso,[0,-.02,-.445]);
+ // Backpack frame, side utility pouches and rolled field kit.
+ mesh(new THREE.BoxGeometry(.42,.58,.2),material(0x202d31),g,[0,1.02,.31]);
+ mesh(new THREE.BoxGeometry(.34,.16,.22),fabric,g,[0,1.34,.32]);
+ const bedroll=mesh(new THREE.CylinderGeometry(.095,.095,.42,12),material(0x59675a),g,[0,1.43,.32]);bedroll.rotation.z=Math.PI/2;
+ for(const sx of [-1,1]){mesh(new THREE.BoxGeometry(.12,.28,.16),fabric,g,[sx*.25,1.02,.31]);mesh(new THREE.BoxGeometry(.08,.34,.035),metal,g,[sx*.22,1.02,.22]);}
+ // Reinforced knee guards, boot soles and ankle straps.
+ for(const leg of legs){mesh(new THREE.SphereGeometry(.13,12,9),material(0x46545b),leg,[0,-.37,-.11],[1,.72,.38]);mesh(new THREE.BoxGeometry(.25,.045,.36),material(0x090f13),leg,[0,-.87,-.055]);mesh(new THREE.BoxGeometry(.23,.045,.05),metal,leg,[0,-.65,-.12]);}
  if(female){mesh(new THREE.SphereGeometry(.24,16,12),hair,head,[0,-.12,.1],[1,.8,1.1]);for(const x of [-.2,.2])capsule(.055,.32,hair,head,[x,-.16,.08]);}else{for(let i=0;i<4;i++)mesh(new THREE.ConeGeometry(.065,.17,7),hair,head,[(i-1.5)*.1,.24,.01]);}
  const headset=material(0x18242b);for(const x of [-1,1]){mesh(new THREE.SphereGeometry(.075,12,10),headset,head,[x*.225,0,.005]);mesh(new THREE.BoxGeometry(.06,.035,.12),metal,head,[x*.24,-.02,-.02]);}
  mesh(new THREE.BoxGeometry(.38,.52,.2),dark,g,[0,1.02,.27]);mesh(new THREE.BoxGeometry(.28,.1,.22),trim,g,[0,1.2,.28]);
@@ -648,7 +667,7 @@ let minimapClock=0;
 function drawCombatMinimap(dt=0){
  minimapClock-=dt;if(minimapClock>0)return;minimapClock=.22;
  const canvas=$('battle-minimap');if(!canvas||!player||!running)return;
- const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,r= Math.min(w,h)*.46,scale=r/MAP_HALF_SIZE;
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,r= Math.min(w,h)*.46,scale=r/MAP_HALF_SIZE;const killHud=$('hud-kill-count');if(killHud)killHud.textContent=String(kills).padStart(2,'0');
  ctx.clearRect(0,0,w,h);
  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
  const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#526f47');bg.addColorStop(1,'#243e31');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
