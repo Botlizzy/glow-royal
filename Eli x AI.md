@@ -43,3 +43,10 @@ This document records project changes made with AI assistance.
 - Improved admin Edge Function error handling so non-2xx responses show the server's actual error message instead of a generic SDK message.
 - Updated `admin-grant` user-list response to include compatible `entries` and `players` arrays and an explicit total/source.
 - Ban, unban, suspend, and restore actions remain protected by the signed admin session.
+
+
+## 2026-12-20 — Registered-player Data API permission fix
+- Diagnosed the registered-player list failure: the `service_role` database role did not have `SELECT` permission on `public.glow_profiles`, even though the four player records existed.
+- Granted `SELECT` on `public.glow_profiles` to `service_role` only. No access was granted to `anon` or `authenticated`; row-level security remains enabled.
+- Verified `has_table_privilege('service_role', 'public.glow_profiles', 'SELECT')` now returns true.
+- This is a Supabase database permission fix; no frontend rebuild is required. Admin should refresh the Registered Players list and sign in again only if its admin session has expired.
