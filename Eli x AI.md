@@ -242,3 +242,11 @@ This document records project changes made with AI assistance.
 
 - Follow-up ESP optimisation: on low-power phones, refresh the DP overlay every 420 ms and clear its canvas only when the overlay becomes inactive, rather than clearing it on every rendered frame.
 - Follow-up GitHub commit: `b127157296e3eda0f08d4af4d7843fe456e69434`.
+
+
+## 2026-12-20 — Scope-aware SH aim lock
+
+- Updated the SH aim-lock target selection to remain active while the scope is enabled, using a more precise scoped acquisition cone and a higher upper-body aim point.
+- Kept support for both live bots and remote LAN players; the existing SH permission toggle still controls access.
+- GitHub commit: `4110f81618af9e4a952905ca46e3ea5caedbf364`.
+- Build and production deployment checks pending.
