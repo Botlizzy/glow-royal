@@ -322,3 +322,12 @@ This document records project changes made with AI assistance.
 - Kept authorised SH head-lock separate; ordinary body assist is bypassed when authorised head-lock is active.
 - Updated the HUD reticle to a compact circular Free Fire-inspired crosshair with a centre dot and short cardinal ticks.
 - Commits: game `38e2ca919ea5c44fc09ce52e95b121d5cde903b3`; crosshair `119492a01047568e3f7b6a6074ace309719667e3`.
+
+
+## 2026-12-20 — DP ESP tracer correction
+
+- Added a visible screen-space tracer from the lower HUD edge to each visible enemy's projected feet, using the same colour as the ESP box.
+- Kept tracers clipped to the viewport and included for both bots and live remote LAN players; tracer rendering is part of the existing DP toggle and throttling.
+- Preserved ordinary scope body assist and the separately permission-gated SH scoped head-lock; ordinary assist does not require SH/DP access.
+- GitHub game commit: `2c655fc9837dedf808c17d31ae49663286bfb013`.
+- Requires live gameplay verification, especially tracer alignment while the camera and targets move.
