@@ -377,3 +377,6 @@ This document records project changes made with AI assistance.
 - Added a Graphics Quality selector in Game Settings with Performance, Balanced, Medium, High and Ultra options.
 - Quality changes apply to both the match renderer and lobby character renderer and persist locally on the device.
 - Existing gameplay systems and match rules are unchanged. Actual frame rate, visual quality and thermal behaviour still require testing on the target Android phone.
+
+- Follow-up: Balanced is also the default on desktop-class devices unless a player selects another preset; the settings selector and actual renderer profile stay aligned.
+- Follow-up game commit: `d7c4ba65bfefbf1c7c2d072aa8425e880ca89637`.
