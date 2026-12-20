@@ -674,3 +674,5 @@
 
 /* Team-party lobby controls */
 .friends-party-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0;padding:10px;border:1px solid #54f4ef55;border-radius:8px;background:#071a2a}.friends-party-controls label{display:flex;align-items:center;gap:7px;color:#c7e9f1;font:700 10px Orbitron,sans-serif}.friends-party-controls select{max-width:190px;padding:8px;border:1px solid #54f4ef66;border-radius:6px;background:#102b40;color:#fff}.friends-party-ranked input{accent-color:#54f4ef}.friends-party-controls.hidden{display:none!important}
+
+.admin-rank-grant{margin:14px 0;padding:12px;border:1px solid #54f4ef55;border-radius:9px;background:#091a2b}.admin-rank-grant>label{display:block;margin:8px 0;color:#b9d9e8;font:800 10px Orbitron}.admin-rank-grant>label input,.admin-rank-grant>label select{margin-top:5px}.admin-rank-grant button{width:100%;margin-top:8px}
