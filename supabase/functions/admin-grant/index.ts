@@ -23,6 +23,12 @@ Deno.serve(async(req:Request)=>{
   if(action==="check-access"){
    const playerUid=String(body.playerUid||"").trim();
    if(!/^[0-9]{1,20}$/.test(playerUid))return reply({error:"Invalid player UID."},400);
+   const authorization=req.headers.get("Authorization")||"",jwt=authorization.replace(/^Bearer\\s+/i,"");
+   if(!jwt)return reply({ok:true,access:{sh:false,dp:false}});
+   const {data:{user},error:authError}=await admin.auth.getUser(jwt);
+   if(authError||!user)return reply({ok:true,access:{sh:false,dp:false}});
+   const {data:profile,error:profileError}=await admin.from("glow_profiles").select("player_uid").eq("id",user.id).maybeSingle();
+   if(profileError||String(profile?.player_uid||"")!==playerUid)return reply({ok:true,access:{sh:false,dp:false}});
    const {data,error}=await admin.from("glow_combat_access").select("sh_enabled,dp_enabled").eq("player_uid",playerUid).maybeSingle();
    if(error)return reply({error:"Could not verify player tool access."},500);
    return reply({ok:true,access:{sh:data?.sh_enabled===true,dp:data?.dp_enabled===true}});
