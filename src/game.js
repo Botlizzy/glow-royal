@@ -455,19 +455,19 @@ function updateBots(dt){
    b.hasWeapon=true;b.weaponId=nearestLoot.weapon;setCharacterWeapon(b.group,nearestLoot.weapon);if(b.group.userData.rig?.weapon)b.group.userData.rig.weapon.visible=true;nearestLoot.used=true;scene.remove(nearestLoot.mesh);lootDrops=lootDrops.filter(d=>!d.used);
   }
   if(!b.hasWeapon){if(b.think<=0){b.wanderAngle=Math.random()*Math.PI*2;b.think=1.5+Math.random()*2.5;}moveBot(b,Math.cos(b.wanderAngle)*b.speed*.55*dt,Math.sin(b.wanderAngle)*b.speed*.55*dt);animateCharacter(b.group,dt,true,false);continue;}
-  if(b.think<=0||!b.target?.alive){let target=null,best=1e9;for(const other of bots){if(other===b||!other.alive||!other.hasWeapon)continue;const d=b.group.position.distanceTo(other.group.position);if(d<best){target=other;best=d;}}const pd=b.group.position.distanceTo(player.position);if(pd<best){target={isPlayer:true,alive:true};best=pd;}b.target=target;b.think=.35+Math.random()*.4;}
+  if(b.think<=0||!b.target?.alive){let target=null,best=1e9;for(const other of bots){if(other===b||!other.alive)continue;const d=b.group.position.distanceTo(other.group.position);if(d<best){target=other;best=d;}}const pd=b.group.position.distanceTo(player.position);if(pd<best){target={isPlayer:true,alive:true};best=pd;}b.target=target;b.think=.2+Math.random()*.25;}
   const target=b.target;if(!target)continue;const targetPos=target.isPlayer?player.position:target.group.position,delta=targetPos.clone().sub(b.group.position),dist=delta.length();b.shootAt-=dt;
-  const tactic=chooseBotTactic({distance:dist,hp:b.hp,hasWeapon:b.hasWeapon,hasLoot:!!nearestLoot,wallReady:b.wallCooldown<=0,allyNearby:bots.some(other=>other!==b&&other.alive&&other.group.position.distanceTo(b.group.position)<9),seed:b.seed||0});if((dist<17&&b.hp<78||tactic==='defend')&&b.wallCooldown<=0)deployBotDefenseWall(b,targetPos);
+  const tactic=chooseBotTactic({distance:dist,hp:b.hp,hasWeapon:b.hasWeapon,hasLoot:!!nearestLoot,wallReady:b.wallCooldown<=0,allyNearby:false,seed:b.seed||0});if(b.hp<28&&dist<10&&b.wallCooldown<=0&&Math.random()<.08)deployBotDefenseWall(b,targetPos);
   const forward=delta.clone();forward.y=0;if(forward.lengthSq()>.001)forward.normalize();const moveDir=new THREE.Vector3();
-  if(tactic==='advance')moveDir.add(forward);
-  else if(tactic==='retreat'||tactic==='reposition')moveDir.addScaledVector(forward,-.85);
+  if(dist>10)moveDir.add(forward);
+  else if(dist<5)moveDir.addScaledVector(forward,-.35);
   else if(tactic==='flank')moveDir.add(new THREE.Vector3(-forward.z,0,forward.x).multiplyScalar((b.seed||1)>5?1:-1));
   else if(tactic==='strafe-left')moveDir.add(new THREE.Vector3(-forward.z,0,forward.x));
   else if(tactic==='strafe-right')moveDir.add(new THREE.Vector3(forward.z,0,-forward.x));
-  if(b.coverUntil>elapsed&&dist<22)moveDir.addScaledVector(forward,-.55);
+  if(b.coverUntil>elapsed&&dist<8)moveDir.addScaledVector(forward,-.15);
   const moving=moveDir.lengthSq()>.08;if(moving){moveDir.normalize();moveBot(b,moveDir.x*b.speed*dt,moveDir.z*b.speed*dt);}
   b.group.rotation.y=Math.atan2(-delta.x,-delta.z);animateCharacter(b.group,dt,moving,dist<32&&b.shootAt<=0);
-  if(dist<32&&b.shootAt<=0){botShoot(b,target);b.shootAt=((dist<9?.72:1.05)+Math.random()*.95)*(b.reaction||1);}
+  if(dist<42&&b.shootAt<=0){botShoot(b,target);b.shootAt=((dist<12?.48:.72)+Math.random()*.48)*(b.reaction||1);}
  }
 }
 function moveBot(b,dx,dz){const nx=THREE.MathUtils.clamp(b.group.position.x+dx,-50,50),nz=THREE.MathUtils.clamp(b.group.position.z+dz,-50,50);if(canOccupy(nx,b.group.position.z))b.group.position.x=nx;if(canOccupy(b.group.position.x,nz))b.group.position.z=nz;}
