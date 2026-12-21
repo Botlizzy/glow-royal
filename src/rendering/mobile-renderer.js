@@ -1,29 +1,64 @@
-²×hº×.¶Ø^•«-ãM4¡şu÷¦òµëˆ	ÛYY][IÎÂˆ™]\›ˆ	ÚYÚ	ÎÂŸB™^Ü[˜İ[ÛˆÜ™X]S[Øš[T™[™\š[™Ê™[™\™\‹Û[Øš[OY˜[ÙK]X[]O[[O^ßJ^ÂˆÛÛœİ[š]X[\]X[]_]XİY˜][]X[]J[Øš[JNÂˆ]Xİ]™OT‘TÑUÖÚ[š]X[_‘TÑUË›İËXİ]™S˜[YOT‘TÑUÖÚ[š]X[OÚ[š]X[‰ÛİÉÎÂˆ™[™\™\‹›İ]]ÛÛÜ”ÜXÙOU‘QK”Ô‘ĞÛÛÜ”ÜXÙNÂˆ™[™\™\‹Û™SX\[™ÏU‘QKPÑTÑš[ZXÕÛ™SX\[™ÎÂˆ™[™\™\‹Û™SX\[™Ñ^Üİ\™OLKŒÂˆ™[™\™\‹œÚYİÓX\™[˜X›Y[[Øš[OÙ˜[ÙN˜Xİ]™KœÚYİÜÎÂˆ™[™\™\‹œÚYİÓX\\OU‘QK”Ñ”ÚYİÓX\Âˆ™[™\™\‹œÙ]^[˜][ÊX]›Z[Š]šXÙT^[˜][Ë[Øš[OÓX]›Z[ŠÎXİ]™Kœ^[˜][ÊN˜Xİ]™Kœ^[˜][ÊJNÂˆ™[™\™\‹š[™›Ë˜]]Ô™\Ù]]YNÂˆÛÛœİ\O[˜[YOOÂˆÛÛœİT‘TÑUÖÛ˜[YW_‘TÑUË›İÎØXİ]™O\ØXİ]™S˜[YOT‘TÑUÖÛ˜[YWOÛ˜[YN‰ÛİÉÎÂˆ™[™\™\‹œÚYİÓX\™[˜X›Y[[Øš[OÙ˜[ÙNœœÚYİÜÎÂˆ™[™\™\‹œÙ]^[˜][ÊX]›Z[Š]šXÙT^[˜][Ë[Øš[OÓX]›Z[ŠÎœ^[˜][ÊNœœ^[˜][ÊJNÂˆ™]\›ˆÜ]X[]N˜Xİ]™S˜[YK‹‹œNÂˆNÂˆ™]\›ˆØ\KÙ]]X[]J
-^Ü™]\›ˆXİ]™S˜[YNßKÙ]›Ùš[J
-^Ü™]\›ˆXİ]™Nß_NÂŸB™^Ü[˜İ[ÛˆÜ™X]UÙX\Û””ŠØ˜\ÙOLÍØ‹Y][™\ÜÏKÎ›İYÚ™\ÜÏKŒÌ‹ÙX\LÍÎßO^ßJ^Âˆ™]\›ˆ™]È‘QK“Y\Úİ[™\™X]\šX[
-ØÛÛÜ˜˜\ÙKY][™\ÜË›İYÚ™\ÜË[“X\[[œÚ]N‹_JNÂŸB™^Ü[˜İ[ÛˆÜ™X]SÜ\˜]Ü””ŠØÛÛÜLÎMØ‹^\™O[[O^ßJ^Âˆ™]\›ˆ™]È‘QK“Y\Úİ[™\™X]\šX[
-ØÛÛÜ‹X\^\™_[›İYÚ™\ÜÎ‹Y][™\ÜÎ‹ŒŸJNÂŸB™^Ü[˜İ[ÛˆÜ™X]P\›[Ü””ŠØÛÛÜLŒŒ™ÍK^\™O[[O^ßJ^Âˆ™]\›ˆ™]È‘QK“Y\Úİ[™\™X]\šX[
-ØÛÛÜ‹X\^\™_[›İYÚ™\ÜÎ‹NY][™\ÜÎ‹ŒŒŸJNÂŸB™^Ü[˜İ[ÛˆÜ™X]Q›ÛXYÙT”ŠØÛÛÜLL˜ŒØ‹^\™O[[O^ßJ^Âˆ™]\›ˆ™]È‘QK“Y\Úİ[™\™X]\šX[
-ØÛÛÜ‹X\^\™_[›İYÚ™\ÜÎ‹MY][™\ÜÎŒÚYN•‘QK‘İX›TÚY_JNÂŸB™^Ü[˜İ[ÛˆÜ™X]QÛİÕØ[X]\šX[
-ÛÛÜLMYŠ^ÂˆÛÛœİX]\šX[[™]È‘QK”ÚY\“X]\šX[
-İ˜[œÜ\™[YK\Üš]N™˜[ÙK[šY›Ü›\ÎİU[YNİ˜[YNŒKPÛÛÜİ˜[YN›™]È‘QKÛÛÜŠÛÛÜŠ__K™\^ÚY\˜ˆ˜\Z[™È™XÌÈ“›Ü›X[È˜\Z[™È™XÌÈ•šY]ÎÂˆ›ÚYXZ[Š
-^İ™XÍ][[Ù[šY]ÓX]š^
-™XÍ
-ÜÚ][Û‹KŒ
-Nİ“›Ü›X[[›Ü›X[^™J›Ü›X[X]š^
-››Ü›X[
-Nİ•šY]Ï[›Ü›X[^™J[]‹^ŠNÙÛÔÜÚ][Û\›Ú™Xİ[Û“X]š^
-›]ßXˆœ˜YÛY[ÚY\˜ˆ[šY›Ü›H›Ø]U[YNİ[šY›Ü›H™XÌÈPÛÛÜİ˜\Z[™È™XÌÈ“›Ü›X[İ˜\Z[™È™XÌÈ•šY]ÎÂˆ›ÚYXZ[Š
-^Ù›Ø]œ™\Ï\İÊKŒ[X^
-İ
-›Ü›X[^™J“›Ü›X[
-K›Ü›X[^™J•šY]ÊJKŒ
-K‹ŒŠNÙ›Ø]ØØ[K
-ËŒLŠœÚ[ŠÛÑœ˜YĞÛÛÜ™J‹ŒL‹]U[YJŒËŒ
-NÙ›Ø][ÙOK
-ËŒLŠœÚ[ŠU[YJŒ‹ŒJNÙ›Ø][OXÛ[\
-ŒLŠÙœ™\Ê‹NŒÎ
-NÙÛÑœ˜YĞÛÛÜ]™XÍ
-PÛÛÜŠŠÊÙœ™\ÊŒK
-JœØØ[Šœ[ÙK[JNßXJNÂˆX]\šX[\Ù\‘]K\]O]OÛX]\šX[[šY›Ü›\ËU[YK˜[YO]ßNÜ™]\›ˆX]\šX[ÂŸB™^Ü[˜İ[Ûˆ[™TØÙ[™Q›Ü“[Øš[JØÙ[™KÙ›ÙĞÛÛÜLXLK›ÙÑ[œÚ]OKŒM_O^ßJ^ÂˆØÙ[™K™›ÙÏ[™]È‘QK‘›ÙÑ^Š›ÙĞÛÛÜ‹›ÙÑ[œÚ]JNÂˆØÙ[™K˜]™\œÙJÏOÚYŠËš\ÓY\Ú
-^ÛË˜Ø\İÚYİÏ[Ë˜Ø\İÚYİÉ‰›Ë™Ù[ÛY]OË˜]šX]\ÏËœÜÚ][ÛË˜Ûİ[LŒÛËœ™XÙZ]™TÚYİÏ[Ëœ™XÙZ]™TÚYİÉ‰›Ë™Ù[ÛY]OË˜]šX]\ÏËœÜÚ][ÛË˜Ûİ[ß_JNÂˆ™]\›ˆØÙ[™NÂŸB™^ÜÛÛœİSĞ’SWÔ‘S‘T—Ô‘TÑUÏSØš™Xİ™œ™Y^™JØš™XİšÙ^\Ê‘TÑUÊJNÂ
+import * as THREE from 'three';
+
+// Conservative defaults for mobile GPUs. Balanced is the recommended starting point.
+const PRESETS={
+ low:{pixelRatio:.48,shadows:false,shadowMap:256,foliage:.12,post:false,far:76,anisotropy:1},
+ balanced:{pixelRatio:.64,shadows:false,shadowMap:384,foliage:.25,post:false,far:98,anisotropy:2},
+ medium:{pixelRatio:.74,shadows:false,shadowMap:512,foliage:.38,post:false,far:112,anisotropy:2},
+ high:{pixelRatio:.84,shadows:true,shadowMap:768,foliage:.7,post:false,far:145,anisotropy:4},
+ ultra:{pixelRatio:1.05,shadows:true,shadowMap:1024,foliage:1,post:false,far:180,anisotropy:8}
+};
+function detectDefaultQuality(mobile){
+ const coarse=matchMedia('(pointer: coarse)').matches,memory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
+ if(mobile||coarse){
+  if(memory<=4||cores<=6)return 'low';
+  return 'medium';
+ }
+ if(memory<=4||cores<=4)return 'medium';
+ return 'high';
+}
+export function createMobileRendering(renderer,{mobile=false,quality=null}={}){
+ const initial=quality||detectDefaultQuality(mobile);
+ let active=PRESETS[initial]||PRESETS.low,activeName=PRESETS[initial]?initial:'low';
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.04;
+ renderer.shadowMap.enabled=active.shadows;
+ renderer.shadowMap.type=THREE.PCFShadowMap;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,active.pixelRatio*(mobile?.88:1)));
+ renderer.info.autoReset=true;
+ const apply=name=>{
+  const p=PRESETS[name]||PRESETS.low;active=p;activeName=PRESETS[name]?name:'low';
+  renderer.shadowMap.enabled=p.shadows;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,p.pixelRatio*(mobile?.88:1)));
+  return {quality:activeName,...p};
+ };
+ return {apply,get quality(){return activeName;},get profile(){return active;}};
+}
+export function createWeaponPBR({base=0x343b42,metalness=.78,roughness=.32,wear=0x778087}={}){
+ return new THREE.MeshStandardMaterial({color:base,metalness,roughness,envMapIntensity:.9});
+}
+export function createOperatorPBR({color=0x39443b,texture=null}={}){
+ return new THREE.MeshStandardMaterial({color,map:texture||null,roughness:.88,metalness:.02});
+}
+export function createArmorPBR({color=0x222d35,texture=null}={}){
+ return new THREE.MeshStandardMaterial({color,map:texture||null,roughness:.58,metalness:.22});
+}
+export function createFoliagePBR({color=0x526b3b,texture=null}={}){
+ return new THREE.MeshStandardMaterial({color,map:texture||null,roughness:.94,metalness:0,side:THREE.DoubleSide});
+}
+export function createGlowWallMaterial(color=0x54f4ef){
+ const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0},uColor:{value:new THREE.Color(color)}},vertexShader:`
+ varying vec3 vNormal; varying vec3 vView;
+ void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vNormal=normalize(normalMatrix*normal);vView=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`
+ uniform float uTime;uniform vec3 uColor;varying vec3 vNormal;varying vec3 vView;
+ void main(){float fres=pow(1.0-max(dot(normalize(vNormal),normalize(vView)),0.0),2.2);float scan=.88+.12*sin(gl_FragCoord.y*.12-uTime*3.0);float pulse=.88+.12*sin(uTime*2.1);float alpha=clamp(.12+fres*.58,0.0,.78);gl_FragColor=vec4(uColor*(.7+fres*1.8)*scan*pulse,alpha);}`});
+ material.userData.update=t=>{material.uniforms.uTime.value=t;};return material;
+}
+export function tuneSceneForMobile(scene,{fogColor=0x829b91,fogDensity=.0055}={}){
+ scene.fog=new THREE.FogExp2(fogColor,fogDensity);
+ scene.traverse(o=>{if(o.isMesh){o.castShadow=o.castShadow&&o.geometry?.attributes?.position?.count<12000;o.receiveShadow=o.receiveShadow&&o.geometry?.attributes?.position?.count<24000;}});
+ return scene;
+}
+export const MOBILE_RENDER_PRESETS=Object.freeze(Object.keys(PRESETS));
