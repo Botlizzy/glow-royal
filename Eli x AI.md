@@ -610,3 +610,10 @@ This document records project changes made with AI assistance.
 - Strengthened the automatic frame-skip governor: it now adapts mobile rendering between 30, 40 and 45 FPS based on sustained GPU and whole-frame workload, instead of only switching between 30 and 45 FPS.
 - When the device is overloaded, the governor lowers render resolution more quickly (down to a 0.48 scale), then gradually restores resolution after sustained headroom. Skipped-frame and current-performance values are exposed through `window.GlowPerformance` for diagnostics.
 - This reduces rendering workload but cannot guarantee zero lag; network latency, device thermal throttling and backend load are separate factors. Physical Android testing is still required.
+
+## 2026-12-21 — H-key Elite Tools toggle, faster movement, and brighter battlefield
+
+- Added a persistent **H** button beside the Elite Tools panel. Tapping it or pressing the **H** key hides and reopens the same panel; the toggle stays visible while the panel is hidden.
+- Increased the base player movement speed by 20% while retaining the existing crouch, prone, sprint, and Swift-skill multipliers.
+- Brightened the battlefield with increased renderer exposure, hemisphere fill light, and directional sunlight.
+- Changes are committed to GitHub main. They have not been built or physically tested on Android yet.
