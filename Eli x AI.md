@@ -626,3 +626,11 @@ This document records project changes made with AI assistance.
 - Restores 45 FPS and resolution gradually when performance headroom returns. This is a workload reduction, not a guarantee of zero lag; real-device testing remains necessary.
 - Follow-up fix: the adaptive fallback now steps down in stages (45/36 → 30 → 24 FPS) without resetting its overload timer in a way that could prevent the 24 FPS fallback from engaging. Source commit: `01cbb530e19fea4707504e4191f2026a5bb428bc`.
 
+
+
+## 2026-12-21 — 60 FPS mobile target and loading-screen credit spacing
+
+- Raised the mobile frame-rate target from 45 FPS to 60 FPS so capable phones can use a higher refresh rate.
+- Kept adaptive fallback levels at 48, 36, 30 and 24 FPS when sustained render or frame workload is too high; the governor lowers render resolution under pressure and restores it gradually after performance headroom returns.
+- Reworked the “MADE WITH LOVE BY ELIZZY” loading credit into a centered, compact pill with a reserved bottom position, constrained width and short-landscape spacing to prevent it colliding with the loading brand, progress bar or status text.
+- Device refresh-rate limits, heat and GPU capability still determine the actual FPS; 60 FPS is a target, not a guarantee. Physical Android testing remains required.
