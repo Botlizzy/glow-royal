@@ -15,7 +15,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   let dismissedInviteIds = new Set();
   let activeInvitePrompt = null;
   let activePartyPrompt = null;
-  let lobbyKind = 'duel';
+  let lobbyKind = 'duel', partyModeSelectionOpen = false;
   let matchStartHandled = false;
   let matchStartAcked = false;
   let matchStartRetryTimer = null;
@@ -24,7 +24,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const removeInvitePrompt = () => { activeInvitePrompt?.remove(); activeInvitePrompt = null; };
   const removePartyPrompt = () => { activePartyPrompt?.remove(); activePartyPrompt = null; };
-  const revealStartButton = () => { const button = $('friends-duel-start'); if (!button) return; button.classList.remove('hidden'); button.style.display = ''; button.textContent = lobbyKind === 'party' ? 'START TEAM MATCH' : 'START 1V1 MATCH'; };
+  const revealStartButton = () => { const button = $('friends-duel-start'); if (!button) return; button.classList.remove('hidden'); button.style.display = ''; button.textContent = lobbyKind === 'party' ? 'START' : 'START 1V1 MATCH'; };
   const markFriendReady = friend => { const uid = String(friend?.player_uid || ''); if (!uid) return; acceptedDuelUids.add(uid); const button = friendActionButtons.get(uid); if (button) { button.disabled = false; button.textContent = '▶'; button.setAttribute('aria-label', 'Start 1v1 with ' + (friend.player_name || 'friend')); button.title = 'Start 1v1 match'; button.classList.add('friend-start-ready'); button.onclick = () => startDuelMatch(button); } };
   const startDuelMatch = async button => { if (!duelChannel || !isHost || lobbyKind !== 'duel') return; const count = Object.keys(duelChannel.presenceState()).length; if (count < 2) { status('Waiting for your friend to finish joining…'); return; } const payload = { roomKey: duelRoomKey, mode: 'duel', ranked: false, party: false }; if (button) { button.disabled = true; button.textContent = '…'; } const roomButton = $('friends-duel-start'); if (roomButton) { roomButton.disabled = true; roomButton.textContent = 'STARTING…'; } try { await duelChannel.send({ type: 'broadcast', event: 'start', payload }); onStartMatch?.({ roomKey: duelRoomKey, friend: acceptedFriend, payload, host: true }); } catch (error) { if (button) { button.disabled = false; button.textContent = '+'; } if (roomButton) { roomButton.disabled = false; revealStartButton(); } status(error.message || 'Could not start the 1v1 match.'); } };
   const showInvitePrompt = invite => {
@@ -99,6 +99,7 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   };
   const setDuel = async (roomKey, host, friend, kind = 'duel') => {
     lobbyKind = kind === 'party' ? 'party' : 'duel';
+    partyModeSelectionOpen = false;
     if (duelChannel) await supabase.removeChannel(duelChannel);
     duelRoomKey = roomKey;
     isHost = host;
@@ -150,14 +151,14 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
     onDuelReady?.({ channel: duelChannel, roomKey, isHost, friend: acceptedFriend });
     $('friends-duel-room')?.classList.remove('hidden');
     $('friends-duel-start')?.classList.add('hidden'); // Start hidden until another player is confirmed.
-    $('friends-party-controls')?.classList.toggle('hidden', lobbyKind !== 'party');
+    $('friends-party-controls')?.classList.add('hidden');
     // Presence can sync before the UI is mounted. Re-check after mounting so
     // an early join event cannot leave the host's start button hidden.
     if (isHost && Object.keys(duelChannel.presenceState()).length >= 2) revealStartButton();
     const roomHeading = $('friends-duel-room')?.querySelector('.friends-section-head b');
     if (roomHeading) roomHeading.textContent = lobbyKind === 'party' ? 'TEAM PARTY LOBBY · UP TO 4 PLAYERS' : 'PRIVATE 1V1 LOBBY';
     const startButton = $('friends-duel-start');
-    if (startButton) startButton.textContent = lobbyKind === 'party' ? 'START TEAM MATCH' : 'START 1V1 MATCH';
+    if (startButton) startButton.textContent = lobbyKind === 'party' ? 'START' : 'START 1V1 MATCH';
     const code = $('friends-duel-code'); if (code) code.textContent = roomKey.slice(0, 8).toUpperCase();
     const label = $('friends-duel-status'); if (label) label.textContent = 'Waiting for your friend…';
   };
@@ -385,6 +386,14 @@ export function createFriendsSystem({ supabase, userId, playerUid, playerName, o
   $('friends-duel-start').onclick = async () => {
     if (lobbyKind === 'duel') return startDuelMatch($('friends-duel-start'));
     if (!duelChannel || !isHost) return;
+    const startButton = $('friends-duel-start');
+    if (!partyModeSelectionOpen) {
+      partyModeSelectionOpen = true;
+      $('friends-party-controls')?.classList.remove('hidden');
+      if (startButton) startButton.textContent = 'START MATCH';
+      status('Choose one of the three modes, then tap START MATCH.');
+      return;
+    }
     const count = Object.keys(duelChannel.presenceState()).length;
     if (count < 2) { status('At least one invited player must join before you can start.'); return; }
     if (count > 4) { status('Team size is limited to 4 players.'); return; }
