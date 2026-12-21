@@ -16,7 +16,7 @@
 .loading-track i{display:block;width:42%;height:100%;border-radius:20px;background:linear-gradient(90deg,#54f4ef,#e5ffff,#ff9b50);box-shadow:0 0 13px #54f4ef;animation:loadingSweep 1.45s ease-in-out infinite}
 @keyframes loadingSweep{0%{transform:translateX(-115%)}100%{transform:translateX(250%)}}
 .loading-status{color:#a9c2d5;font-size:9px;letter-spacing:2px}
-.loading-credit{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));font-size:10px;letter-spacing:2px;color:#9eb6ca}
+.loading-credit{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:7px 12px;border:1px solid #54f4ef24;border-radius:999px;background:#071321c9;text-align:center;white-space:nowrap;line-height:1.35;font-size:clamp(8px,1.7vw,10px);letter-spacing:clamp(.7px,.2vw,1.5px);color:#9eb6ca;z-index:2;box-shadow:0 5px 20px #0005}
 .loading-credit b{color:#ffad69;text-shadow:0 0 12px #ff9b5066}
 .loading-credit span{color:#54f4ef;margin:0 7px}
 @media(prefers-reduced-motion:reduce){.loading-orbit,.loading-track i{animation-duration:6s}#loading{transition:none}}
@@ -795,3 +795,5 @@
 .lobby-friends-list .friend-plus-button{display:grid;place-items:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;font:900 22px/1 Arial,sans-serif;letter-spacing:0}
 .lobby-friends-list .friend-plus-button.friend-start-ready{background:linear-gradient(135deg,#f6c65e,#f08a36);border-color:#ffe29a;color:#211300;box-shadow:0 0 12px #f5bb5555}
 @media(max-width:760px){.lobby-friends-list .friend-plus-button{width:28px;min-width:28px;height:28px;min-height:28px;font-size:20px}}
+
+@media(max-height:430px){.loading-emblem{width:72px;height:72px;margin-bottom:10px}.loading-core{width:46px;height:46px;font-size:23px}.loading-tagline{margin:6px 0 12px}.loading-track{margin:10px auto 8px}.loading-credit{bottom:max(8px,env(safe-area-inset-bottom));padding:5px 9px}}
