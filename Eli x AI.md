@@ -617,3 +617,10 @@ This document records project changes made with AI assistance.
 - Increased the base player movement speed by 20% while retaining the existing crouch, prone, sprint, and Swift-skill multipliers.
 - Brightened the battlefield with increased renderer exposure, hemisphere fill light, and directional sunlight.
 - Changes are committed to GitHub main. They have not been built or physically tested on Android yet.
+
+## 2026-12-21 — Reduce intermittent mobile slowdown
+
+- Reduced the mobile Frontier Royale bot population from 49 to 26 to lower AI and draw-call workload on phones; non-mobile bot counts are unchanged.
+- Slowed background bot decision updates slightly on low-power devices while keeping player controls and core match updates on the main frame loop.
+- Made the mobile performance governor react sooner to sustained overload, reduce render resolution further when necessary, and fall back to 30 or 24 FPS instead of letting overloaded rendering drag the whole match down.
+- Restores 45 FPS and resolution gradually when performance headroom returns. This is a workload reduction, not a guarantee of zero lag; real-device testing remains necessary.
