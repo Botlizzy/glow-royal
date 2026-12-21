@@ -601,3 +601,12 @@ This document records project changes made with AI assistance.
 - Kept the separate team-lobby flow and the existing incoming invitation accept/reject prompt.
 - Source commits: `0805fceab87c4e7c69586030275c6ec001dec983` (friend invite/start behavior) and `5888975f8a5f17a64e5556a1d1c882a6b01a8af1` (friend-row styling).
 - Requires two-account live testing; production deployment is not yet verified.
+
+
+## 2026-12-21 — Lightweight mobile rendering and automatic frame skipping
+
+- Changed the default graphics preset to Low on touch-screen devices while preserving a player's saved graphics selection.
+- Reduced mobile render pixel-ratio budgets across Low, Balanced, Medium and High presets to lower GPU fill-rate, memory bandwidth and heat; shadows remain disabled on mobile presets.
+- Strengthened the automatic frame-skip governor: it now adapts mobile rendering between 30, 40 and 45 FPS based on sustained GPU and whole-frame workload, instead of only switching between 30 and 45 FPS.
+- When the device is overloaded, the governor lowers render resolution more quickly (down to a 0.48 scale), then gradually restores resolution after sustained headroom. Skipped-frame and current-performance values are exposed through `window.GlowPerformance` for diagnostics.
+- This reduces rendering workload but cannot guarantee zero lag; network latency, device thermal throttling and backend load are separate factors. Physical Android testing is still required.
