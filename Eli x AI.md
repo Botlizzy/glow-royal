@@ -591,3 +591,13 @@ This document records project changes made with AI assistance.
 - Made the Play Again and Back to Lobby actions full-width compact controls on narrow Android screens.
 - CSS commit: 4407a20645bb1cf6edeef7e285b1aee40bb2c90f.
 - Production deployment and physical-device fit are not yet verified.
+
+
+## 2026-12-21 — Free Fire-style quick 1v1 friend action
+
+- Replaced the two large invite buttons in the lobby friend list with one compact circular plus action beside each player's name.
+- Tapping plus creates the private 1v1 lobby and sends the invitation to that friend.
+- When the friend accepts and joins the lobby, the inviter's plus action changes into the ready/start action; tapping it broadcasts the start signal and launches the 1v1 for both players.
+- Kept the separate team-lobby flow and the existing incoming invitation accept/reject prompt.
+- Source commits: `0805fceab87c4e7c69586030275c6ec001dec983` (friend invite/start behavior) and `5888975f8a5f17a64e5556a1d1c882a6b01a8af1` (friend-row styling).
+- Requires two-account live testing; production deployment is not yet verified.
