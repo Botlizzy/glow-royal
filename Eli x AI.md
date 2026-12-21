@@ -582,3 +582,12 @@ This document records project changes made with AI assistance.
 - Made lobby and modal sections constrain themselves to the actual CSS viewport, with independent vertical scrolling and horizontal overflow protection.
 - Added tighter 360px viewport overrides while retaining the central operator showcase and touch controls.
 - Android's 360 DPI setting does not map directly to 360 CSS pixels; responsive behavior is based on the viewport reported by the browser. Physical-device fit still needs confirmation on the user's phone.
+
+
+## 2026-12-21 — Compact ranked match result screen
+
+- Reduced the end-of-match panel width, padding, heading and match-summary text so the result screen takes up less space.
+- Tightened the ranked result card, rank tier, RP reward, points, progress bar and next-tier text while keeping all rank information visible.
+- Made the Play Again and Back to Lobby actions full-width compact controls on narrow Android screens.
+- CSS commit: 4407a20645bb1cf6edeef7e285b1aee40bb2c90f.
+- Production deployment and physical-device fit are not yet verified.
