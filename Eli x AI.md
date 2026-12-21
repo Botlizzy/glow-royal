@@ -624,3 +624,5 @@ This document records project changes made with AI assistance.
 - Slowed background bot decision updates slightly on low-power devices while keeping player controls and core match updates on the main frame loop.
 - Made the mobile performance governor react sooner to sustained overload, reduce render resolution further when necessary, and fall back to 30 or 24 FPS instead of letting overloaded rendering drag the whole match down.
 - Restores 45 FPS and resolution gradually when performance headroom returns. This is a workload reduction, not a guarantee of zero lag; real-device testing remains necessary.
+- Follow-up fix: the adaptive fallback now steps down in stages (45/36 → 30 → 24 FPS) without resetting its overload timer in a way that could prevent the 24 FPS fallback from engaging. Source commit: `01cbb530e19fea4707504e4191f2026a5bb428bc`.
+
