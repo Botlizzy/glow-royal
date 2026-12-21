@@ -573,3 +573,12 @@ This document records project changes made with AI assistance.
 - Kept the team mode and ranked controls visible for party lobbies and retained the four-player limit.
 - Added live rank synchronization for signed-in players: Supabase Realtime listens for updates to that player's `glow_profiles` row, and a four-second polling fallback covers missed Realtime events or reconnects. The rank strip updates without requiring a page refresh.
 - GitHub source changes are pending deployment and require two-account 1v1/team testing plus a live admin rank-change test.
+
+
+## 2026-12-21 — Wider friends rail and compact Android layout
+
+- Widened the right-side friends rail on narrow touch-screen viewports by reallocating lobby grid space from the side navigation and central showcase.
+- Improved friend names, invite actions, counts and the manage-friends control so text wraps safely rather than overflowing at compact widths.
+- Made lobby and modal sections constrain themselves to the actual CSS viewport, with independent vertical scrolling and horizontal overflow protection.
+- Added tighter 360px viewport overrides while retaining the central operator showcase and touch controls.
+- Android's 360 DPI setting does not map directly to 360 CSS pixels; responsive behavior is based on the viewport reported by the browser. Physical-device fit still needs confirmation on the user's phone.
