@@ -634,3 +634,10 @@ This document records project changes made with AI assistance.
 - Kept adaptive fallback levels at 48, 36, 30 and 24 FPS when sustained render or frame workload is too high; the governor lowers render resolution under pressure and restores it gradually after performance headroom returns.
 - Reworked the “MADE WITH LOVE BY ELIZZY” loading credit into a centered, compact pill with a reserved bottom position, constrained width and short-landscape spacing to prevent it colliding with the loading brand, progress bar or status text.
 - Device refresh-rate limits, heat and GPU capability still determine the actual FPS; 60 FPS is a target, not a guarantee. Physical Android testing remains required.
+
+## 2026-12-21 — 30-player battle modes
+
+- Set Lone Operative, Team Clash, and Frontier Royale to spawn 29 AI opponents alongside the local player, for a 30-player battle.
+- Kept the private duel playlist's existing bot count unchanged so 1v1 friend matches retain their separate format.
+- Mobile and desktop use the same 30-player target for the three main battle playlists; actual performance still needs testing on Android.
+- Source commit: 75cdc4b09f2fafa25cf7950a8e0172b74a04f019.
