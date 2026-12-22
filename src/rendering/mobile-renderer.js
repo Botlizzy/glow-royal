@@ -2,16 +2,16 @@ import * as THREE from 'three';
 
 // Conservative defaults for mobile GPUs. Balanced is the recommended starting point.
 const PRESETS={
- low:{pixelRatio:.42,shadows:false,shadowMap:256,foliage:.08,post:false,far:62,anisotropy:1},
- balanced:{pixelRatio:.50,shadows:false,shadowMap:256,foliage:.14,post:false,far:76,anisotropy:1},
- medium:{pixelRatio:.62,shadows:false,shadowMap:384,foliage:.24,post:false,far:92,anisotropy:1},
+ low:{pixelRatio:.34,shadows:false,shadowMap:256,foliage:.05,post:false,far:54,anisotropy:1},
+ balanced:{pixelRatio:.42,shadows:false,shadowMap:256,foliage:.09,post:false,far:66,anisotropy:1},
+ medium:{pixelRatio:.52,shadows:false,shadowMap:256,foliage:.14,post:false,far:78,anisotropy:1},
  high:{pixelRatio:.86,shadows:true,shadowMap:768,foliage:.62,post:false,far:138,anisotropy:4},
  ultra:{pixelRatio:1,shadows:true,shadowMap:1024,foliage:.85,post:false,far:165,anisotropy:4}
 };
 function detectDefaultQuality(mobile){
  const coarse=matchMedia('(pointer: coarse)').matches,memory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
  if(mobile||coarse){
-  if(memory<=3||cores<=4)return 'low';
+  if(memory<=4||cores<=6)return 'low';
   return 'balanced';
  }
  if(memory<=4||cores<=4)return 'medium';
