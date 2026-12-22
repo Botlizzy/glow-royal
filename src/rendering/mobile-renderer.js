@@ -2,17 +2,17 @@ import * as THREE from 'three';
 
 // Conservative defaults for mobile GPUs. Balanced is the recommended starting point.
 const PRESETS={
- low:{pixelRatio:.48,shadows:false,shadowMap:256,foliage:.12,post:false,far:76,anisotropy:1},
- balanced:{pixelRatio:.64,shadows:false,shadowMap:384,foliage:.25,post:false,far:98,anisotropy:2},
- medium:{pixelRatio:.74,shadows:false,shadowMap:512,foliage:.38,post:false,far:112,anisotropy:2},
- high:{pixelRatio:.84,shadows:true,shadowMap:768,foliage:.7,post:false,far:145,anisotropy:4},
- ultra:{pixelRatio:1.05,shadows:true,shadowMap:1024,foliage:1,post:false,far:180,anisotropy:8}
+ low:{pixelRatio:.52,shadows:false,shadowMap:256,foliage:.12,post:false,far:76,anisotropy:1},
+ balanced:{pixelRatio:.68,shadows:false,shadowMap:384,foliage:.22,post:false,far:94,anisotropy:1},
+ medium:{pixelRatio:.76,shadows:false,shadowMap:512,foliage:.34,post:false,far:108,anisotropy:2},
+ high:{pixelRatio:.86,shadows:true,shadowMap:768,foliage:.62,post:false,far:138,anisotropy:4},
+ ultra:{pixelRatio:1,shadows:true,shadowMap:1024,foliage:.85,post:false,far:165,anisotropy:4}
 };
 function detectDefaultQuality(mobile){
  const coarse=matchMedia('(pointer: coarse)').matches,memory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
  if(mobile||coarse){
-  if(memory<=4||cores<=6)return 'low';
-  return 'medium';
+  if(memory<=3||cores<=4)return 'low';
+  return 'balanced';
  }
  if(memory<=4||cores<=4)return 'medium';
  return 'high';
@@ -22,15 +22,15 @@ export function createMobileRendering(renderer,{mobile=false,quality=null}={}){
  let active=PRESETS[initial]||PRESETS.low,activeName=PRESETS[initial]?initial:'low';
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.04;
- renderer.shadowMap.enabled=active.shadows;
+ renderer.toneMappingExposure=1.08;
+ renderer.shadowMap.enabled=mobile?false:active.shadows;
  renderer.shadowMap.type=THREE.PCFShadowMap;
- renderer.setPixelRatio(Math.min(devicePixelRatio,active.pixelRatio*(mobile?.88:1)));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?Math.min(.65,active.pixelRatio):active.pixelRatio));
  renderer.info.autoReset=true;
  const apply=name=>{
   const p=PRESETS[name]||PRESETS.low;active=p;activeName=PRESETS[name]?name:'low';
-  renderer.shadowMap.enabled=p.shadows;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,p.pixelRatio*(mobile?.88:1)));
+  renderer.shadowMap.enabled=mobile?false:p.shadows;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?Math.min(.65,p.pixelRatio):p.pixelRatio));
   return {quality:activeName,...p};
  };
  return {apply,get quality(){return activeName;},get profile(){return active;}};

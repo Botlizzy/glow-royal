@@ -651,9 +651,41 @@ This document records project changes made with AI assistance.
 - Build and live multiplayer/device validation are recorded separately after testing.
 
 
-## 2026-12-21 — Repair mobile graphics update build
+## 2026-12-21 — Screenshot-inspired mobile graphics and frame pacing
 
-- Restored the complete `src/game.js` and `src/rendering/mobile-renderer.js` source files from the last known-good commit after the previous graphics commit accidentally truncated/corrupted their contents.
-- Preserved the prior mobile graphics and frame-pacing implementation from that known-good revision; the attempted additional tuning was not retained because its source payload was malformed.
-- Restored the full `Eli x AI.md` changelog and added this repair record instead of keeping the truncated changelog.
-- Vercel build failure was traced to invalid JavaScript syntax in `src/game.js`; a production build must pass before this repair is considered verified.
+- Tuned the mobile rendering presets toward a clearer, softer daylight palette while keeping mobile shadow maps disabled to avoid a large GPU cost.
+- Raised the minimum mobile render scale slightly and changed capable touch devices from the very-low preset to balanced, with a conservative mobile pixel-ratio cap.
+- Matched the battlefield sky/fog to a lighter blue-grey daylight tone similar to the supplied reference screenshot.
+- Reduced the low-power bot update interval from 0.60s to 0.28s to make bot movement and combat decisions feel less visibly stalled while retaining reduced CPU load.
+- This is a rendering/performance tuning pass, not a claim of guaranteed FPS on every phone; real-device profiling remains necessary.
+
+
+## 2026-12-21 — Mobile frame pacing and network resilience pass
+
+- Reduced mobile render pixel-ratio ceiling to 0.65 to lower GPU fill cost on entry-level phones.
+- Throttled combat minimap drawing to 10 FPS on mobile and lobby avatar rendering to 12 FPS, leaving the main scene and local player input responsive.
+- Raised the sustained-overload frame-rate floor from 24 to 30 FPS to avoid the most severe low-FPS step-down; adaptive resolution remains enabled.
+- Local movement and bot simulation remain client-side; these changes reduce local rendering work but cannot eliminate latency caused by a weak connection to remote multiplayer peers.
+- Device FPS and poor-network multiplayer behaviour still require on-device testing.
+
+
+## 2026-12-21 — 120 FPS adaptive target
+- Raised the mobile game frame pacing target from 60 FPS to 120 FPS on displays that support it.
+- Tightened adaptive GPU/frame-time thresholds and added a 90 FPS intermediate fallback, with further reductions under sustained load to protect responsiveness on weaker phones.
+- The browser/device refresh rate and hardware still determine achievable FPS; 120 FPS is a target, not a guarantee.
+- Changes remain local and unpushed pending the user's explicit push command.
+
+
+## 2026-12-21 — Friend match choice and 1v1 round presentation
+- Added a shared post-invite lobby choice so accepted friends can select a private 1v1 or a team lobby. Team mode selection continues to offer Lone Operative, Team Clash, and Frontier Royale.
+- Added a prominent Free Fire-inspired 1v1 score strip with round number and leading-player label.
+- Added a brief operator fall-over pose on local/remote 1v1 elimination before the next round reset.
+- Build and multiplayer end-to-end behaviour still require validation; changes remain local pending explicit push approval.
+
+## 2026-12-21 — Low-poly industrial yard art direction
+
+- Added a compact low-poly industrial yard set around the battlefield: asphalt road markings, concrete perimeter wall with yellow/black hazard blocks, corrugated shipping container, block-built brick/tan buildings with warm windows, street lamps, blue barrels, and faceted trees.
+- Brightened the outdoor sky/fog palette to match the supplied daytime reference and kept the new set dressing to simple primitives with reduced prop counts in low-power mode.
+- The supplied images were used as visual references; the environment is recreated with in-game geometry rather than importing the generated pictures as textures or character models.
+- Build and automated tests pass. Visual balance and collision placement still need an in-game device check. Changes remain local and unpushed.
+- Restyled the local player rig toward the supplied black-suit character reference: black clothing, light shirt/cuffs and hands, black hair, and no visible helmet. Existing procedural animation and weapon rig remain in place.
