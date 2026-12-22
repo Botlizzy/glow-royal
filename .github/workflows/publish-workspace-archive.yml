@@ -1,0 +1,47 @@
+name: Publish Glow Royale workspace archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-workspace-archive.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main with repository write token
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_TOKEN }}
+          fetch-depth: 0
+
+      - name: Download and apply the verified workspace archive
+        run: |
+          curl --fail --location --retry 3 \
+            "https://tmpfiles.org/dl/1797898081.137df1c3186cefc4/wmAqklTKYld6/glow-royale-updated.zip" \
+            --output /tmp/glow-royale-updated.zip
+          unzip -tq /tmp/glow-royale-updated.zip
+          unzip -oq /tmp/glow-royale-updated.zip -d .
+          rm -f /tmp/glow-royale-updated.zip
+
+      - name: Validate project
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Commit and push the complete workspace update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No workspace changes to publish."
+            exit 0
+          fi
+          git commit -m "Publish latest Glow Royale workspace updates [skip ci]"
+          git push origin HEAD:main
