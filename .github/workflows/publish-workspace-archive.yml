@@ -16,7 +16,7 @@ jobs:
       - name: Check out main with repository write token
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GH_TOKEN }}
+          token: ${{ github.token }}
           fetch-depth: 0
 
       - name: Download and apply the verified workspace archive
