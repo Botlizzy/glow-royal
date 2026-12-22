@@ -2,9 +2,9 @@ import * as THREE from 'three';
 
 // Conservative defaults for mobile GPUs. Balanced is the recommended starting point.
 const PRESETS={
- low:{pixelRatio:.52,shadows:false,shadowMap:256,foliage:.12,post:false,far:76,anisotropy:1},
- balanced:{pixelRatio:.68,shadows:false,shadowMap:384,foliage:.22,post:false,far:94,anisotropy:1},
- medium:{pixelRatio:.76,shadows:false,shadowMap:512,foliage:.34,post:false,far:108,anisotropy:2},
+ low:{pixelRatio:.42,shadows:false,shadowMap:256,foliage:.08,post:false,far:62,anisotropy:1},
+ balanced:{pixelRatio:.50,shadows:false,shadowMap:256,foliage:.14,post:false,far:76,anisotropy:1},
+ medium:{pixelRatio:.62,shadows:false,shadowMap:384,foliage:.24,post:false,far:92,anisotropy:1},
  high:{pixelRatio:.86,shadows:true,shadowMap:768,foliage:.62,post:false,far:138,anisotropy:4},
  ultra:{pixelRatio:1,shadows:true,shadowMap:1024,foliage:.85,post:false,far:165,anisotropy:4}
 };
@@ -25,12 +25,12 @@ export function createMobileRendering(renderer,{mobile=false,quality=null}={}){
  renderer.toneMappingExposure=1.08;
  renderer.shadowMap.enabled=mobile?false:active.shadows;
  renderer.shadowMap.type=THREE.PCFShadowMap;
- renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?Math.min(.65,active.pixelRatio):active.pixelRatio));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?Math.min(.52,active.pixelRatio):active.pixelRatio));
  renderer.info.autoReset=true;
  const apply=name=>{
   const p=PRESETS[name]||PRESETS.low;active=p;activeName=PRESETS[name]?name:'low';
   renderer.shadowMap.enabled=mobile?false:p.shadows;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?Math.min(.65,p.pixelRatio):p.pixelRatio));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?Math.min(.52,p.pixelRatio):p.pixelRatio));
   return {quality:activeName,...p};
  };
  return {apply,get quality(){return activeName;},get profile(){return active;}};

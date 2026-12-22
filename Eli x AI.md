@@ -689,3 +689,10 @@ This document records project changes made with AI assistance.
 - The supplied images were used as visual references; the environment is recreated with in-game geometry rather than importing the generated pictures as textures or character models.
 - Build and automated tests pass. Visual balance and collision placement still need an in-game device check. Changes remain local and unpushed.
 - Restyled the local player rig toward the supplied black-suit character reference: black clothing, light shirt/cuffs and hands, black hair, and no visible helmet. Existing procedural animation and weapon rig remain in place.
+
+## 2026-12-22 — Mobile frame-pacing and GPU-load pass
+- Set mobile rendering to a stable 60 FPS target instead of chasing 120 FPS on devices that may not sustain it.
+- Reduced mobile pixel-ratio presets and capped mobile renderer pixel ratio at 0.52 to lower GPU fill-rate and heat.
+- Reduced low/balanced/medium foliage density and camera draw distance to lower scene workload.
+- Made adaptive resolution reduction respond more strongly to sustained overload while preserving a minimum quality floor.
+- Goal: steadier frame pacing on older Android phones; actual performance still depends on device thermals, GPU, and browser.
