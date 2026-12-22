@@ -22,7 +22,7 @@ jobs:
       - name: Download and apply the verified workspace archive
         run: |
           curl --fail --location --retry 3 \
-            "https://tmpfiles.org/dl/1797898081.137df1c3186cefc4/wmAqklTKYld6/glow-royale-updated.zip" \
+            "https://tmpfiles.org/dl/1797898656.c89521f05d2f49f0/wdAjkfT44XYo/glow-royale-updated.zip" \
             --output /tmp/glow-royale-updated.zip
           unzip -tq /tmp/glow-royale-updated.zip
           unzip -oq /tmp/glow-royale-updated.zip -d .
