@@ -696,3 +696,9 @@ This document records project changes made with AI assistance.
 - Reduced low/balanced/medium foliage density and camera draw distance to lower scene workload.
 - Made adaptive resolution reduction respond more strongly to sustained overload while preserving a minimum quality floor.
 - Goal: steadier frame pacing on older Android phones; actual performance still depends on device thermals, GPU, and browser.
+
+
+## 2026-12-22 — Mobile performance tuning
+- Reduced mobile rendering pixel-ratio presets (low 0.34, balanced 0.42, medium 0.52) to reduce GPU fill-rate pressure.
+- Reduced mobile foliage density targets and far-distance profile values; mobile devices with up to 4 GB memory or 6 CPU cores now default to the low preset for steadier frame pacing.
+- This is a performance-first trade-off: slightly less distant detail in exchange for smoother gameplay on lower-powered phones. Actual FPS still depends on device temperature, GPU load, and browser limits.
